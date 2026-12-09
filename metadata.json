@@ -1,0 +1,6 @@
+{
+  "name": "JIET Code Lab",
+  "description": "A daily DSA and advanced coding practice portal for JIET Universe, Jodhpur, with automatic daily reminders and email notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
