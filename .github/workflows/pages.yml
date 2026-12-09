@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Prepare the frontend
         run: |
           node build-worker.mjs
