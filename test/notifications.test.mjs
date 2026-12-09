@@ -11,6 +11,7 @@ const {
     ensureNoticeTables,
     queueNotice,
     dbNoticeOnce,
+    ensureDailyNoticeForLearner,
     sendEmail,
     adminPortal
 } = await import('../dist/server/index.js');
@@ -319,3 +320,38 @@ test('adminPortal sends repeat template messages, triggers daily reminders, send
         await webhook.close();
     }
 });
+
+test('ensureDailyNoticeForLearner creates daily in-app and email reminder cleanly and preserves sender info', async () => {
+    const sent = [];
+    const {db, DB} = await createTestDb();
+    const now = Date.UTC(2026, 11, 9, 4, 0, 0); // 09:30 IST
+    const env = {
+        DB,
+        EMAIL_PROVIDER: 'Gmail SMTP (kapilnarula27july@gmail.com)',
+        EMAIL_SENDER: async payload => {
+            sent.push(payload);
+            return {sent: true, provider: 'Gmail SMTP (kapilnarula27july@gmail.com)'};
+        }
+    };
+    const learner = {uid: 'u10', email: 'student@jietjodhpur.ac.in', name: 'Student'};
+    db.prepare('INSERT INTO portal_learners (uid, name, email, joined_at, last_seen, locked) VALUES (?, ?, ?, ?, ?, 0)')
+        .run(learner.uid, learner.name, learner.email, now, now);
+
+    const first = await ensureDailyNoticeForLearner(DB, env, learner, now);
+    assert.equal(first.inserted, true);
+    assert.equal(first.emailSent, true);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].senderEmail, 'kapilnarula27july@gmail.com');
+
+    // Second call on the same IST day should not duplicate notification or resend email
+    const second = await ensureDailyNoticeForLearner(DB, env, learner, now + 60000);
+    assert.equal(second.inserted, false);
+    assert.equal(second.emailSent, false);
+    assert.equal(sent.length, 1);
+
+    const inboxRows = db.prepare('SELECT id, kind, title, body, created_at, read_at, email_status, emailed_at FROM portal_notifications WHERE uid = ?').all(learner.uid);
+    assert.equal(inboxRows.length, 1);
+    assert.equal(inboxRows[0].read_at, null);
+    assert.equal(inboxRows[0].email_status, 'sent');
+});
+

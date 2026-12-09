@@ -15,7 +15,7 @@ const now = () => new Date(Date.now()+serverOffset);
 const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
 
 
-const googlePortal = 'https://sarlayash.github.io/JIET-Universe-Jodhpur-Powered-by-Kapil/';
+const googlePortal = 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
 const googleHere = location.hostname==='sarlayash.github.io' || location.hostname==='localhost' || location.hostname==='127.0.0.1' || location.hostname.endsWith('.run.app');
 const firebaseSdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const firebaseConfig = {
@@ -290,7 +290,7 @@ const handbookPanel = '<section class="report-panel handbook-panel"><div class="
 
 async function sync() {
     try {
-        const response = await fetch('/api/status', {headers:{'X-Lab-Visitor':visitorId}, cache:'no-store'});
+        const response = await fetch(apiUrl('/api/status'), {headers:{'X-Lab-Visitor':visitorId}, cache:'no-store'});
         if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
         const data = await response.json();
         if (!Number.isFinite(data.now)) return;

@@ -84,7 +84,7 @@ const escapeEmailHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&am
 function buildEmailHtml(env,subject,text) {
     const portalLink=(env?.APP_URL && !String(env.APP_URL).includes('MY_APP_URL'))
         ? String(env.APP_URL)
-        : 'https://sarlayash.github.io/JIET-Universe-Jodhpur-Powered-by-Kapil/';
+        : 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
     const sender=senderInfo(env);
     return '<!doctype html><html><body style="margin:0;padding:24px;background:#f4f6f9;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;">'
         +'<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">'
@@ -488,7 +488,7 @@ async function accountPortal(request,env,url,now) {
         if (istHour(now)>=dailyTriggerHour(env)) {
             await ensureDailyNoticeForLearner(env.DB,env,user,now);
         }
-        const {results}=await db.prepare('SELECT id,kind,title,body,created_at,read_at,email_status,emailed_at FROM portal_notifications WHERE uid=? ORDER BY created_at DESC,id DESC LIMIT 30').bind(user.uid).all();
+        const {results}=await env.DB.prepare('SELECT id,kind,title,body,created_at,read_at,email_status,emailed_at FROM portal_notifications WHERE uid=? ORDER BY created_at DESC,id DESC LIMIT 30').bind(user.uid).all();
         const unreadCount=results.filter(item=>!item.read_at).length;
         const sender=senderInfo(env);
         return json({notifications:results,unreadCount,senderName:sender.senderName,senderEmail:sender.senderEmail,senderFrom:sender.from,portalOpen:learnerWindowOpen(now),now});

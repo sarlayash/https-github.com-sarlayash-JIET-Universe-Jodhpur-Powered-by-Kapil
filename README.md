@@ -2,7 +2,7 @@
 # JIET Code Lab
 JIET Universe, Jodhpur · Powered by Kapil
 
-[Open the student portal](https://sarlayash.github.io/JIET-Universe-Jodhpur-Powered-by-Kapil/).
+[Open the student portal](https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/).
 
 ## Learner access
 

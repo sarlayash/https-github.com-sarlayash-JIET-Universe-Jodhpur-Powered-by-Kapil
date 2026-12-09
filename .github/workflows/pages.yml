@@ -26,8 +26,6 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Prepare the frontend
         run: |
           node build-worker.mjs
@@ -36,7 +34,6 @@ jobs:
           cp -R dist/handbooks _site/
           cp -R dist/assets _site/
           touch _site/.nojekyll
-          sed -i "s|fetch('/api/|fetch('https://jiet-code-lab-by-kapil.stableflea2048.chatgpt.site/api/|g" _site/app.js
           node --check --input-type=module < _site/app.js
       - uses: actions/upload-pages-artifact@v3
         with:
