@@ -1,16 +1,28 @@
 import {readFile,writeFile,mkdir,cp,access} from 'node:fs/promises';
 
+const rootDir = new URL('./',import.meta.url);
 const webDir = new URL('./web/',import.meta.url);
 const path = new URL('./dist/',import.meta.url);
+const staticPublicFiles = [
+    'index.html','style.css','powerbi.css','gmail.css','landing.css',
+    'app.js','schedule.js','sw.js','manifest.webmanifest'
+];
 try {
     await access(webDir);
     await mkdir(path,{recursive:true});
     await cp(webDir,path,{recursive:true,force:true});
+    for (const file of staticPublicFiles) {
+        await cp(new URL(file,webDir),new URL(file,rootDir),{force:true});
+    }
+    await cp(new URL('assets/',webDir),new URL('assets/',rootDir),{recursive:true,force:true});
+    await cp(new URL('handbooks/',webDir),new URL('handbooks/',rootDir),{recursive:true,force:true});
+    await writeFile(new URL('.nojekyll',rootDir),'');
 } catch {}
 
 const entries = [
     ['/','index.html','text/html; charset=utf-8'],
     ['/index.html','index.html','text/html; charset=utf-8'],
+    ['/favicon.ico','assets/icon-192.png','image/png'],
     ['/style.css','style.css','text/css; charset=utf-8'],
     ['/powerbi.css','powerbi.css','text/css; charset=utf-8'],
     ['/gmail.css','gmail.css','text/css; charset=utf-8'],
