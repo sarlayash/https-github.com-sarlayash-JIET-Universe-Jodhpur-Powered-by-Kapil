@@ -1,6 +1,13 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,cp,access} from 'node:fs/promises';
 
+const webDir = new URL('./web/',import.meta.url);
 const path = new URL('./dist/',import.meta.url);
+try {
+    await access(webDir);
+    await mkdir(path,{recursive:true});
+    await cp(webDir,path,{recursive:true,force:true});
+} catch {}
+
 const entries = [
     ['/','index.html','text/html; charset=utf-8'],
     ['/index.html','index.html','text/html; charset=utf-8'],
