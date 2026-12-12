@@ -1,6 +1,6 @@
 
 import {istDate, titles, topics, dayCurriculum, upcomingDayPacks} from './schedule.js';
-import {aptitudeBridges, softSkillBridges} from './aptitude-studio.js';
+import {aptitudeBridges, softSkillBridges, cyberSecurityBridges} from './aptitude-studio.js';
 
 const main = document.querySelector('#main');
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -20,7 +20,7 @@ let serverOffset = 0, runner = false, runnerName = '';
 let name = '';
 let activeKey = '', renderVersion = 0;
 const now = () => new Date(Date.now()+serverOffset);
-const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#roadmap','#aptitude','#soft-skills','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
+const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#roadmap','#aptitude','#soft-skills','#cyber','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
 
 
 const googlePortal = 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
@@ -860,39 +860,40 @@ function drawHome() {
                 '<div class="landing-copy">' +
                     '<p class="landing-kicker">Aptitude To Algorithm · Powered by Kapil · Open to All Learners</p>' +
                     '<h1 class="landing-title">Turn campus aptitude &amp; communication into <em>algorithmic mastery.</em></h1>' +
-                    '<p class="landing-lede">An all-in-one engineering studio uniting a guided Day-by-Day roadmap, quantitative aptitude coding practice, soft skills string parsing, visual Recursion/Tree/DP labs, and 4-language grading.</p>' +
+                    '<p class="landing-lede">An all-in-one engineering studio uniting a guided Day-by-Day roadmap, quantitative aptitude coding practice, soft skills string parsing, defensive cyber security labs, visual Recursion/Tree/DP tools, and 4-language grading.</p>' +
                     (profile ? '<p class="landing-welcome">' + greet() + ', ' + escape(name) + '. Your daily studio session is open.</p>' : '') +
-                    '<div class="landing-actions"><a class="button" href="#roadmap">Start Day 1 Guided Path</a><a class="button secondary" href="#aptitude">Practice Aptitude → Code</a></div>' +
+                    '<div class="landing-actions"><a class="button" href="#roadmap">Start Day 1 Guided Path</a><a class="button secondary" href="#aptitude">Practice Aptitude → Code</a><a class="button secondary" href="#cyber">Cyber Security Lab</a></div>' +
                     '<div class="google-entry">' + googleButton() + '<p id="google-status" class="status" role="status">' + escape(profileError || (authenticating ? 'Checking your Google account…' : '')) + '</p></div>' +
                     '<button class="secondary install-app" hidden data-install>Install app</button>' +
                 '</div>' +
                 '<figure class="hero-visual-frame">' +
                     '<img src="assets/aptitude-studio.jpg" alt="Mathematical aptitude geometry transforming into binary trees and algorithm code" referrerpolicy="no-referrer">' +
-                    '<figcaption class="hero-visual-caption"><span class="caption-brand"><img class="caption-logo" src="assets/icon-192.png" width="26" height="26" alt=""><strong>Aptitude To Algorithm Engine</strong></span><span>10 Solved Bridges · Python, Java, C++, C</span></figcaption>' +
+                    '<figcaption class="hero-visual-caption"><span class="caption-brand"><img class="caption-logo" src="assets/icon-192.png" width="26" height="26" alt=""><strong>Aptitude To Algorithm Engine</strong></span><span>24 Solved Challenges · Python, Java, C++, C</span></figcaption>' +
                 '</figure>' +
             '</div>' +
             '<div class="kpi-strip">' +
                 '<div class="kpi-cell"><strong>10</strong><span>Aptitude-to-Algorithm solved samples</span></div>' +
                 '<div class="kpi-cell"><strong>08</strong><span>Soft-skill-to-String coding engines</span></div>' +
+                '<div class="kpi-cell"><strong>06</strong><span>Cyber Security &amp; Cryptography labs</span></div>' +
                 '<div class="kpi-cell"><strong>12</strong><span>Placement DSA &amp; greedy sessions</span></div>' +
-                '<div class="kpi-cell"><strong>04</strong><span>Live languages · Python, Java, C++, C</span></div>' +
             '</div>' +
         '</div></section>' +
         '<section class="wrap landing-section">' +
             '<div class="bridge-showcase">' +
                 '<div>' +
                     '<p class="eyebrow">Signature All-in-One Bridge</p>' +
-                    '<h2>Test both bridges live before writing a line of code.</h2>' +
-                    '<p class="where">Switch between quantitative aptitude reasoning and workplace communication parsing.</p>' +
+                    '<h2>Test every studio bridge live before writing code.</h2>' +
+                    '<p class="where">Switch between quantitative aptitude, workplace communication parsing, and defensive cyber security.</p>' +
                     '<div class="filter-bar" role="tablist">' +
                         '<button type="button" class="filter-tab is-active" data-home-mode="aptitude">Aptitude → Algorithm</button>' +
                         '<button type="button" class="filter-tab" data-home-mode="soft">Soft Skills → String</button>' +
+                        '<button type="button" class="filter-tab" data-home-mode="cyber">Cyber Security → Defense</button>' +
                     '</div>' +
                     '<div id="home-bridge-widget" class="bridge-preview-box"></div>' +
                 '</div>' +
                 '<figure class="bridge-media">' +
                     '<img src="assets/communication-bridge.jpg" alt="Communication ribbons translating into string nodes and sliding window tokens" referrerpolicy="no-referrer">' +
-                    '<figcaption>Communication Soft Skills mapped directly to string algorithms, state machines, and sliding windows.</figcaption>' +
+                    '<figcaption>Communication Soft Skills and Cyber Security protocols mapped directly to string algorithms, queues, and bitwise math.</figcaption>' +
                 '</figure>' +
             '</div>' +
         '</section>' +
@@ -900,13 +901,13 @@ function drawHome() {
             '<div class="section-intro"><p class="eyebrow">Studio Architecture</p><h2>Built so every placement round shares one workflow.</h2></div>' +
             '<div class="feature-grid">' +
                 '<article class="feature-card"><span class="feature-index">01</span><h3>Aptitude → Algorithm</h3><p>Take classic placement problems—Time &amp; Work, Trains, Permutations, Clocks, Remainders—and turn shortcut formulas into O(1) and O(log n) code.</p></article>' +
-                '<article class="feature-card"><span class="feature-index">02</span><h3>Soft Skills → String DSA</h3><p>Map executive writing, active listening, STAR storytelling, and diplomatic tone directly to LCS, sliding windows, stacks, and finite state parsers.</p></article>' +
-                '<article class="feature-card"><span class="feature-index">03</span><h3>DSA Sessions &amp; Daily Wheel</h3><p>Complete 12 interactive greedy &amp; graph lessons, daily MCQ wheel sprints, 14 company patterns, and earn verified PNG badges.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">02</span><h3>Soft Skills &amp; Cyber Security</h3><p>Map executive writing to string parsers and defend systems with OWASP password entropy, XSS sanitizers, sliding-window rate limiters, and XOR checks.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">03</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 14 company patterns, daily sprints, and earn verified PNG badges.</p></article>' +
             '</div>' +
         '</section>' +
         '<section class="wrap landing-split">' +
-            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Aptitude teaches you the mathematical shortcut. Strings teach you clear human communication. Algorithms unify both into engineering power.”</blockquote><span>Kapil Narula · Aptitude To Algorithm</span></div>' +
-            '<div class="landing-stat-card"><strong>32</strong><span>Interactive coding problems &amp; modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
+            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Aptitude teaches you the mathematical shortcut. Strings teach you clear human communication. Cyber Security teaches defensive rigor. Algorithms unify all three.”</blockquote><span>Kapil Narula · Aptitude To Algorithm</span></div>' +
+            '<div class="landing-stat-card"><strong>36</strong><span>Interactive coding, cyber &amp; DSA modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
             (profile ? '<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>' : '') +
@@ -931,7 +932,7 @@ function drawHome() {
             };
             ['#hw-a', '#hw-b', '#hw-c'].forEach(sel => document.querySelector(sel).addEventListener('input', updateApt));
             updateApt();
-        } else {
+        } else if (mode === 'soft') {
             const firstSkill = softSkillBridges[0];
             widget.innerHTML =
                 '<strong>Skill 01 · Crisp Executive Writing (Filler Stripping)</strong>' +
@@ -945,6 +946,20 @@ function drawHome() {
             };
             inputEl.addEventListener('input', updateSoft);
             updateSoft();
+        } else {
+            const firstCyber = cyberSecurityBridges[0];
+            widget.innerHTML =
+                '<strong>Security Lab 01 · Password Strength &amp; Brute-Force Entropy Guard</strong>' +
+                '<input id="hw-cyber-in" class="sandbox-input" value="' + escape(firstCyber.sandboxDefault) + '" aria-label="Test password entropy">' +
+                '<div class="explorer-result" id="hw-cyber-res"></div>' +
+                '<div><a class="button" href="#cyber">Open all 6 Cyber Security coding labs</a></div>';
+            const inputEl = document.querySelector('#hw-cyber-in');
+            const updateCyber = () => {
+                const res = firstCyber.transformSandbox(inputEl.value);
+                document.querySelector('#hw-cyber-res').innerHTML = '<strong>' + escape(res.output) + '</strong><span>' + escape(res.metric) + '</span>';
+            };
+            inputEl.addEventListener('input', updateCyber);
+            updateCyber();
         }
     };
     document.querySelectorAll('[data-home-mode]').forEach(btn => btn.onclick = () => {
@@ -1355,15 +1370,77 @@ function drawSoftSkillsStudio() {
     renderList();
 }
 
+function drawCyberStudio() {
+    const categories = ['All', ...new Set(cyberSecurityBridges.map(item => item.securityCategory))];
+    let activeCategory = 'All';
+    main.innerHTML =
+        '<section class="wrap section">' + intro +
+            '<h2>Cyber Security → Defensive Coding &amp; Cryptography</h2>' +
+            '<p class="lede">Simulate attack vectors, password keyspace entropy, XSS payloads, sliding-window rate limits, and ciphers live first, then solve and verify all 3 security test cases before unlocking the 4-language defense implementation.</p>' +
+            '<div class="filter-bar" id="cyber-filters">' +
+                categories.map(cat => '<button type="button" class="filter-tab' + (cat === 'All' ? ' is-active' : '') + '" data-cat="' + escape(cat) + '">' + escape(cat) + (cat === 'All' ? ' (6)' : '') + '</button>').join('') +
+            '</div>' +
+            '<div id="cyber-list" class="studio-stack"></div>' +
+        '</section>';
+
+    const listEl = document.querySelector('#cyber-list');
+    const renderList = () => {
+        const filtered = activeCategory === 'All' ? cyberSecurityBridges : cyberSecurityBridges.filter(c => c.securityCategory === activeCategory);
+        listEl.innerHTML = filtered.map((c, idx) =>
+            '<article class="studio-problem" id="studio-item-' + idx + '" data-studio-id="' + escape(c.id) + '">' +
+                '<div class="studio-problem-head">' +
+                    '<div><p class="eyebrow">Security Lab ' + escape(c.index) + ' · ' + escape(c.securityCategory) + '</p><h3>' + escape(c.cyberTitle) + '</h3></div>' +
+                    '<div class="studio-problem-meta"><span>' + escape(c.algorithmMapping) + '</span></div>' +
+                '</div>' +
+                '<div class="studio-columns">' +
+                    '<div class="studio-box">' +
+                        '<h4>1. Threat Vector &amp; Defense Objective</h4>' +
+                        '<p>' + escape(c.threatGoal) + '</p>' +
+                        '<label><strong>' + escape(c.sandboxLabel) + '</strong>' +
+                        '<input class="sandbox-input" data-cyber-in="' + idx + '" value="' + escape(c.sandboxDefault) + '"></label>' +
+                        '<div class="explorer-result" id="cyber-out-' + idx + '"></div>' +
+                    '</div>' +
+                    buildStudioChallengeBox(c, idx, c.codingPrompt, c.edgeCases) +
+                '</div>' +
+            '</article>'
+        ).join('');
+
+        filtered.forEach((c, idx) => {
+            const inp = listEl.querySelector('[data-cyber-in="' + idx + '"]');
+            const outBox = document.querySelector('#cyber-out-' + idx);
+            const updateSandbox = () => {
+                const res = c.transformSandbox(inp.value);
+                if (outBox) outBox.innerHTML = '<strong>' + escape(res.output) + '</strong><span>' + escape(res.metric) + '</span>';
+            };
+            inp.addEventListener('input', updateSandbox);
+            updateSandbox();
+        });
+        bindStudioCodeCards(filtered);
+        const focusId = read('jiet.focusStudio');
+        if (focusId) {
+            write('jiet.focusStudio', '');
+            listEl.querySelector('[data-studio-id="' + focusId + '"]')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+    };
+
+    document.querySelectorAll('#cyber-filters [data-cat]').forEach(btn => btn.onclick = () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('#cyber-filters [data-cat]').forEach(b => b.classList.toggle('is-active', b === btn));
+        renderList();
+    });
+    renderList();
+}
+
 function drawRoadmap() {
     let previewAll = read('jiet.roadmap.preview') === 'yes';
+    const studioIds = new Set([...aptitudeBridges, ...softSkillBridges, ...cyberSecurityBridges].map(x => x.id));
     const renderRoadmap = () => {
         const solvedMap = studioSolvedMap();
         const manualMap = roadmapManualMap();
         const visualMap = visualSimMap();
         const isTaskDone = task => {
             if (manualMap[task.id]) return true;
-            if (task.type === 'aptitude' || task.type === 'soft') return Boolean(solvedMap[task.targetId]);
+            if (task.type === 'aptitude' || task.type === 'soft' || task.type === 'cyber') return Boolean(solvedMap[task.targetId]);
             if (task.type === 'lesson') return completed(task.sessionIndex);
             if (task.type === 'visual-step') return Object.keys(visualMap).length > 0;
             return false;
@@ -1380,20 +1457,21 @@ function drawRoadmap() {
         const totalTasks = dayCurriculum.reduce((acc, d) => acc + d.tasks.length, 0);
         const doneTasks = dayStates.reduce((acc, s) => acc + s.doneCount, 0);
         const completedDays = dayStates.filter(s => s.complete).length;
+        const solvedCount = Object.keys(solvedMap).filter(id => studioIds.has(id)).length;
 
         main.innerHTML =
             '<section class="wrap section">' +
                 intro +
                 '<div class="roadmap-head">' +
                     '<div><h2>Day-by-Day Mastery Roadmap</h2>' +
-                    '<p class="lede">One focused, cross-track daily routine uniting Aptitude → Code, Soft Skills → Strings, Visual DSA, and 4-language practice. New days continue rolling out without breaks.</p></div>' +
+                    '<p class="lede">One focused, cross-track daily routine uniting Aptitude → Code, Soft Skills → Strings, Cyber Security → Defense, Visual DSA, and 4-language practice. New days continue rolling out without breaks.</p></div>' +
                     '<button type="button" class="secondary" id="toggle-preview-mode">' + (previewAll ? 'Switch to Sequential Guided Mode' : 'Preview All Upcoming Days') + '</button>' +
                 '</div>' +
                 '<div class="reward-summary card">' +
                     '<div><strong>Day ' + (unlockedUpTo + 1) + ' / ' + dayCurriculum.length + '</strong><span>Active guided day</span></div>' +
                     '<div><strong>' + completedDays + ' / ' + dayCurriculum.length + '</strong><span>Days completed</span></div>' +
                     '<div><strong>' + doneTasks + ' / ' + totalTasks + '</strong><span>Verified steps done</span></div>' +
-                    '<div><strong>' + Object.keys(solvedMap).length + ' / 18</strong><span>Practice tests graded 3/3</span></div>' +
+                    '<div><strong>' + solvedCount + ' / ' + studioIds.size + '</strong><span>Practice tests graded 3/3</span></div>' +
                 '</div>' +
                 '<div class="roadmap-grid">' +
                     dayCurriculum.map((d, idx) => {
@@ -2074,6 +2152,7 @@ async function render() {
     if (current==='#roadmap') { drawRoadmap(); return; }
     if (current==='#aptitude') { drawAptitudeStudio(); return; }
     if (current==='#soft-skills') { drawSoftSkillsStudio(); return; }
+    if (current==='#cyber') { drawCyberStudio(); return; }
     if (current==='#path') { drawPath(); return; }
     if (current==='#placements') { drawPlacements(); return; }
     if (current==='#visual-lab') { drawVisualLab(); return; }

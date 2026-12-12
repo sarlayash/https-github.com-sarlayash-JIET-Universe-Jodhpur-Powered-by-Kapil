@@ -1440,3 +1440,535 @@ int main(void) {
         }
     }
 ];
+
+export const cyberSecurityBridges = [
+    {
+        id: 'password-entropy-guard',
+        index: '01',
+        securityCategory: 'Authentication Security',
+        cyberTitle: 'Password Strength & Brute-Force Entropy Guard',
+        threatGoal: 'Weak predictable passwords fall in seconds to automated GPU cracking. Measure character pool diversity, Shannon/keyspace bits, and strict OWASP class rules before accepting credentials.',
+        algorithmMapping: 'Bitmask Character-Class Scan & Combinatorial Entropy · O(n)',
+        codingPrompt: 'Given password string S (no spaces), print STRONG if length >= 12 and S contains >= 1 lowercase, >= 1 uppercase, >= 1 digit, and >= 1 symbol from "!@#$%^&*()-_+"; else print WEAK.',
+        edgeCases: 'Short 8-char complex passwords (< 12), long passwords missing symbols, repeated characters.',
+        sampleInput: 'Kapil@2026Lab!',
+        sampleOutput: 'STRONG',
+        testCases: [
+            {label: 'Sample · Strong 14-char key', input: 'Kapil@2026Lab!', expected: 'STRONG'},
+            {label: 'Edge · Below 12-char threshold', input: 'Ab1@xyz', expected: 'WEAK'},
+            {label: 'Edge · Missing special symbol', input: 'StrongPass2026', expected: 'WEAK'}
+        ],
+        sandboxDefault: 'Kapil@2026Lab!',
+        sandboxLabel: 'Test password keyspace entropy & OWASP rules locally',
+        transformSandbox: text => {
+            const s = String(text || '').trim();
+            const hasLow = /[a-z]/.test(s), hasUp = /[A-Z]/.test(s), hasDig = /[0-9]/.test(s), hasSym = /[!@#$%^&*()\-_+]/.test(s);
+            const pool = (hasLow ? 26 : 0) + (hasUp ? 26 : 0) + (hasDig ? 10 : 0) + (hasSym ? 13 : 0);
+            const bits = pool > 0 ? Math.round(s.length * Math.log2(pool)) : 0;
+            const ok = s.length >= 12 && hasLow && hasUp && hasDig && hasSym;
+            return {
+                output: ok ? `STRONG · ~${bits} bits entropy (pool ${pool})` : `WEAK · ~${bits} bits (len ${s.length}/12)`,
+                metric: `Classes: ${[hasLow && 'a-z', hasUp && 'A-Z', hasDig && '0-9', hasSym && 'sym'].filter(Boolean).join(', ') || 'none'}`
+            };
+        },
+        solutions: {
+            Python: `s = input().strip()
+syms = set("!@#$%^&*()-_+")
+ok = (
+    len(s) >= 12
+    and any(c.islower() for c in s)
+    and any(c.isupper() for c in s)
+    and any(c.isdigit() for c in s)
+    and any(c in syms for c in s)
+)
+print("STRONG" if ok else "WEAK")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        String s = new Scanner(System.in).next().trim();
+        String syms = "!@#$%^&*()-_+";
+        boolean lo = false, up = false, dg = false, sp = false;
+        for (char c : s.toCharArray()) {
+            if (Character.isLowerCase(c)) lo = true;
+            else if (Character.isUpperCase(c)) up = true;
+            else if (Character.isDigit(c)) dg = true;
+            else if (syms.indexOf(c) >= 0) sp = true;
+        }
+        System.out.println((s.length() >= 12 && lo && up && dg && sp) ? "STRONG" : "WEAK");
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    string s; cin >> s;
+    string syms = "!@#$%^&*()-_+";
+    bool lo = false, up = false, dg = false, sp = false;
+    for (unsigned char c : s) {
+        if (islower(c)) lo = true;
+        else if (isupper(c)) up = true;
+        else if (isdigit(c)) dg = true;
+        else if (syms.find(c) != string::npos) sp = true;
+    }
+    cout << (s.size() >= 12 && lo && up && dg && sp ? "STRONG" : "WEAK") << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+int main(void) {
+    char s[512];
+    const char *syms = "!@#$%^&*()-_+";
+    if (scanf("%511s", s) != 1) return 0;
+    int lo = 0, up = 0, dg = 0, sp = 0, n = (int)strlen(s);
+    for (int i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (islower(c)) lo = 1;
+        else if (isupper(c)) up = 1;
+        else if (isdigit(c)) dg = 1;
+        else if (strchr(syms, c)) sp = 1;
+    }
+    printf("%s\\n", (n >= 12 && lo && up && dg && sp) ? "STRONG" : "WEAK");
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'api-rate-limiter',
+        index: '02',
+        securityCategory: 'Traffic Defense',
+        cyberTitle: 'Sliding-Window API Rate Limiter (DDoS Guard)',
+        threatGoal: 'Protect login and compiler endpoints against credential stuffing bursts by enforcing a strict max-requests-per-window ceiling using a sliding timestamp queue.',
+        algorithmMapping: 'Monotonic FIFO Sliding Window Queue · O(n)',
+        codingPrompt: 'Given window W, max limit L, count N, and N sorted integer timestamps, accept a request only if strictly < L accepted requests exist in [t - W + 1, t]. Print "ALLOWED BLOCKED".',
+        edgeCases: 'Boundary timestamps at exact t - W, burst exceeding L, rejected requests must not pollute window.',
+        sampleInput: '10 2 5\n1 3 5 11 12',
+        sampleOutput: '4 1',
+        testCases: [
+            {label: 'Sample · Sliding 10s limit 2', input: '10 2 5\n1 3 5 11 12', expected: '4 1'},
+            {label: 'Edge · Limit 1 burst drop', input: '5 1 3\n1 2 6', expected: '2 1'},
+            {label: 'Edge · All within quota', input: '100 3 3\n10 20 30', expected: '3 0'}
+        ],
+        sandboxDefault: '10, 2 | 1, 3, 5, 11, 12',
+        sandboxLabel: 'Simulate timestamps ("window, limit | t1, t2, ...")',
+        transformSandbox: text => {
+            const [head = '10, 2', body = ''] = String(text || '').split('|');
+            const [wRaw, lRaw] = head.split(/[\s,]+/).filter(Boolean).map(Number);
+            const w = Math.max(1, wRaw || 10), lim = Math.max(1, lRaw || 2);
+            const ts = body.split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+            const q = []; let allowed = 0, blocked = 0;
+            for (const t of ts) {
+                while (q.length && q[0] <= t - w) q.shift();
+                if (q.length < lim) { q.push(t); allowed++; } else blocked++;
+            }
+            return {output: `Allowed: ${allowed} · Blocked (HTTP 429): ${blocked}`, metric: `Window W=${w}s · Max L=${lim} reqs`};
+        },
+        solutions: {
+            Python: `from collections import deque
+w, lim, n = map(int, input().split())
+times = list(map(int, input().split()))
+q = deque()
+allowed = blocked = 0
+for t in times:
+    while q and q[0] <= t - w:
+        q.popleft()
+    if len(q) < lim:
+        q.append(t)
+        allowed += 1
+    else:
+        blocked += 1
+print(allowed, blocked)`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        long w = sc.nextLong(); int lim = sc.nextInt(), n = sc.nextInt();
+        ArrayDeque<Long> q = new ArrayDeque<>();
+        int allowed = 0, blocked = 0;
+        for (int i = 0; i < n; i++) {
+            long t = sc.nextLong();
+            while (!q.isEmpty() && q.peekFirst() <= t - w) q.pollFirst();
+            if (q.size() < lim) { q.addLast(t); allowed++; } else blocked++;
+        }
+        System.out.println(allowed + " " + blocked);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    long long w; int lim, n; cin >> w >> lim >> n;
+    deque<long long> q;
+    int allowed = 0, blocked = 0;
+    for (int i = 0; i < n; i++) {
+        long long t; cin >> t;
+        while (!q.empty() && q.front() <= t - w) q.pop_front();
+        if ((int)q.size() < lim) { q.push_back(t); allowed++; } else blocked++;
+    }
+    cout << allowed << " " << blocked << "\\n";
+}`,
+            C: `#include <stdio.h>
+long long q[100005];
+int main(void) {
+    long long w; int lim, n;
+    if (scanf("%lld %d %d", &w, &lim, &n) != 3) return 0;
+    int head = 0, tail = 0, allowed = 0, blocked = 0;
+    for (int i = 0; i < n; i++) {
+        long long t; scanf("%lld", &t);
+        while (head < tail && q[head] <= t - w) head++;
+        if (tail - head < lim) { q[tail++] = t; allowed++; } else blocked++;
+    }
+    printf("%d %d\\n", allowed, blocked);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'xss-html-sanitizer',
+        index: '03',
+        securityCategory: 'Application Security',
+        cyberTitle: 'XSS & HTML Injection Output Sanitizer',
+        threatGoal: 'Prevent Cross-Site Scripting (XSS) in web dashboards and email templates by context-escaping untrusted special characters into safe HTML entities.',
+        algorithmMapping: 'Single-Pass Deterministic Entity Encoder · O(n)',
+        codingPrompt: 'Given a single-line untrusted string, output it with "&"->"&amp;", "<"->"&lt;", ">"->"&gt;", "\\""->"&quot;", and "\'"->"&#39;".',
+        edgeCases: 'Ampersands must not be double-escaped, clean alphanumeric strings unchanged.',
+        sampleInput: '<script>alert("x")</script>',
+        sampleOutput: '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;',
+        testCases: [
+            {label: 'Sample · Script tag neutralised', input: '<script>alert("x")</script>', expected: '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;'},
+            {label: 'Edge · Quotes & ampersand', input: "Tom & 'Jerry'", expected: 'Tom &amp; &#39;Jerry&#39;'},
+            {label: 'Edge · Clean benign payload', input: 'Hello World 2026', expected: 'Hello World 2026'}
+        ],
+        sandboxDefault: '<img src=x onerror="alert(\'xss\')"> & safe',
+        sandboxLabel: 'Enter raw untrusted HTML/attribute payload to escape',
+        transformSandbox: text => {
+            const raw = String(text || '');
+            let hits = 0;
+            const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
+            const safe = raw.replace(/[&<>"']/g, ch => { hits++; return map[ch]; });
+            return {output: safe || '(empty)', metric: `Neutralized ${hits} injectable meta-character${hits === 1 ? '' : 's'}`};
+        },
+        solutions: {
+            Python: `s = input()
+table = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}
+print("".join(table.get(ch, ch) for ch in s))`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        String s = new Scanner(System.in).nextLine();
+        StringBuilder out = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c == '&') out.append("&amp;");
+            else if (c == '<') out.append("&lt;");
+            else if (c == '>') out.append("&gt;");
+            else if (c == '"') out.append("&quot;");
+            else if (c == '\\'') out.append("&#39;");
+            else out.append(c);
+        }
+        System.out.println(out);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    string s, out; getline(cin, s);
+    for (char c : s) {
+        if (c == '&') out += "&amp;";
+        else if (c == '<') out += "&lt;";
+        else if (c == '>') out += "&gt;";
+        else if (c == '"') out += "&quot;";
+        else if (c == '\\'') out += "&#39;";
+        else out += c;
+    }
+    cout << out << "\\n";
+}`,
+            C: `#include <stdio.h>
+int main(void) {
+    char s[2048];
+    if (!fgets(s, sizeof(s), stdin)) return 0;
+    for (int i = 0; s[i] && s[i] != '\\n' && s[i] != '\\r'; i++) {
+        char c = s[i];
+        if (c == '&') printf("&amp;");
+        else if (c == '<') printf("&lt;");
+        else if (c == '>') printf("&gt;");
+        else if (c == '"') printf("&quot;");
+        else if (c == '\\'') printf("&#39;");
+        else putchar(c);
+    }
+    putchar('\\n');
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'caesar-cipher-mod',
+        index: '04',
+        securityCategory: 'Applied Cryptography',
+        cyberTitle: 'Rotating Cipher & Modular Cryptanalysis',
+        threatGoal: 'Master finite-ring Z_26 modular wrapping used across classical ciphers and see why small fixed keyspaces are vulnerable to frequency breaks.',
+        algorithmMapping: 'Modular Ring Character Mapping · O(n)',
+        codingPrompt: 'Given non-negative integer shift K and a text line, shift each ASCII letter (a-z, A-Z) forward by K mod 26 while preserving case and leaving non-letters intact.',
+        edgeCases: 'Wrap-around from Z/z, K >= 26 (e.g. K=29 reduces to 3), digits and punctuation.',
+        sampleInput: '3\nAttack At Dawn!',
+        sampleOutput: 'Dwwdfn Dw Gdzq!',
+        testCases: [
+            {label: 'Sample · Classic Caesar shift +3', input: '3\nAttack At Dawn!', expected: 'Dwwdfn Dw Gdzq!'},
+            {label: 'Edge · Wrap Z & K=29 mod 26', input: '29\nZebra-9', expected: 'Cheud-9'},
+            {label: 'Edge · Identity cycle K=26', input: '26\nCyberLab', expected: 'CyberLab'}
+        ],
+        sandboxDefault: '7 | ZeroTrust2026',
+        sandboxLabel: 'Encrypt plaintext live ("shift | message")',
+        transformSandbox: text => {
+            const [rawK = '3', msg = ''] = String(text || '').split('|');
+            const k = ((Number(rawK.trim()) || 0) % 26 + 26) % 26;
+            const enc = msg.trim().replace(/[a-zA-Z]/g, ch => {
+                const base = ch <= 'Z' ? 65 : 97;
+                return String.fromCharCode(base + (ch.charCodeAt(0) - base + k) % 26);
+            });
+            return {output: `Ciphertext: ${enc || '(empty)'}`, metric: `Effective Z_26 shift = +${k} (decrypt key = +${(26 - k) % 26})`};
+        },
+        solutions: {
+            Python: `k = int(input()) % 26
+s = input()
+out = []
+for c in s:
+    if 'a' <= c <= 'z':
+        out.append(chr(97 + (ord(c) - 97 + k) % 26))
+    elif 'A' <= c <= 'Z':
+        out.append(chr(65 + (ord(c) - 65 + k) % 26))
+    else:
+        out.append(c)
+print("".join(out))`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int k = Integer.parseInt(sc.nextLine().trim()) % 26;
+        String s = sc.nextLine();
+        StringBuilder out = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c >= 'a' && c <= 'z') out.append((char)('a' + (c - 'a' + k) % 26));
+            else if (c >= 'A' && c <= 'Z') out.append((char)('A' + (c - 'A' + k) % 26));
+            else out.append(c);
+        }
+        System.out.println(out);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int k; string s; cin >> k; cin.ignore(); getline(cin, s);
+    k = (k % 26 + 26) % 26;
+    for (char &c : s) {
+        if (c >= 'a' && c <= 'z') c = char('a' + (c - 'a' + k) % 26);
+        else if (c >= 'A' && c <= 'Z') c = char('A' + (c - 'A' + k) % 26);
+    }
+    cout << s << "\\n";
+}`,
+            C: `#include <stdio.h>
+int main(void) {
+    int k; char s[1024];
+    if (scanf("%d\\n", &k) != 1 || !fgets(s, sizeof(s), stdin)) return 0;
+    k = (k % 26 + 26) % 26;
+    for (int i = 0; s[i] && s[i] != '\\n' && s[i] != '\\r'; i++) {
+        char c = s[i];
+        if (c >= 'a' && c <= 'z') c = (char)('a' + (c - 'a' + k) % 26);
+        else if (c >= 'A' && c <= 'Z') c = (char)('A' + (c - 'A' + k) % 26);
+        putchar(c);
+    }
+    putchar('\\n');
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'constant-time-hmac',
+        index: '05',
+        securityCategory: 'Cryptographic Auth',
+        cyberTitle: 'Constant-Time Token Verify (Timing Attack Guard)',
+        threatGoal: 'Naive string equality breaks at the first wrong character, leaking secret HMAC prefixes over repeated timing probes. Bitwise XOR folding checks every position uniformly.',
+        algorithmMapping: 'Branchless Bitwise XOR Accumulator · O(max(|A|, |B|))',
+        codingPrompt: 'Given two non-empty signature strings A and B on separate lines, compare them in constant time (accumulate diff across full length without short-circuiting) and output MATCH or MISMATCH.',
+        edgeCases: 'First-character mismatch vs last-character mismatch, differing lengths with matching prefixes.',
+        sampleInput: 'a9f3e21b\na9f3e21b',
+        sampleOutput: 'MATCH',
+        testCases: [
+            {label: 'Sample · Exact token match', input: 'a9f3e21b\na9f3e21b', expected: 'MATCH'},
+            {label: 'Edge · First byte mismatch', input: 'a9f3e21b\nb9f3e21b', expected: 'MISMATCH'},
+            {label: 'Edge · Prefix length trap', input: 'token12\ntoken123', expected: 'MISMATCH'}
+        ],
+        sandboxDefault: 'hmac_9f3e21b0 | hmac_9f3e21c0',
+        sandboxLabel: 'Compare two tokens ("expected | supplied") via XOR diff',
+        transformSandbox: text => {
+            const [aRaw = '', bRaw = ''] = String(text || '').split('|');
+            const a = aRaw.trim(), b = bRaw.trim();
+            const m = Math.max(a.length, b.length);
+            let diff = a.length ^ b.length;
+            for (let i = 0; i < m; i++) {
+                diff |= (i < a.length ? a.charCodeAt(i) : 0) ^ (i < b.length ? b.charCodeAt(i) : 0);
+            }
+            return {output: diff === 0 ? 'MATCH (diff == 0)' : `MISMATCH (XOR mask 0x${diff.toString(16)})`, metric: `Checked all ${m} slots with zero early break`};
+        },
+        solutions: {
+            Python: `a = input().strip()
+b = input().strip()
+diff = len(a) ^ len(b)
+for i in range(max(len(a), len(b))):
+    ca = ord(a[i]) if i < len(a) else 0
+    cb = ord(b[i]) if i < len(b) else 0
+    diff |= (ca ^ cb)
+print("MATCH" if diff == 0 else "MISMATCH")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String a = sc.nextLine().trim(), b = sc.nextLine().trim();
+        int m = Math.max(a.length(), b.length()), diff = a.length() ^ b.length();
+        for (int i = 0; i < m; i++) {
+            int ca = i < a.length() ? a.charAt(i) : 0;
+            int cb = i < b.length() ? b.charAt(i) : 0;
+            diff |= (ca ^ cb);
+        }
+        System.out.println(diff == 0 ? "MATCH" : "MISMATCH");
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    string a, b; getline(cin, a); getline(cin, b);
+    size_t m = max(a.size(), b.size());
+    int diff = (int)(a.size() ^ b.size());
+    for (size_t i = 0; i < m; i++) {
+        int ca = i < a.size() ? (unsigned char)a[i] : 0;
+        int cb = i < b.size() ? (unsigned char)b[i] : 0;
+        diff |= (ca ^ cb);
+    }
+    cout << (diff == 0 ? "MATCH" : "MISMATCH") << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char a[1024], b[1024];
+    if (!fgets(a, sizeof(a), stdin) || !fgets(b, sizeof(b), stdin)) return 0;
+    a[strcspn(a, "\\r\\n")] = 0; b[strcspn(b, "\\r\\n")] = 0;
+    size_t la = strlen(a), lb = strlen(b), m = la > lb ? la : lb;
+    int diff = (int)(la ^ lb);
+    for (size_t i = 0; i < m; i++) {
+        int ca = i < la ? (unsigned char)a[i] : 0;
+        int cb = i < lb ? (unsigned char)b[i] : 0;
+        diff |= (ca ^ cb);
+    }
+    printf("%s\\n", diff == 0 ? "MATCH" : "MISMATCH");
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'bruteforce-log-detector',
+        index: '06',
+        securityCategory: 'SOC Threat Analytics',
+        cyberTitle: 'Auth Log Brute-Force IP Detector',
+        threatGoal: 'Spot credential-stuffing bots inside noisy server auth logs by tracking per-IP sliding timestamp queues over a 60-second attack window.',
+        algorithmMapping: 'Hash Map of Sliding Timestamp Windows · O(n log u)',
+        codingPrompt: 'Given alert threshold K, event count N, and N chronological "ip timestamp" failed login rows, print sorted unique IPs with >= K failures inside any 60-second span (t - front <= 60), or NONE.',
+        edgeCases: 'Spread attempts > 60s apart (benign), multiple attacker IPs requiring lexicographical sort.',
+        sampleInput: '3 5\n10.0.0.5 100\n10.0.0.9 110\n10.0.0.5 120\n10.0.0.5 150\n10.0.0.9 250',
+        sampleOutput: '10.0.0.5',
+        testCases: [
+            {label: 'Sample · Single burst attacker', input: '3 5\n10.0.0.5 100\n10.0.0.9 110\n10.0.0.5 120\n10.0.0.5 150\n10.0.0.9 250', expected: '10.0.0.5'},
+            {label: 'Edge · Slow attempts > 60s span', input: '3 3\n1.1.1.1 10\n1.1.1.1 50\n1.1.1.1 80', expected: 'NONE'},
+            {label: 'Edge · Multiple IPs sorted', input: '2 4\n192.168.1.9 5\n192.168.1.2 10\n192.168.1.9 20\n192.168.1.2 35', expected: '192.168.1.2 192.168.1.9'}
+        ],
+        sandboxDefault: '3 | 10.0.0.5@100, 10.0.0.9@110, 10.0.0.5@120, 10.0.0.5@150',
+        sandboxLabel: 'Test log stream ("threshold | ip@ts, ...") for 60s bursts',
+        transformSandbox: text => {
+            const [kRaw = '3', body = ''] = String(text || '').split('|');
+            const k = Math.max(1, Number(kRaw.trim()) || 3);
+            const map = new Map(), flagged = new Set();
+            for (const tok of body.split(',').map(x => x.trim()).filter(Boolean)) {
+                const [ip, tsStr] = tok.split('@');
+                const ts = Number(tsStr);
+                if (!ip || !Number.isFinite(ts)) continue;
+                if (!map.has(ip)) map.set(ip, []);
+                const q = map.get(ip); q.push(ts);
+                while (q.length && ts - q[0] > 60) q.shift();
+                if (q.length >= k) flagged.add(ip);
+            }
+            const out = [...flagged].sort();
+            return {output: out.length ? `ALERT IP(s): ${out.join(', ')}` : 'NONE (No 60s burst detected)', metric: `Threshold K=${k} hits within 60s window`};
+        },
+        solutions: {
+            Python: `from collections import defaultdict, deque
+k, n = map(int, input().split())
+win, flagged = defaultdict(deque), set()
+for _ in range(n):
+    ip, ts = input().split()
+    t = int(ts)
+    q = win[ip]
+    q.append(t)
+    while q and t - q[0] > 60:
+        q.popleft()
+    if len(q) >= k:
+        flagged.add(ip)
+print(" ".join(sorted(flagged)) if flagged else "NONE")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int k = sc.nextInt(), n = sc.nextInt();
+        Map<String, ArrayDeque<Long>> map = new HashMap<>();
+        TreeSet<String> flagged = new TreeSet<>();
+        for (int i = 0; i < n; i++) {
+            String ip = sc.next(); long t = sc.nextLong();
+            ArrayDeque<Long> q = map.computeIfAbsent(ip, x -> new ArrayDeque<>());
+            q.addLast(t);
+            while (!q.isEmpty() && t - q.peekFirst() > 60) q.pollFirst();
+            if (q.size() >= k) flagged.add(ip);
+        }
+        System.out.println(flagged.isEmpty() ? "NONE" : String.join(" ", flagged));
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int k, n; cin >> k >> n;
+    map<string, deque<long long>> win;
+    set<string> flagged;
+    while (n--) {
+        string ip; long long t; cin >> ip >> t;
+        auto &q = win[ip]; q.push_back(t);
+        while (!q.empty() && t - q.front() > 60) q.pop_front();
+        if ((int)q.size() >= k) flagged.insert(ip);
+    }
+    if (flagged.empty()) cout << "NONE\\n";
+    else {
+        bool first = true;
+        for (auto &ip : flagged) { if (!first) cout << ' '; cout << ip; first = false; }
+        cout << "\\n";
+    }
+}`,
+            C: `#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+typedef struct { char ip[48]; long long q[256]; int h, t, hit; } Rec;
+int cmp_str(const void *a, const void *b) { return strcmp((const char*)a, (const char*)b); }
+int main(void) {
+    int k, n, u = 0; Rec r[256];
+    if (scanf("%d %d", &k, &n) != 2) return 0;
+    for (int i = 0; i < n; i++) {
+        char ip[48]; long long ts; scanf("%47s %lld", ip, &ts);
+        int idx = -1;
+        for (int j = 0; j < u; j++) if (!strcmp(r[j].ip, ip)) { idx = j; break; }
+        if (idx < 0) { idx = u++; strcpy(r[idx].ip, ip); r[idx].h = r[idx].t = r[idx].hit = 0; }
+        r[idx].q[r[idx].t++] = ts;
+        while (r[idx].h < r[idx].t && ts - r[idx].q[r[idx].h] > 60) r[idx].h++;
+        if (r[idx].t - r[idx].h >= k) r[idx].hit = 1;
+    }
+    char out[256][48]; int oc = 0;
+    for (int i = 0; i < u; i++) if (r[i].hit) strcpy(out[oc++], r[i].ip);
+    if (!oc) { printf("NONE\\n"); return 0; }
+    qsort(out, oc, 48, cmp_str);
+    for (int i = 0; i < oc; i++) printf("%s%s", i ? " " : "", out[i]);
+    putchar('\\n');
+    return 0;
+}`
+        }
+    }
+];

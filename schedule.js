@@ -141,28 +141,52 @@ export const dayCurriculum = [
             {id: 'd10-dsa', type: 'lesson', sessionIndex: 10, label: 'Complete DSA Session 11 · Consolidating Slots', href: '#lesson/11'},
             {id: 'd10-place', type: 'placements', label: 'Review 14 Company Patterns & Spin Daily Wheel', href: '#placements'}
         ],
-        checkpoint: 'Detect cyclic ranking contradictions and reach 10/10 Day Mastery.'
+        checkpoint: 'Detect cyclic ranking contradictions and reach Day 10 DSA synthesis.'
+    },
+    {
+        day: 11,
+        phase: 'Phase 4 · Cyber Security',
+        title: 'Credential Entropy, XSS Defense & Timing Guards',
+        focus: 'Analyze password brute-force keyspaces, sanitize HTML injection vectors, and build branchless XOR token checks.',
+        tasks: [
+            {id: 'd11-cyb1', type: 'cyber', targetId: 'password-entropy-guard', label: 'Solve Cyber 01 · Password Strength & Entropy Guard', href: '#cyber'},
+            {id: 'd11-cyb3', type: 'cyber', targetId: 'xss-html-sanitizer', label: 'Solve Cyber 03 · XSS & HTML Injection Sanitizer', href: '#cyber'},
+            {id: 'd11-cyb5', type: 'cyber', targetId: 'constant-time-hmac', label: 'Solve Cyber 05 · Constant-Time Token Compare', href: '#cyber'}
+        ],
+        checkpoint: 'Pass all 3 boundary cases on Entropy, XSS Escaping, and Timing-Safe XOR verification.'
+    },
+    {
+        day: 12,
+        phase: 'Phase 4 · Cyber Security',
+        title: 'DDoS Rate Limiting, Cipher Math & Threat Log Detection',
+        focus: 'Build sliding-window HTTP 429 rate shields, Z_26 modular ciphers, and 60s SSH brute-force IP detectors.',
+        tasks: [
+            {id: 'd12-cyb2', type: 'cyber', targetId: 'api-rate-limiter', label: 'Solve Cyber 02 · Sliding-Window API Rate Limiter', href: '#cyber'},
+            {id: 'd12-cyb4', type: 'cyber', targetId: 'caesar-cipher-mod', label: 'Solve Cyber 04 · Rotating Cipher Cryptanalysis', href: '#cyber'},
+            {id: 'd12-cyb6', type: 'cyber', targetId: 'bruteforce-log-detector', label: 'Solve Cyber 06 · Auth Log Brute-Force Detector', href: '#cyber'}
+        ],
+        checkpoint: 'Complete all 6 Cyber Security modules and unlock Full Stack Studio Mastery.'
     }
 ];
 
 export const upcomingDayPacks = [
     {
-        day: 11,
+        day: 13,
         status: 'Next Cohort Drop',
-        title: 'Sliding Window Anagrams & Resume Keyword Matcher',
+        title: 'Sliding Window Anagrams & Resume ATS Keyword Matcher',
         note: 'Convert quantitative permutation frequency counts into O(n) character-window matching for ATS keyword parsing.'
     },
     {
-        day: 12,
+        day: 14,
         status: 'Scheduled Expansion',
-        title: 'Weighted Interval Scheduling & Escalation Matrix',
-        note: 'Step up from greedy sorting to binary-search DP intervals paired with structured incident-report parsing.'
+        title: 'HMAC Payload Signing & Weighted Interval Scheduling',
+        note: 'Verify API webhook tampering signatures alongside binary-search DP scheduling intervals.'
     },
     {
-        day: 13,
+        day: 15,
         status: 'Scheduled Expansion',
-        title: 'Trie Prefix Autocomplete & Partnership Ratios',
-        note: 'Map multi-partner ratio splits and prefix lookup dictionaries for fast autocomplete challenges.'
+        title: 'Merkle Audit Log Hashing & Trie Prefix Autocomplete',
+        note: 'Combine SHA audit tree tamper verification with Trie dictionaries for secure log indexing.'
     }
 ];
 
