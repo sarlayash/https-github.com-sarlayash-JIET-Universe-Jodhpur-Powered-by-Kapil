@@ -182,21 +182,22 @@ function downloadAward(award,earned) {
         while (g.measureText(content).width>max && size>24) g.font=weight+' '+(--size)+'px '+face;
         g.fillStyle=color;g.textAlign='center';g.fillText(content,w/2,y,max);
     }
-    g.fillStyle='#102a24';g.fillRect(0,0,w,h);
-    g.strokeStyle='#d6ed83';g.lineWidth=5;g.strokeRect(42,42,w-84,h-84);
-    g.strokeStyle='#557162';g.lineWidth=1;g.strokeRect(58,58,w-116,h-116);
-    line('APTITUDE TO ALGORITHM',128,40,'#d6ed83');
-    line('Powered by Kapil · Open Engineering Studio',188,31,'#d9e9de');
+    g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+    g.strokeStyle='#1a73e8';g.lineWidth=6;g.strokeRect(42,42,w-84,h-84);
+    g.strokeStyle='#dadce0';g.lineWidth=2;g.strokeRect(60,60,w-120,h-120);
+    line('APTITUDE TO ALGORITHM',128,40,'#1a73e8');
+    line('Powered by Kapil · Open Engineering Studio',188,30,'#5f6368');
     if (!certificate) {
-        g.beginPath();g.arc(w/2,396,134,0,Math.PI*2);g.fillStyle='#d6ed83';g.fill();
-        line(award.icon,440,108,'#102a24','Georgia','700');
+        g.beginPath();g.arc(w/2,396,134,0,Math.PI*2);g.fillStyle='#e8f0fe';g.fill();
+        g.lineWidth=4;g.strokeStyle='#1a73e8';g.stroke();
+        line(award.icon,440,108,'#1967d2','Georgia','700');
     }
-    line(award.type.toUpperCase(),certificate?330:623,31,'#d6ed83');
-    line(profile.student?.awardName || name,certificate?473:845,certificate?94:68,'#ffffff','Georgia','700');
-    line(award.title,certificate?574:747,certificate?62:82,'#ffffff','Georgia','700');
-    line(award.detail.replace(/^Complete /,'Completed '),certificate?652:930,36,'#d9e9de');
-    line('Earned '+fullDate.format(new Date(earned)),certificate?808:1040,30,'#d6ed83');
-    line('APTITUDE TO ALGORITHM · LEARNER PROGRESS',certificate?886:1095,24,'#d9e9de');
+    line(award.type.toUpperCase(),certificate?330:623,30,'#1967d2');
+    line(profile.student?.awardName || name,certificate?473:845,certificate?94:68,'#202124','Georgia','700');
+    line(award.title,certificate?574:747,certificate?62:82,'#202124','Georgia','700');
+    line(award.detail.replace(/^Complete /,'Completed '),certificate?652:930,36,'#5f6368');
+    line('Earned '+fullDate.format(new Date(earned)),certificate?808:1040,30,'#1967d2');
+    line('APTITUDE TO ALGORITHM · LEARNER PROGRESS',certificate?886:1095,24,'#5f6368');
     canvas.toBlob(blob=>{
         if (!blob) return;
         const url=URL.createObjectURL(blob), link=document.createElement('a');
@@ -442,7 +443,7 @@ function drawHome() {
                 '</figure>' +
             '</div>' +
         '</section>' +
-        '<section class="wrap landing-section" style="padding-top:0;">' +
+        '<section class="wrap landing-section landing-section--flush">' +
             '<div class="section-intro"><p class="eyebrow">Studio Architecture</p><h2>Built so every placement round shares one workflow.</h2></div>' +
             '<div class="feature-grid">' +
                 '<article class="feature-card"><span class="feature-index">01</span><h3>Aptitude → Algorithm</h3><p>Take classic placement problems—Time &amp; Work, Trains, Permutations, Clocks, Remainders—and turn shortcut formulas into O(1) and O(log n) code.</p></article>' +
@@ -464,7 +465,7 @@ function drawHome() {
         if (mode === 'aptitude') {
             widget.innerHTML =
                 '<strong>Problem 01 · Pipes &amp; Combined Rate</strong>' +
-                '<p class="where tight">Pipe A fills in <input id="hw-a" type="number" min="1" max="100" value="12" style="width:68px;padding:4px 8px"> hrs, Pipe B in <input id="hw-b" type="number" min="1" max="100" value="15" style="width:68px;padding:4px 8px"> hrs, Drain C empties in <input id="hw-c" type="number" min="0" max="100" value="20" style="width:68px;padding:4px 8px"> hrs.</p>' +
+                '<p class="where tight">Pipe A fills in <input id="hw-a" class="inline-num-input" type="number" min="1" max="100" value="12"> hrs, Pipe B in <input id="hw-b" class="inline-num-input" type="number" min="1" max="100" value="15"> hrs, Drain C empties in <input id="hw-c" class="inline-num-input" type="number" min="0" max="100" value="20"> hrs.</p>' +
                 '<div class="explorer-result" id="hw-apt-res"></div>' +
                 '<pre>net = (1/a) + (1/b) - (1/c if c &gt; 0 else 0)\nprint("-1" if net &lt;= 1e-12 else f"{1/net:.2f}")</pre>' +
                 '<div><a class="button" href="#aptitude">Open all 10 solved Aptitude → Code problems</a></div>';
@@ -890,8 +891,8 @@ function drawAdmin() {
     main.innerHTML='<section class="wrap section" id="admin-panel">'+intro+'<h2>Admin dashboard</h2>'+
         '<p class="where">Learner activity refreshes every 10 seconds while this dashboard is open.</p><div id="admin-stats" class="reward-summary card"></div><section class="card management-reports"><div class="reports-heading"><div><p class="eyebrow">Management reports</p><h3>Five ready-to-share report formats</h3><p class="where">Downloads use the current learner filter. Clear the filter for the full cohort.</p></div></div><div class="report-grid"><button class="report-card" data-report="roster"><strong>01 · Learner roster</strong><span>Sign-ups, status, last activity</span></button><button class="report-card" data-report="progress"><strong>02 · Progress &amp; XP</strong><span>Sessions, completion rate, XP</span></button><button class="report-card" data-report="assessments"><strong>03 · Assessment health</strong><span>Pre, post and wheel performance</span></button><button class="report-card" data-report="sessions"><strong>04 · Session demand</strong><span>Most and least completed topics</span></button><button class="report-card" data-report="feedback"><strong>05 · Feedback &amp; operations</strong><span>Ratings, access and activity snapshot</span></button></div><p id="report-status" class="status" role="status"></p></section>'+
         '<section class="card admin-notify"><h3>Send learner message</h3><p class="where">Choose a canned email/in-app template or write a custom message. Email delivery uses the configured provider.</p><div class="toolbar"><select id="notify-template"><option value="reminder">Task reminder</option><option value="welcome">Welcome</option><option value="appreciation">Appreciation</option><option value="custom">Custom</option></select><input id="notify-title" value="Your Aptitude To Algorithm reminder" placeholder="Subject / notification title" maxlength="120"><input id="notify-body" value="You have pending learning tasks. Complete your notes, two problems, daily wheel and feedback today." placeholder="Message body" maxlength="500"><select id="notify-target"><option value="">All active learners</option></select><button id="send-notify">Send message</button></div>'+
-        '<div class="toolbar admin-tools" style="margin-top:12px"><span id="automation-summary" class="where">Checking daily email &amp; notification automation…</span><button class="secondary" type="button" id="trigger-daily-job">Run daily reminders now</button><button class="secondary" type="button" id="send-test-email">Send test email to me</button></div><p id="automation-status" class="status" role="status"></p>' +
-        (location.hostname==='sarlayash.github.io' ? '<div class="toolbar admin-tools" style="margin-top:8px"><label for="custom-api-origin" class="where">Email Backend URL:</label><input id="custom-api-origin" type="url" value="'+escape(apiOrigin)+'" placeholder="'+escape(publishedBackend)+'" style="flex:1 1 260px"><button class="secondary" type="button" id="save-api-origin">Save backend</button></div>' : '') +
+        '<div class="toolbar admin-tools admin-tools-gap"><span id="automation-summary" class="where">Checking daily email &amp; notification automation…</span><button class="secondary" type="button" id="trigger-daily-job">Run daily reminders now</button><button class="secondary" type="button" id="send-test-email">Send test email to me</button></div><p id="automation-status" class="status" role="status"></p>' +
+        (location.hostname==='sarlayash.github.io' ? '<div class="toolbar admin-tools admin-tools-gap"><label for="custom-api-origin" class="where">Email Backend URL:</label><input id="custom-api-origin" class="admin-tools-url" type="url" value="'+escape(apiOrigin)+'" placeholder="'+escape(publishedBackend)+'"><button class="secondary" type="button" id="save-api-origin">Save backend</button></div>' : '') +
         '</section><div class="toolbar admin-tools"><label for="admin-filter">Find learners</label><input id="admin-filter" type="search" placeholder="Name or email" maxlength="160">'+
         '<button class="secondary" id="admin-refresh">Refresh</button><button id="learners-csv">Download learners CSV</button><button class="secondary" id="sessions-csv">Download session CSV</button></div>'+
         '<p id="admin-status" role="status"></p><div class="card"><h3>Learner accounts</h3><div class="table-scroll"><table><thead><tr><th scope="col">Learner</th><th scope="col">First sign-in</th><th scope="col">Last activity</th><th scope="col">Completion and XP</th><th scope="col">Access</th></tr></thead><tbody id="admin-rows"></tbody></table></div>'+

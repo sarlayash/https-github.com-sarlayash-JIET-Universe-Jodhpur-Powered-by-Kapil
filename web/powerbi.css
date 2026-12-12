@@ -1,10 +1,11 @@
-/* Handbook & Report Panel Layout */
+/* Handbook & Report Panel Layout (Microsoft Fluent / Google Material 3 Tokens) */
 .report-panel {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 24px;
   margin: 0 0 24px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, .05);
 }
 .panel-heading {
   display: flex;
@@ -17,16 +18,16 @@
   flex-wrap: wrap;
 }
 .panel-heading h3 { margin: 0; }
-.report-chip { font-size: .82rem; font-weight: 600; color: var(--teal); white-space: nowrap; }
+.report-chip { font-size: .82rem; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
 .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
-.kpi { border: 1px solid var(--line); background: var(--canvas); border-radius: 10px; padding: 14px; display: grid; gap: 3px; }
-.kpi strong { font: 700 1.35rem/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi { border: 1px solid var(--line); background: var(--surface-tint); border-radius: 10px; padding: 14px; display: grid; gap: 3px; }
+.kpi strong { font: 700 1.35rem/1.1 var(--display); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .kpi span { font-size: .82rem; color: var(--muted); }
 .handbook-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.handbook-grid article { border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); padding: 18px; }
-.scan-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; font-size: .82rem; font-weight: 600; color: var(--cobalt); }
+.handbook-grid article { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-tint); padding: 18px; }
+.scan-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; font-size: .82rem; font-weight: 600; color: var(--accent-ink); }
 .capstone-mini-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 .capstone-mini-list span { display: flex; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: .8rem; }
-.capstone-mini-list b { color: var(--cobalt); font-variant-numeric: tabular-nums; }
+.capstone-mini-list b { color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .handbook-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 @media (max-width: 800px) { .kpi-row, .handbook-grid, .capstone-mini-list { grid-template-columns: 1fr; } }

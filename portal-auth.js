@@ -86,17 +86,17 @@ function buildEmailHtml(env,subject,text) {
         ? String(env.APP_URL)
         : 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
     const sender=senderInfo(env);
-    return '<!doctype html><html><body style="margin:0;padding:24px;background:#f4f6f9;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;">'
-        +'<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">'
-        +'<div style="background:#0b1f3a;color:#ffffff;padding:20px 24px;">'
-        +'<div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#d6ed83;font-weight:700;">Aptitude To Algorithm · Powered by Kapil</div>'
-        +'<h1 style="margin:8px 0 0;font-size:20px;line-height:1.3;">'+escapeEmailHtml(subject)+'</h1>'
+    return '<!doctype html><html><body style="margin:0;padding:24px;background:#f8f9fa;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#202124;">'
+        +'<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dadce0;border-radius:12px;overflow:hidden;">'
+        +'<div style="background:#1a73e8;color:#ffffff;padding:20px 24px;">'
+        +'<div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#e8f0fe;font-weight:700;">Aptitude To Algorithm · Powered by Kapil</div>'
+        +'<h1 style="margin:8px 0 0;font-size:20px;line-height:1.3;color:#ffffff;">'+escapeEmailHtml(subject)+'</h1>'
         +'</div>'
-        +'<div style="padding:24px;font-size:15px;line-height:1.6;">'
+        +'<div style="padding:24px;font-size:15px;line-height:1.6;color:#202124;">'
         +'<p style="margin:0 0 20px;">'+escapeEmailHtml(text).replaceAll('\n','<br>')+'</p>'
         +'<a href="'+escapeEmailHtml(portalLink)+'" style="display:inline-block;background:#1a73e8;color:#ffffff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px;">Open Aptitude To Algorithm</a>'
         +'</div>'
-        +'<div style="padding:14px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">'
+        +'<div style="padding:14px 24px;background:#f0f4f9;border-top:1px solid #dadce0;font-size:12px;color:#5f6368;">'
         +'Sent by <strong>'+escapeEmailHtml(sender.senderName)+'</strong> ('+escapeEmailHtml(sender.senderEmail)+') · Aptitude To Algorithm'
         +'</div></div></body></html>';
 }

@@ -1,4 +1,4 @@
-/* Notifications Inbox Layout */
+/* Notifications Inbox Layout (Google / Fluent Clean Workspace Palette) */
 .inbox-heading {
   display: flex;
   align-items: flex-start;
@@ -12,6 +12,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, .05);
 }
 .mail-row {
   display: flex;
@@ -21,7 +22,8 @@
   cursor: pointer;
 }
 .mail-row:last-child { border-bottom: 0; }
-.mail-row.unread { background: #f0f9ff; }
+.mail-row:hover { background: var(--surface-tint); }
+.mail-row.unread { background: var(--accent-soft); }
 .mail-row.unread strong { color: var(--ink); }
 .mail-avatar {
   display: grid;
@@ -29,9 +31,9 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: var(--surface-muted);
-  border: 1px solid var(--line);
-  color: var(--cobalt);
+  background: var(--surface-tint);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-ink);
   flex: 0 0 auto;
   font-weight: 700;
 }
@@ -40,6 +42,6 @@
 .mail-meta time { font-size: .8rem; color: var(--subtle); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mail-copy p { margin: 5px 0 6px; color: var(--muted); }
 .mail-meta-inline { display: flex; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--subtle); }
-.mail-tag { font-weight: 600; color: var(--teal); }
+.mail-tag { font-weight: 600; color: var(--accent-ink); }
 .empty-inbox { text-align: center; padding: 48px 20px; color: var(--muted); }
 .empty-inbox strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 6px; }
