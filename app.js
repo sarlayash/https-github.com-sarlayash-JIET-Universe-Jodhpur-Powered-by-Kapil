@@ -859,8 +859,8 @@ function drawHome() {
             '<div class="landing-hero-grid">' +
                 '<div class="landing-copy">' +
                     '<p class="landing-kicker">Aptitude To Algorithm · Powered by Kapil · Open to All Learners</p>' +
-                    '<h1 class="landing-title">Turn campus aptitude &amp; communication into <em>algorithmic mastery.</em></h1>' +
-                    '<p class="landing-lede">An all-in-one engineering studio uniting a guided Day-by-Day roadmap, quantitative aptitude coding practice, soft skills string parsing, defensive cyber security labs, visual Recursion/Tree/DP tools, and 4-language grading.</p>' +
+                    '<h1 class="landing-title">Where aptitude, communication &amp; cyber defense meet <em>algorithmic mastery.</em></h1>' +
+                    '<p class="landing-lede">A complete engineering studio uniting a Day-by-Day guided roadmap, quantitative aptitude coding, communication string parsers, cyber security labs, visual Recursion/Tree/DP steppers, and 4-language auto-grading.</p>' +
                     (profile ? '<p class="landing-welcome">' + greet() + ', ' + escape(name) + '. Your daily studio session is open.</p>' : '') +
                     '<div class="landing-actions"><a class="button" href="#roadmap">Start Day 1 Guided Path</a><a class="button secondary" href="#aptitude">Practice Aptitude → Code</a><a class="button secondary" href="#cyber">Cyber Security Lab</a></div>' +
                     '<div class="google-entry">' + googleButton() + '<p id="google-status" class="status" role="status">' + escape(profileError || (authenticating ? 'Checking your Google account…' : '')) + '</p></div>' +
