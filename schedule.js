@@ -165,28 +165,136 @@ export const dayCurriculum = [
             {id: 'd12-cyb4', type: 'cyber', targetId: 'caesar-cipher-mod', label: 'Solve Cyber 04 · Rotating Cipher Cryptanalysis', href: '#cyber'},
             {id: 'd12-cyb6', type: 'cyber', targetId: 'bruteforce-log-detector', label: 'Solve Cyber 06 · Auth Log Brute-Force Detector', href: '#cyber'}
         ],
-        checkpoint: 'Complete all 6 Cyber Security modules and unlock Full Stack Studio Mastery.'
+        checkpoint: 'Complete all core Cyber Security modules and unlock Phase 5 AppSec & Number Theory.'
+    },
+    {
+        day: 13,
+        phase: 'Phase 5 · Applied Theory & AppSec',
+        title: 'Closed-Form AP Sums, ATS Windows & Hall Scheduling',
+        focus: 'Solve parity-safe arithmetic progressions modulo 10^9+7, scan ATS anagram windows in O(n), and schedule conference rooms greedily.',
+        tasks: [
+            {id: 'd13-apt', type: 'aptitude', targetId: 'ap-gp-series-jump', label: 'Solve Aptitude 11 · AP Series Closed-Form Mod', href: '#aptitude'},
+            {id: 'd13-soft', type: 'soft', targetId: 'ats-anagram-matcher', label: 'Solve Soft Skill 09 · Resume ATS Anagram Matcher', href: '#soft-skills'},
+            {id: 'd13-dsa', type: 'lesson', sessionIndex: 6, label: 'Complete DSA Session 07 · Conference Hall Manager', href: '#lesson/7'}
+        ],
+        checkpoint: 'Pass large modulo wrap cases and sliding-window signature checks.'
+    },
+    {
+        day: 14,
+        phase: 'Phase 5 · Applied Theory & AppSec',
+        title: 'Synchronized LCM Bells, Action Verbs & Task Profit',
+        focus: 'Fold overflow-safe Euclidean LCM chains, score STAR impact verbs with sets, and schedule high-profit tasks by deadline.',
+        tasks: [
+            {id: 'd14-apt', type: 'aptitude', targetId: 'gcd-lcm-traffic-bells', label: 'Solve Aptitude 12 · Synchronized Bells HCF & LCM', href: '#aptitude'},
+            {id: 'd14-soft', type: 'soft', targetId: 'action-verb-impact-score', label: 'Solve Soft Skill 10 · STAR Impact Verb Scorer', href: '#soft-skills'},
+            {id: 'd14-dsa', type: 'lesson', sessionIndex: 7, label: 'Complete DSA Session 08 · Freelancer Task Scheduler', href: '#lesson/8'}
+        ],
+        checkpoint: 'Verify coprime LCM edge cases and hit STRONG impact verb scoring.'
+    },
+    {
+        day: 15,
+        phase: 'Phase 5 · Applied Theory & AppSec',
+        title: 'SQL Injection Firewall, Audit Hash Chains & Drone Load',
+        focus: 'Block SQLi tautologies deterministically, verify sequential audit hashes, and optimize fractional emergency cargo loads.',
+        tasks: [
+            {id: 'd15-cyb7', type: 'cyber', targetId: 'sql-injection-guard', label: 'Solve Cyber 07 · SQL Injection Pattern Firewall', href: '#cyber'},
+            {id: 'd15-cyb8', type: 'cyber', targetId: 'merkle-audit-verifier', label: 'Solve Cyber 08 · Tamper-Evident Audit Hash Chain', href: '#cyber'},
+            {id: 'd15-dsa', type: 'lesson', sessionIndex: 8, label: 'Complete DSA Session 09 · Emergency Supply Drone', href: '#lesson/9'}
+        ],
+        checkpoint: 'Confirm SQLi signature blocks and audit chain hashes match 3/3 tests.'
+    },
+    {
+        day: 16,
+        phase: 'Phase 6 · Synthesis & Endurance',
+        title: 'Equal Stack Equilibrium, DDoS Quotas & Tree Traversal',
+        focus: 'Balance multi-stack cumulative heights greedily, verify sliding-window rate limits, and trace BFS/DFS tree traversals.',
+        tasks: [
+            {id: 'd16-dsa', type: 'lesson', sessionIndex: 11, label: 'Complete DSA Session 12 · Equal Stack Sum Game', href: '#lesson/12'},
+            {id: 'd16-cyb2', type: 'cyber', targetId: 'api-rate-limiter', label: 'Re-verify Cyber 02 · Sliding-Window API Rate Limiter', href: '#cyber'},
+            {id: 'd16-vis', type: 'visual-step', label: 'Step through Binary Tree BFS & Inorder in Visual Lab', href: '#visual-lab'}
+        ],
+        checkpoint: 'Reach 12/12 DSA sessions completed and confirm DDoS boundary queues.'
+    },
+    {
+        day: 17,
+        phase: 'Phase 6 · Synthesis & Endurance',
+        title: 'XSS Output Escaping, Executive Conciseness & Patterns',
+        focus: 'Combine single-pass string sanitation, diplomatic filler trimming, and public placement greedy patterns under time.',
+        tasks: [
+            {id: 'd17-cyb3', type: 'cyber', targetId: 'xss-html-sanitizer', label: 'Verify Cyber 03 · XSS HTML Entity Escaping', href: '#cyber'},
+            {id: 'd17-soft1', type: 'soft', targetId: 'executive-conciseness', label: 'Refactor Soft Skill 01 · Filler Stripper in Python/Java', href: '#soft-skills'},
+            {id: 'd17-place', type: 'placements', label: 'Solve 5 Easy-to-Medium Patterns in Placements Library', href: '#placements'}
+        ],
+        checkpoint: 'Ensure zero double-escaping in XSS sanitizer and clear greedy review questions.'
+    },
+    {
+        day: 18,
+        phase: 'Phase 6 · Synthesis & Endurance',
+        title: 'Cryptanalysis Math, Timing Guards & Binary Exponentiation',
+        focus: 'Pair O(log E) modular exponentiation with Z_26 cipher rotation and branchless constant-time HMAC verification.',
+        tasks: [
+            {id: 'd18-apt9', type: 'aptitude', targetId: 'remainder-power-cyclicity', label: 'Verify Aptitude 09 · Fast Modular Power', href: '#aptitude'},
+            {id: 'd18-cyb4', type: 'cyber', targetId: 'caesar-cipher-mod', label: 'Verify Cyber 04 · Rotating Cipher Cryptanalysis', href: '#cyber'},
+            {id: 'd18-cyb5', type: 'cyber', targetId: 'constant-time-hmac', label: 'Verify Cyber 05 · Constant-Time Token Verify', href: '#cyber'}
+        ],
+        checkpoint: 'Pass E=0 / K=26 / prefix-length mismatch traps across all three labs.'
+    },
+    {
+        day: 19,
+        phase: 'Phase 7 · Placement Sprint',
+        title: 'Hard Assessment Patterns, DAG Cycles & Threat Log Analytics',
+        focus: 'Detect topological ranking contradictions alongside 60-second SSH brute-force bursts and Hard company patterns.',
+        tasks: [
+            {id: 'd19-apt10', type: 'aptitude', targetId: 'logical-ranking-topo', label: 'Verify Aptitude 10 · Kahn’s Topological Sort', href: '#aptitude'},
+            {id: 'd19-cyb6', type: 'cyber', targetId: 'bruteforce-log-detector', label: 'Verify Cyber 06 · Auth Log Brute-Force IP Detector', href: '#cyber'},
+            {id: 'd19-place', type: 'placements', label: 'Audit Hard Company Patterns & Exchange Proofs', href: '#placements'}
+        ],
+        checkpoint: 'Complete multi-IP sorted SOC output and Hard interval scheduling walkthroughs.'
+    },
+    {
+        day: 20,
+        phase: 'Phase 7 · Placement Sprint',
+        title: 'Probability DP, Daily MCQ Wheel & Dynamic Programming Trace',
+        focus: 'Sharpen recall velocity on the Daily Wheel, inspect DP state transitions visually, and validate dice probability tables.',
+        tasks: [
+            {id: 'd20-apt8', type: 'aptitude', targetId: 'dice-sum-probability', label: 'Verify Aptitude 08 · Dice Sum Probability DP', href: '#aptitude'},
+            {id: 'd20-wheel', type: 'wheel', label: 'Spin & Submit 5/5 Questions on the Daily Wheel', href: '#wheel'},
+            {id: 'd20-vis', type: 'visual-step', label: 'Complete Visual Challenge Quizzes in Visual Lab', href: '#visual-lab'}
+        ],
+        checkpoint: 'Submit a full Daily Wheel sprint and pass all visual challenge checks.'
+    },
+    {
+        day: 21,
+        phase: 'Phase 7 · Placement Sprint',
+        title: '21-Day Mastery Audit · Multi-Track Capstone Gate',
+        focus: 'Synthesize quantitative number theory, technical resume storytelling, and tamper-evident cryptography into full cohort readiness.',
+        tasks: [
+            {id: 'd21-apt12', type: 'aptitude', targetId: 'gcd-lcm-traffic-bells', label: 'Capstone Check · Number Theory LCM Fold (3/3)', href: '#aptitude'},
+            {id: 'd21-soft10', type: 'soft', targetId: 'action-verb-impact-score', label: 'Capstone Check · STAR Resume Impact Scorer (3/3)', href: '#soft-skills'},
+            {id: 'd21-cyb8', type: 'cyber', targetId: 'merkle-audit-verifier', label: 'Capstone Check · Cryptographic Audit Chain (3/3)', href: '#cyber'}
+        ],
+        checkpoint: 'Graduate the 21-Day Mastery Track with 30/30 Studio Labs & 12/12 DSA Sessions!'
     }
 ];
 
 export const upcomingDayPacks = [
     {
-        day: 13,
+        day: 22,
         status: 'Next Cohort Drop',
-        title: 'Sliding Window Anagrams & Resume ATS Keyword Matcher',
-        note: 'Convert quantitative permutation frequency counts into O(n) character-window matching for ATS keyword parsing.'
+        title: 'JWT Signature Decoding & Trie Command Autocomplete',
+        note: 'Validate header/payload claims in zero-trust APIs alongside prefix Trie command completion.'
     },
     {
-        day: 14,
+        day: 23,
         status: 'Scheduled Expansion',
-        title: 'HMAC Payload Signing & Weighted Interval Scheduling',
-        note: 'Verify API webhook tampering signatures alongside binary-search DP scheduling intervals.'
+        title: 'Bitmask Subset DP & Behavioral STAR Mock Evaluator',
+        note: 'Optimize combinatorial role assignments via bitmask states while scoring conflict-resolution clarity.'
     },
     {
-        day: 15,
+        day: 24,
         status: 'Scheduled Expansion',
-        title: 'Merkle Audit Log Hashing & Trie Prefix Autocomplete',
-        note: 'Combine SHA audit tree tamper verification with Trie dictionaries for secure log indexing.'
+        title: 'CSRF Nonce Guard & Bi-Directional Graph Shortest Path',
+        note: 'Pair stateless request nonce verification with bidirectional BFS latency optimization.'
     }
 ];
 

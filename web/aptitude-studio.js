@@ -800,6 +800,169 @@ int main(void) {
     return 0;
 }`
         }
+    },
+    {
+        id: 'ap-gp-series-jump',
+        index: '11',
+        category: 'Number Series',
+        aptitudeTopic: 'Arithmetic Progression & Series Sum',
+        algorithmTopic: 'Closed-Form O(1) Parity-Safe Series Modulo',
+        complexity: 'O(1) time · O(1) space',
+        aptitudeQuestion: 'An engineering bootcamp pays 3 XP on Day 1 and increases the daily bonus by 5 XP every day. What is the Day 10 bonus and the total XP earned across 10 days?',
+        shortcutFormula: 'Nth term = A + (N - 1) * D; Total Sum = N * (2A + (N - 1) * D) / 2 (halve whichever factor is even before multiplying).',
+        codingPrompt: 'Given non-negative integers A (start), D (common difference), and N >= 1 (terms), print "<Nth_term_mod> <Sum_mod>" modulo 1000000007.',
+        edgeCases: 'N = 1 single term, D = 0 constant sequence, large N = 10000 requiring 64-bit arithmetic before modulo.',
+        sampleInput: '3 5 10',
+        sampleOutput: '48 255',
+        testCases: [
+            {label: 'Sample · Positive progression', input: '3 5 10', expected: '48 255'},
+            {label: 'Edge · Single term N=1', input: '7 4 1', expected: '7 7'},
+            {label: 'Edge · Large modulo wrap', input: '1000000 1000 10000', expected: '10999000 994999587'}
+        ],
+        explorer: {
+            fields: [
+                {key: 'a', label: 'First term A', value: 3, min: 0, max: 100000},
+                {key: 'd', label: 'Common diff D', value: 5, min: 0, max: 10000},
+                {key: 'n', label: 'Terms N', value: 10, min: 1, max: 100000}
+            ],
+            compute: ({a, d, n}) => {
+                const M = 1000000007n;
+                const A = BigInt(Math.max(0, Math.floor(a))), D = BigInt(Math.max(0, Math.floor(d))), N = BigInt(Math.max(1, Math.floor(n)));
+                const nth = (A + (N - 1n) * D) % M;
+                let x = N, y = 2n * A + (N - 1n) * D;
+                if (x % 2n === 0n) x /= 2n; else y /= 2n;
+                const sum = ((x % M) * (y % M)) % M;
+                return {summary: `Output: ${nth} ${sum}`, detail: `Day ${N} term = ${nth}, Cumulative sum mod 1e9+7 = ${sum}`};
+            }
+        },
+        solutions: {
+            Python: `M = 10**9 + 7
+a, d, n = map(int, input().split())
+nth = (a + (n - 1) * d) % M
+x, y = n, 2 * a + (n - 1) * d
+if x % 2 == 0:
+    x //= 2
+else:
+    y //= 2
+print(nth, ((x % M) * (y % M)) % M)`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        long M = 1000000007L;
+        Scanner sc = new Scanner(System.in);
+        long a = sc.nextLong(), d = sc.nextLong(), n = sc.nextLong();
+        long nth = (a + ((n - 1) % M) * (d % M)) % M;
+        long x = n, y = 2 * a + (n - 1) * d;
+        if (x % 2 == 0) x /= 2; else y /= 2;
+        long sum = ((x % M) * (y % M)) % M;
+        System.out.println(nth + " " + sum);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    const long long M = 1000000007LL;
+    long long a, d, n; cin >> a >> d >> n;
+    long long nth = (a + ((n - 1) % M) * (d % M)) % M;
+    long long x = n, y = 2 * a + (n - 1) * d;
+    if (x % 2 == 0) x /= 2; else y /= 2;
+    long long sum = ((x % M) * (y % M)) % M;
+    cout << nth << " " << sum << "\\n";
+}`,
+            C: `#include <stdio.h>
+int main(void) {
+    const long long M = 1000000007LL;
+    long long a, d, n;
+    if (scanf("%lld %lld %lld", &a, &d, &n) != 3) return 0;
+    long long nth = (a + ((n - 1) % M) * (d % M)) % M;
+    long long x = n, y = 2 * a + (n - 1) * d;
+    if (x % 2 == 0) x /= 2; else y /= 2;
+    long long sum = ((x % M) * (y % M)) % M;
+    printf("%lld %lld\\n", nth, sum);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'gcd-lcm-traffic-bells',
+        index: '12',
+        category: 'Number Theory',
+        aptitudeTopic: 'HCF & LCM · Synchronized Events',
+        algorithmTopic: 'Iterative Euclidean GCD & Overflow-Safe LCM Fold',
+        complexity: 'O(n log V) time · O(1) space',
+        aptitudeQuestion: 'Three automated monitoring alerts ping every 4, 6, and 8 seconds starting together at t = 0. After how many seconds will all three alert bells trigger simultaneously again?',
+        shortcutFormula: 'Synchronized interval = LCM(t_1, ..., t_n) computed iteratively via lcm = (ans / gcd(ans, x)) * x to prevent overflow.',
+        codingPrompt: 'Given count N >= 1 and N positive integers, print their Least Common Multiple (LCM).',
+        edgeCases: 'Coprime numbers multiplying directly, multiples of a single base, divide-before-multiply ordering.',
+        sampleInput: '3\n4 6 8',
+        sampleOutput: '24',
+        testCases: [
+            {label: 'Sample · Standard bell sync', input: '3\n4 6 8', expected: '24'},
+            {label: 'Edge · Coprime primes', input: '3\n3 5 7', expected: '105'},
+            {label: 'Edge · All divide max value', input: '4\n5 10 15 30', expected: '30'}
+        ],
+        explorer: {
+            fields: [
+                {key: 't1', label: 'Bell 1 (sec)', value: 4, min: 1, max: 500},
+                {key: 't2', label: 'Bell 2 (sec)', value: 6, min: 1, max: 500},
+                {key: 't3', label: 'Bell 3 (sec)', value: 8, min: 1, max: 500}
+            ],
+            compute: ({t1, t2, t3}) => {
+                const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+                const lcm = (a, b) => (a / gcd(a, b)) * b;
+                const a = Math.max(1, Math.floor(t1)), b = Math.max(1, Math.floor(t2)), c = Math.max(1, Math.floor(t3));
+                const ans = lcm(lcm(a, b), c);
+                const g = gcd(gcd(a, b), c);
+                return {summary: `Next simultaneous alert: ${ans} sec`, detail: `Overall HCF/GCD = ${g} · Divide before multiply keeps integers safe`};
+            }
+        },
+        solutions: {
+            Python: `import math
+n = int(input())
+vals = list(map(int, input().split()))
+ans = 1
+for v in vals:
+    ans = (ans // math.gcd(ans, v)) * v
+print(ans)`,
+            Java: `import java.util.*;
+public class Solution {
+    static long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        long ans = 1;
+        for (int i = 0; i < n; i++) {
+            long v = sc.nextLong();
+            ans = (ans / gcd(ans, v)) * v;
+        }
+        System.out.println(ans);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    long long ans = 1;
+    for (int i = 0; i < n; i++) {
+        long long v; cin >> v;
+        ans = (ans / std::gcd(ans, v)) * v;
+    }
+    cout << ans << "\\n";
+}`,
+            C: `#include <stdio.h>
+long long gcd(long long a, long long b) { return b == 0 ? a : gcd(b, a % b); }
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    long long ans = 1;
+    for (int i = 0; i < n; i++) {
+        long long v; scanf("%lld", &v);
+        ans = (ans / gcd(ans, v)) * v;
+    }
+    printf("%lld\\n", ans);
+    return 0;
+}`
+        }
     }
 ];
 
@@ -1371,10 +1534,10 @@ int main(void) {
         communicationGoal: 'Format mixed-case attendee rosters, certificates, and LinkedIn headlines into consistent Title Case while preserving acronyms like SQL or DSA.',
         algorithmMapping: 'Token-Aware Case Normalization · O(n)',
         codingPrompt: 'Given a mixed-case string, preserve all-uppercase acronyms of length >= 2 (e.g. SQL, DSA), and convert every other word to Title Case.',
-        sampleInput: 'kapil NARULA teaches SQL code lab',
+        sampleInput: 'kapil nARULA teaches SQL code lab',
         sampleOutput: 'Kapil Narula Teaches SQL Code Lab',
         testCases: [
-            {label: 'Sample · Title Case + SQL', input: 'kapil NARULA teaches SQL code lab', expected: 'Kapil Narula Teaches SQL Code Lab'},
+            {label: 'Sample · Title Case + SQL', input: 'kapil nARULA teaches SQL code lab', expected: 'Kapil Narula Teaches SQL Code Lab'},
             {label: 'Edge · Preserve multi-char acronyms', input: 'DSA and REST api', expected: 'DSA And REST Api'},
             {label: 'Edge · Single-letter uppercase', input: 'i love AI', expected: 'I Love AI'}
         ],
@@ -1435,6 +1598,199 @@ int main(void) {
         printf("%s", w); first = 0;
     }
     putchar('\\n');
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'ats-anagram-matcher',
+        index: '09',
+        skillCategory: 'Career Communication',
+        softSkillTitle: 'Resume ATS Keyword Permutation Matcher',
+        communicationGoal: 'Applicant Tracking Systems (ATS) scan portfolios and resumes for critical competency tags regardless of order or mixed casing.',
+        algorithmMapping: 'Sliding Window 26-Letter Frequency Signature · O(n)',
+        codingPrompt: 'Given skill word P (ASCII letters only) on line 1 and stream T (ASCII letters only) on line 2, count substrings of length |P| in T that are case-insensitive anagrams of P.',
+        sampleInput: 'api\nipaXpia',
+        sampleOutput: '2',
+        testCases: [
+            {label: 'Sample · Two valid permutations', input: 'api\nipaXpia', expected: '2'},
+            {label: 'Edge · Mixed case overlaps', input: 'ab\nAbBa', expected: '2'},
+            {label: 'Edge · Keyword longer than text', input: 'cloud\napi', expected: '0'}
+        ],
+        sandboxDefault: 'api | ipaXpia_ReactAPI',
+        sandboxLabel: 'Test ATS window ("keyword | resume snippet")',
+        transformSandbox: text => {
+            const [pRaw = 'api', tRaw = ''] = String(text || '').split('|');
+            const p = pRaw.trim().toLowerCase().replace(/[^a-z]/g, '');
+            const t = tRaw.trim().toLowerCase();
+            if (!p.length || t.length < p.length) return {output: 'Matches found: 0', metric: `Window length = ${p.length}`};
+            const want = new Array(26).fill(0), win = new Array(26).fill(0);
+            for (const c of p) want[c.charCodeAt(0) - 97]++;
+            const eq = () => want.every((v, i) => v === win[i]);
+            let count = 0;
+            for (let i = 0; i < t.length; i++) {
+                const idx = t.charCodeAt(i) - 97;
+                if (idx >= 0 && idx < 26) win[idx]++;
+                if (i >= p.length) {
+                    const out = t.charCodeAt(i - p.length) - 97;
+                    if (out >= 0 && out < 26) win[out]--;
+                }
+                if (i >= p.length - 1 && eq()) count++;
+            }
+            return {output: `Matched ${count} ATS anagram window${count === 1 ? '' : 's'} for "${p}"`, metric: `Scanned ${t.length} chars in O(n)`};
+        },
+        solutions: {
+            Python: `p = input().strip().lower()
+t = input().strip().lower()
+if len(p) > len(t):
+    print(0)
+else:
+    need = [0] * 26
+    win = [0] * 26
+    for ch in p:
+        need[ord(ch) - 97] += 1
+    ans = 0
+    for i, ch in enumerate(t):
+        win[ord(ch) - 97] += 1
+        if i >= len(p):
+            win[ord(t[i - len(p)]) - 97] -= 1
+        if i >= len(p) - 1 and win == need:
+            ans += 1
+    print(ans)`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String p = sc.nextLine().trim().toLowerCase();
+        String t = sc.nextLine().trim().toLowerCase();
+        if (p.length() > t.length()) { System.out.println(0); return; }
+        int[] need = new int[26], win = new int[26];
+        for (char c : p.toCharArray()) need[c - 'a']++;
+        int ans = 0;
+        for (int i = 0; i < t.length(); i++) {
+            win[t.charAt(i) - 'a']++;
+            if (i >= p.length()) win[t.charAt(i - p.length()) - 'a']--;
+            if (i >= p.length() - 1 && Arrays.equals(need, win)) ans++;
+        }
+        System.out.println(ans);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    string p, t; getline(cin, p); getline(cin, t);
+    for (char &c : p) c = tolower((unsigned char)c);
+    for (char &c : t) c = tolower((unsigned char)c);
+    if (p.size() > t.size()) { cout << 0 << "\\n"; return 0; }
+    array<int, 26> need{}, win{};
+    for (char c : p) need[c - 'a']++;
+    int ans = 0;
+    for (size_t i = 0; i < t.size(); i++) {
+        win[t[i] - 'a']++;
+        if (i >= p.size()) win[t[i - p.size()] - 'a']--;
+        if (i + 1 >= p.size() && win == need) ans++;
+    }
+    cout << ans << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+int main(void) {
+    char p[1024], t[4096];
+    if (!fgets(p, sizeof(p), stdin) || !fgets(t, sizeof(t), stdin)) return 0;
+    p[strcspn(p, "\\r\\n")] = 0; t[strcspn(t, "\\r\\n")] = 0;
+    int lp = (int)strlen(p), lt = (int)strlen(t);
+    if (lp > lt) { printf("0\\n"); return 0; }
+    int need[26] = {0}, win[26] = {0}, ans = 0;
+    for (int i = 0; i < lp; i++) need[tolower((unsigned char)p[i]) - 'a']++;
+    for (int i = 0; i < lt; i++) {
+        win[tolower((unsigned char)t[i]) - 'a']++;
+        if (i >= lp) win[tolower((unsigned char)t[i - lp]) - 'a']--;
+        if (i >= lp - 1 && memcmp(need, win, sizeof(need)) == 0) ans++;
+    }
+    printf("%d\\n", ans);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'action-verb-impact-score',
+        index: '10',
+        skillCategory: 'Executive Storytelling',
+        softSkillTitle: 'STAR Bullet Impact Verb Scorer',
+        communicationGoal: 'Strong engineering resumes start bullets with verifiable impact verbs ("architected", "reduced", "automated") rather than vague duties ("worked", "helped").',
+        algorithmMapping: 'Normalized Tokenization & Hash Set Deduplication · O(n)',
+        codingPrompt: 'Given a single-line bullet sentence, strip trailing punctuation (.,!?;:) per word, lowercase, count distinct verbs from {architected, built, reduced, automated, scaled, delivered, optimized, led}, and print "<count> STRONG" if count >= 2 else "<count> WEAK".',
+        sampleInput: 'Architected API and reduced latency by 40%, automated builds.',
+        sampleOutput: '3 STRONG',
+        testCases: [
+            {label: 'Sample · Multi-verb strong bullet', input: 'Architected API and reduced latency by 40%, automated builds.', expected: '3 STRONG'},
+            {label: 'Edge · Duplicate single verb', input: 'Built tool and built dashboard', expected: '1 WEAK'},
+            {label: 'Edge · Passive phrasing', input: 'Worked on java code and attended meetings', expected: '0 WEAK'}
+        ],
+        sandboxDefault: 'Architected microservices, automated CI checks, and reduced bugs by 45%.',
+        sandboxLabel: 'Test resume bullet for distinct impact action verbs',
+        transformSandbox: text => {
+            const strong = new Set(['architected', 'built', 'reduced', 'automated', 'scaled', 'delivered', 'optimized', 'led']);
+            const found = new Set();
+            for (const raw of String(text || '').trim().split(/\s+/).filter(Boolean)) {
+                const w = raw.replace(/[.,!?;:]+$/g, '').toLowerCase();
+                if (strong.has(w)) found.add(w);
+            }
+            const c = found.size;
+            return {output: `${c} ${c >= 2 ? 'STRONG' : 'WEAK'}`, metric: `Distinct impact verbs: ${[...found].join(', ') || 'none'}`};
+        },
+        solutions: {
+            Python: `strong = {"architected", "built", "reduced", "automated", "scaled", "delivered", "optimized", "led"}
+found = set()
+for raw in input().strip().split():
+    w = raw.rstrip(".,!?;:").lower()
+    if w in strong:
+        found.add(w)
+c = len(found)
+print(c, "STRONG" if c >= 2 else "WEAK")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Set<String> strong = Set.of("architected", "built", "reduced", "automated", "scaled", "delivered", "optimized", "led");
+        String line = new Scanner(System.in).nextLine().trim();
+        Set<String> found = new HashSet<>();
+        for (String raw : line.split("\\\\s+")) {
+            String w = raw.replaceAll("[.,!?;:]+$", "").toLowerCase();
+            if (strong.contains(w)) found.add(w);
+        }
+        int c = found.size();
+        System.out.println(c + (c >= 2 ? " STRONG" : " WEAK"));
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    unordered_set<string> strong = {"architected","built","reduced","automated","scaled","delivered","optimized","led"};
+    unordered_set<string> found;
+    string w;
+    while (cin >> w) {
+        while (!w.empty() && string(".,!?;:").find(w.back()) != string::npos) w.pop_back();
+        for (char &c : w) c = tolower((unsigned char)c);
+        if (strong.count(w)) found.insert(w);
+    }
+    int c = (int)found.size();
+    cout << c << (c >= 2 ? " STRONG" : " WEAK") << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+int main(void) {
+    const char *verbs[8] = {"architected","built","reduced","automated","scaled","delivered","optimized","led"};
+    int seen[8] = {0}; char w[256];
+    while (scanf("%255s", w) == 1) {
+        int n = (int)strlen(w);
+        while (n > 0 && strchr(".,!?;:", w[n - 1])) w[--n] = 0;
+        for (int i = 0; i < n; i++) w[i] = (char)tolower((unsigned char)w[i]);
+        for (int v = 0; v < 8; v++) if (strcmp(w, verbs[v]) == 0) seen[v] = 1;
+    }
+    int c = 0; for (int v = 0; v < 8; v++) c += seen[v];
+    printf("%d %s\\n", c, c >= 2 ? "STRONG" : "WEAK");
     return 0;
 }`
         }
@@ -1541,9 +1897,9 @@ int main(void) {
         codingPrompt: 'Given window W, max limit L, count N, and N sorted integer timestamps, accept a request only if strictly < L accepted requests exist in [t - W + 1, t]. Print "ALLOWED BLOCKED".',
         edgeCases: 'Boundary timestamps at exact t - W, burst exceeding L, rejected requests must not pollute window.',
         sampleInput: '10 2 5\n1 3 5 11 12',
-        sampleOutput: '4 1',
+        sampleOutput: '3 2',
         testCases: [
-            {label: 'Sample · Sliding 10s limit 2', input: '10 2 5\n1 3 5 11 12', expected: '4 1'},
+            {label: 'Sample · Sliding 10s limit 2', input: '10 2 5\n1 3 5 11 12', expected: '3 2'},
             {label: 'Edge · Limit 1 burst drop', input: '5 1 3\n1 2 6', expected: '2 1'},
             {label: 'Edge · All within quota', input: '100 3 3\n10 20 30', expected: '3 0'}
         ],
@@ -1967,6 +2323,157 @@ int main(void) {
     qsort(out, oc, 48, cmp_str);
     for (int i = 0; i < oc; i++) printf("%s%s", i ? " " : "", out[i]);
     putchar('\\n');
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'sql-injection-guard',
+        index: '07',
+        securityCategory: 'Database Security',
+        cyberTitle: 'SQL Injection Pattern Firewall',
+        threatGoal: 'Detect SQL tautologies, comment terminators, and stacked query probes before untrusted inputs reach query layers—alongside parameterized SQL.',
+        algorithmMapping: 'Case-Normalized Multi-Signature Substring Scanner · O(n)',
+        codingPrompt: 'Given a single-line input S, perform case-insensitive substring detection for {"UNION SELECT", "OR 1=1", "\' OR \'", "; DROP", "--"}. Print BLOCKED if any matches, else SAFE.',
+        edgeCases: 'Mixed-case probes ("Union Select"), inline SQL comments ("--"), safe underscores and numbers.',
+        sampleInput: "admin' or '1'='1",
+        sampleOutput: 'BLOCKED',
+        testCases: [
+            {label: 'Sample · Auth bypass tautology', input: "admin' or '1'='1", expected: 'BLOCKED'},
+            {label: 'Edge · Stacked DROP & comment', input: '101; drop table users --', expected: 'BLOCKED'},
+            {label: 'Edge · Safe query identifier', input: 'kapil_2026_dsa_track', expected: 'SAFE'}
+        ],
+        sandboxDefault: "user' OR '1'='1 -- probe",
+        sandboxLabel: 'Inspect raw user query input against SQLi signatures',
+        transformSandbox: text => {
+            const upper = String(text || '').toUpperCase();
+            const sigs = ['UNION SELECT', 'OR 1=1', "' OR '", '; DROP', '--'];
+            const hit = sigs.find(sig => upper.includes(sig));
+            return {
+                output: hit ? `BLOCKED · Matched signature [${hit}]` : 'SAFE · Clean parameter input',
+                metric: 'Parameterization + strict signature check active'
+            };
+        },
+        solutions: {
+            Python: `s = input().upper()
+sigs = ["UNION SELECT", "OR 1=1", "' OR '", "; DROP", "--"]
+print("BLOCKED" if any(sig in s for sig in sigs) else "SAFE")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        String s = new Scanner(System.in).nextLine().toUpperCase();
+        String[] sigs = {"UNION SELECT", "OR 1=1", "' OR '", "; DROP", "--"};
+        boolean blocked = false;
+        for (String sig : sigs) if (s.contains(sig)) blocked = true;
+        System.out.println(blocked ? "BLOCKED" : "SAFE");
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    string s; getline(cin, s);
+    for (char &c : s) c = toupper((unsigned char)c);
+    vector<string> sigs = {"UNION SELECT", "OR 1=1", "' OR '", "; DROP", "--"};
+    bool blocked = false;
+    for (const auto &sig : sigs) if (s.find(sig) != string::npos) blocked = true;
+    cout << (blocked ? "BLOCKED" : "SAFE") << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+int main(void) {
+    char s[2048];
+    if (!fgets(s, sizeof(s), stdin)) return 0;
+    for (int i = 0; s[i]; i++) s[i] = (char)toupper((unsigned char)s[i]);
+    const char *sigs[5] = {"UNION SELECT", "OR 1=1", "' OR '", "; DROP", "--"};
+    int blocked = 0;
+    for (int i = 0; i < 5; i++) if (strstr(s, sigs[i])) blocked = 1;
+    printf("%s\\n", blocked ? "BLOCKED" : "SAFE");
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'merkle-audit-verifier',
+        index: '08',
+        securityCategory: 'Cryptographic Integrity',
+        cyberTitle: 'Tamper-Evident Audit Log Hash Chain',
+        threatGoal: 'Link immutable security audit logs sequentially so modifying even one character in a historical record changes the final verification digest.',
+        algorithmMapping: 'Sequential Polynomial Hash Chain · O(sum |token|)',
+        codingPrompt: 'Given count N and N space-free audit event tokens, start h = 0 and for each token update h = (h * 31 + sum_of_ascii(token)) % 1000000007. Print final integer digest h.',
+        edgeCases: 'Single event token, uppercase vs lowercase ASCII deltas, 64-bit multiplication before modulo.',
+        sampleInput: '2\nA B',
+        sampleOutput: '2081',
+        testCases: [
+            {label: 'Sample · Two-step audit chain', input: '2\nA B', expected: '2081'},
+            {label: 'Edge · Single audit record', input: '1\nOK', expected: '154'},
+            {label: 'Edge · Multi-event sequence', input: '3\nLOGIN RUN LOGOUT', expected: '370366'}
+        ],
+        sandboxDefault: 'LOGIN RUN LOGOUT',
+        sandboxLabel: 'Enter ordered audit tokens to compute chained digest',
+        transformSandbox: text => {
+            const M = 1000000007;
+            const tokens = String(text || '').trim().split(/\s+/).filter(Boolean);
+            let h = 0;
+            for (const tok of tokens) {
+                let s = 0;
+                for (let i = 0; i < tok.length; i++) s += tok.charCodeAt(i);
+                h = (h * 31 + s) % M;
+            }
+            return {output: `Chain Digest: ${h}`, metric: `Hashed ${tokens.length} linked event record${tokens.length === 1 ? '' : 's'}`};
+        },
+        solutions: {
+            Python: `M = 10**9 + 7
+n = int(input())
+tokens = input().split()
+while len(tokens) < n:
+    tokens.extend(input().split())
+h = 0
+for tok in tokens[:n]:
+    h = (h * 31 + sum(ord(c) for c in tok)) % M
+print(h)`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        long M = 1000000007L, h = 0;
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        for (int i = 0; i < n; i++) {
+            String tok = sc.next();
+            long s = 0;
+            for (char c : tok.toCharArray()) s += c;
+            h = (h * 31 + s) % M;
+        }
+        System.out.println(h);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    const long long M = 1000000007LL;
+    int n; cin >> n;
+    long long h = 0;
+    for (int i = 0; i < n; i++) {
+        string tok; cin >> tok;
+        long long s = 0;
+        for (unsigned char c : tok) s += c;
+        h = (h * 31 + s) % M;
+    }
+    cout << h << "\\n";
+}`,
+            C: `#include <stdio.h>
+int main(void) {
+    const long long M = 1000000007LL;
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    long long h = 0;
+    for (int i = 0; i < n; i++) {
+        char tok[512]; scanf("%511s", tok);
+        long long s = 0;
+        for (int j = 0; tok[j]; j++) s += (unsigned char)tok[j];
+        h = (h * 31 + s) % M;
+    }
+    printf("%lld\\n", h);
     return 0;
 }`
         }
