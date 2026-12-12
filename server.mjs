@@ -41,7 +41,7 @@ const DB={
 };
 
 const DEFAULT_KAPIL_EMAIL='kapilnarula27july@gmail.com';
-const DEFAULT_SENDER_NAME='Kapil Narula · JIET Code Lab';
+const DEFAULT_SENDER_NAME='Kapil Narula · Aptitude To Algorithm';
 
 function createSmtpTransport() {
     const gmailUser=(process.env.GMAIL_USER || DEFAULT_KAPIL_EMAIL).trim();
@@ -115,7 +115,7 @@ async function runScheduledDailyJob(triggerSource) {
     try {
         const summary=await dailyReminderJob(buildEnv());
         if (summary?.notificationsCreated>0 || summary?.emailsSent>0 || summary?.emailFailed>0) {
-            console.log('[JIET Daily Scheduler]',triggerSource,JSON.stringify({
+            console.log('[Aptitude To Algorithm Scheduler]',triggerSource,JSON.stringify({
                 day:summary.day,
                 learnersChecked:summary.learnersChecked,
                 notificationsCreated:summary.notificationsCreated,
@@ -125,7 +125,7 @@ async function runScheduledDailyJob(triggerSource) {
             }));
         }
     } catch (error) {
-        console.error('[JIET Daily Scheduler] failed:',error?.message||error);
+        console.error('[Aptitude To Algorithm Scheduler] failed:',error?.message||error);
     } finally {
         schedulerRunning=false;
     }
@@ -153,7 +153,7 @@ const server=http.createServer(async (req,res)=>{
 const port=Number(process.env.PORT || 3000);
 const host=process.env.JIET_HOST || '0.0.0.0';
 server.listen(port,host,function(){
-    console.log('JIET Code Lab: http://'+host+':'+this.address().port);
+    console.log('Aptitude To Algorithm: http://'+host+':'+this.address().port);
     setTimeout(()=>runScheduledDailyJob('startup'),2000);
     setInterval(()=>runScheduledDailyJob('interval'),60000);
 });

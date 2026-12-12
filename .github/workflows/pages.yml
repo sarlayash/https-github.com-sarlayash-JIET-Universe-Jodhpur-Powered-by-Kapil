@@ -1,4 +1,4 @@
-name: Deploy JIET Code Lab to GitHub Pages
+name: Deploy Aptitude To Algorithm to GitHub Pages
 
 on:
   push:

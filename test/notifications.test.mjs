@@ -153,7 +153,7 @@ test('dailyReminderJob skips before 8:00 AM IST, triggers once per IST day after
         assert.equal(webhook.received[0].auth, 'Bearer test-secret');
         assert.equal(webhook.received[0].to, 'asha@example.com');
         assert.match(webhook.received[0].text, /12 pending sessions/);
-        assert.match(webhook.received[0].html, /JIET Code Lab/);
+        assert.match(webhook.received[0].html, /Aptitude To Algorithm/);
         assert.equal(webhook.received[1].to, 'vikram@example.com');
         assert.match(webhook.received[1].subject, /Daily MCQ wheel reminder/);
 
@@ -333,7 +333,7 @@ test('ensureDailyNoticeForLearner creates daily in-app and email reminder cleanl
             return {sent: true, provider: 'Gmail SMTP (kapilnarula27july@gmail.com)'};
         }
     };
-    const learner = {uid: 'u10', email: 'student@jietjodhpur.ac.in', name: 'Student'};
+    const learner = {uid: 'u10', email: 'student@example.com', name: 'Student'};
     db.prepare('INSERT INTO portal_learners (uid, name, email, joined_at, last_seen, locked) VALUES (?, ?, ?, ?, ?, 0)')
         .run(learner.uid, learner.name, learner.email, now, now);
 

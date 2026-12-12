@@ -60,7 +60,7 @@ async function verifiedLearner(request) {
 }
 
 const defaultAdminEmail='kapilnarula27july@gmail.com';
-const defaultSenderName='Kapil Narula · JIET Code Lab';
+const defaultSenderName='Kapil Narula · Aptitude To Algorithm';
 const senderInfo=(env={})=>{
     const senderEmail=String(env?.GMAIL_USER||defaultAdminEmail).trim()||defaultAdminEmail;
     const senderName=String(env?.JIET_EMAIL_SENDER_NAME||defaultSenderName).trim()||defaultSenderName;
@@ -74,9 +74,9 @@ const learnerWindowOpen=now=>{const hour=istHour(now);return hour>=8&&hour<20;};
 const dailyTriggerHour=env=>{const parsed=Number(env?.JIET_DAILY_REMINDER_HOUR ?? 8);return Number.isInteger(parsed)&&parsed>=0&&parsed<=23?parsed:8;};
 
 const emailTemplates={
-    welcome:{kind:'welcome',title:'Welcome to JIET Code Lab',body:'Welcome to JIET Code Lab. Start with your notes, then complete today’s learning checklist.'},
-    appreciation:{kind:'appreciation',title:'Great work in JIET Code Lab',body:'Thank you for showing up and practising today. Your consistency is building placement-ready confidence.'},
-    reminder:{kind:'reminder',title:'Your JIET learning reminder',body:'You have pending learning tasks. Complete your notes, two problems, daily wheel and feedback today.'}
+    welcome:{kind:'welcome',title:'Welcome to Aptitude To Algorithm',body:'Welcome to Aptitude To Algorithm. Start with your notes, then complete today’s learning checklist.'},
+    appreciation:{kind:'appreciation',title:'Great work in Aptitude To Algorithm',body:'Thank you for showing up and practising today. Your consistency is building placement-ready confidence.'},
+    reminder:{kind:'reminder',title:'Your Aptitude To Algorithm reminder',body:'You have pending learning tasks. Complete your notes, two problems, daily wheel and feedback today.'}
 };
 
 const escapeEmailHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -89,15 +89,15 @@ function buildEmailHtml(env,subject,text) {
     return '<!doctype html><html><body style="margin:0;padding:24px;background:#f4f6f9;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;">'
         +'<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">'
         +'<div style="background:#0b1f3a;color:#ffffff;padding:20px 24px;">'
-        +'<div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#d6ed83;font-weight:700;">JIET Code Lab · JIET Universe, Jodhpur</div>'
+        +'<div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#d6ed83;font-weight:700;">Aptitude To Algorithm · Powered by Kapil</div>'
         +'<h1 style="margin:8px 0 0;font-size:20px;line-height:1.3;">'+escapeEmailHtml(subject)+'</h1>'
         +'</div>'
         +'<div style="padding:24px;font-size:15px;line-height:1.6;">'
         +'<p style="margin:0 0 20px;">'+escapeEmailHtml(text).replaceAll('\n','<br>')+'</p>'
-        +'<a href="'+escapeEmailHtml(portalLink)+'" style="display:inline-block;background:#1a73e8;color:#ffffff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px;">Open JIET Code Lab</a>'
+        +'<a href="'+escapeEmailHtml(portalLink)+'" style="display:inline-block;background:#1a73e8;color:#ffffff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:8px;">Open Aptitude To Algorithm</a>'
         +'</div>'
         +'<div style="padding:14px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">'
-        +'Sent by <strong>'+escapeEmailHtml(sender.senderName)+'</strong> ('+escapeEmailHtml(sender.senderEmail)+') · JIET Code Lab'
+        +'Sent by <strong>'+escapeEmailHtml(sender.senderName)+'</strong> ('+escapeEmailHtml(sender.senderEmail)+') · Aptitude To Algorithm'
         +'</div></div></body></html>';
 }
 
@@ -176,7 +176,7 @@ async function sendEmail(env,{to,subject,text,template='custom'}) {
                     text,
                     html,
                     template,
-                    source:'jiet-code-lab'
+                    source:'aptitude-to-algorithm'
                 }),
                 signal:AbortSignal.timeout(10000)
             });
@@ -388,8 +388,8 @@ async function adminPortal(request,env,user,url,now) {
         const to=typeof body?.to==='string' && body.to.trim() ? body.to.trim() : user.email;
         const result=await sendEmail(env,{
             to,
-            subject:'JIET Code Lab · Test email delivery',
-            text:'Automatic and admin email delivery is working for JIET Code Lab ('+istDate(new Date(now)).date+').',
+            subject:'Aptitude To Algorithm · Test email delivery',
+            text:'Automatic and admin email delivery is working for Aptitude To Algorithm ('+istDate(new Date(now)).date+').',
             template:'reminder'
         });
         return json({to,...result,emailConfigured:Boolean(emailProviderName(env))},result.sent?200:(result.status==='not_configured'?400:502));
@@ -476,7 +476,7 @@ async function accountPortal(request,env,url,now) {
     const profile=await learnerProfile(env.DB,user,now,record,env);
     if (!profile) return json({error:'Open the portal to finish Google sign-in.'},409);
     const isAdmin=adminAllowed(env,user);
-    if (profile.locked && !isAdmin) return json({error:'Your learner account is locked. Contact the JIET Code Lab administrator.',locked:true},403);
+    if (profile.locked && !isAdmin) return json({error:'Your learner account is locked. Contact the Aptitude To Algorithm administrator.',locked:true},403);
     if (!isAdmin && !learnerWindowOpen(now)) return json({error:'The learner portal is open from 8:00 AM to 8:00 PM IST. Please return during opening hours.',portalClosed:true,opensAt:'08:00 IST',closesAt:'20:00 IST'},403);
     if (record) return json({name:user.name,photo:user.photo,admin:isAdmin,progress:await learnerProgress(env.DB,user.uid),
         awards:await awardStats(env.DB,user.uid),student:{awardName:profile.award_name||'',linkedin:profile.linkedin||'',hackerrank:profile.hackerrank||''}});

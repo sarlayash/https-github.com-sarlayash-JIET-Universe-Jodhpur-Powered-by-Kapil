@@ -1,6 +1,6 @@
 
-# JIET Code Lab
-JIET Universe, Jodhpur · Powered by Kapil
+# Aptitude To Algorithm
+Powered by Kapil · Open Placement & Coding Studio
 
 [Open the student portal](https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/).
 
@@ -36,5 +36,5 @@ Set JIET_JUDGE0_URL and optionally JIET_JUDGE0_TOKEN to use an institution-manag
 
 ## Artwork
 
-Built-in ImageGen produced the illustrative landing hero and Jodhpur banner.
+Built-in image generation produced the Aptitude To Algorithm and Soft Skills studio artwork.
 

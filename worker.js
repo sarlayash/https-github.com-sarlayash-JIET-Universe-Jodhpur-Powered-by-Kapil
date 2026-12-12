@@ -52,7 +52,7 @@ async function runPublic(body) {
         }
     };
     const response=await fetch('https://godbolt.org/api/compiler/'+id+'/compile',{
-        method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'JIET-Code-Lab'},
+        method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'Aptitude-To-Algorithm'},
         body:JSON.stringify(request),signal:AbortSignal.timeout(25000)
     });
     if(response.status===429 || response.status===503) return json({error:'The compiler is busy. Try again shortly.'},503);
