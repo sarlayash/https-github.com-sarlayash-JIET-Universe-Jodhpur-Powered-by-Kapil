@@ -447,9 +447,11 @@ async function adminPortal(request,env,user,url,now) {
     const offset=Number(url.searchParams.get('offset')||0);
     if (!Number.isSafeInteger(offset) || offset<0 || offset>1000000) return json({error:'Invalid page.'},400);
     const range='WHERE instr(lower(l.name),?)>0 OR instr(lower(l.email),?)>0';
+    await ensureDayProgressTable(db);
     const [learners,totals,matching,sessions,ratings,events]=await Promise.all([
         db.prepare('SELECT l.uid,l.name,l.email,l.joined_at,l.last_seen,l.locked,COUNT(c.session) AS completed,GROUP_CONCAT(c.session) AS sessions,'+
             '(SELECT COALESCE(SUM(q.xp),0) FROM portal_quizzes q WHERE q.uid=l.uid) AS quiz_xp,(SELECT COUNT(*) FROM portal_quizzes q WHERE q.uid=l.uid) AS assessments,'+
+            '(SELECT COUNT(*) FROM portal_day_claims dc WHERE dc.uid=l.uid) AS day_count,(SELECT COALESCE(SUM(dc.xp),0) FROM portal_day_claims dc WHERE dc.uid=l.uid) AS day_xp,'+
             "(SELECT COUNT(*) FROM portal_quizzes q WHERE q.uid=l.uid AND q.kind='pre') AS pre_count,"+
             "(SELECT ROUND(AVG(q.score),2) FROM portal_quizzes q WHERE q.uid=l.uid AND q.kind='pre') AS pre_avg,"+
             "(SELECT MAX(q.score) FROM portal_quizzes q WHERE q.uid=l.uid AND q.kind='pre') AS pre_best,"+
@@ -482,8 +484,9 @@ async function accountPortal(request,env,url,now) {
     const isAdmin=adminAllowed(env,user);
     if (profile.locked && !isAdmin) return json({error:'Your learner account is locked. Contact the Aptitude To Algorithm administrator.',locked:true},403);
     if (!isAdmin && !learnerWindowOpen(now)) return json({error:'The learner portal is open from 8:00 AM to 8:00 PM IST. Please return during opening hours.',portalClosed:true,opensAt:'08:00 IST',closesAt:'20:00 IST'},403);
-    if (record) return json({name:user.name,photo:user.photo,admin:isAdmin,progress:await learnerProgress(env.DB,user.uid),
-        awards:await awardStats(env.DB,user.uid),student:{awardName:profile.award_name||'',linkedin:profile.linkedin||'',hackerrank:profile.hackerrank||''}});
+    if (record) return json({name:user.name,photo:user.photo,admin:isAdmin,portalOpen:learnerWindowOpen(now),opensAt:'08:00 IST',closesAt:'20:00 IST',
+        progress:await learnerProgress(env.DB,user.uid),awards:await awardStats(env.DB,user.uid,now),
+        student:{awardName:profile.award_name||'',linkedin:profile.linkedin||'',hackerrank:profile.hackerrank||''}});
     await env.DB.prepare('UPDATE portal_learners SET last_seen=? WHERE uid=? AND last_seen<?')
         .bind(now,user.uid,now-60000).run();
     if (path.startsWith('/api/admin/')) return adminPortal(request,env,user,url,now);
@@ -514,6 +517,16 @@ async function accountPortal(request,env,url,now) {
     }
     if (path==='/api/profile' && request.method==='POST') return saveLearnerProfile(request,env.DB,user.uid);
     if (path==='/api/quiz') return quizPortal(request,env.DB,user,url,now);
+    if (request.method==='POST' && path==='/api/day-complete') {
+        let body;
+        try {body=JSON.parse(await request.text());} catch {return json({error:'Invalid day completion request.'},400);}
+        const dayNum=Number(body?.day);
+        const maxDays=Array.isArray(dayCurriculum)?dayCurriculum.length:21;
+        if (!Number.isInteger(dayNum) || dayNum<1 || dayNum>maxDays)
+            return json({error:'Invalid roadmap day.'},400);
+        const outcome=await claimDayReward(env.DB,user,dayNum,now);
+        return json(outcome.payload,outcome.status);
+    }
     if (request.method==='POST' && path==='/api/progress') {
         let body;
         try {body=JSON.parse(await request.text());} catch {return json({error:'Invalid session.'},400);}

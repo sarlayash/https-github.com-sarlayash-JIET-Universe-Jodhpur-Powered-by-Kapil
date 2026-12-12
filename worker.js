@@ -143,6 +143,8 @@ const portal = {
             let user;
             try {user=await verifiedLearner(request);} catch {return json({error:'Sign-in verification is temporarily unavailable.'},503);}
             if (!user) return json({error:'Sign in with Google to send feedback.'},401);
+            if (!adminAllowed(env,user) && !learnerWindowOpen(now.getTime()))
+                return json({error:'The learner portal is open from 8:00 AM to 8:00 PM IST. Please return during opening hours.',portalClosed:true,opensAt:'08:00 IST',closesAt:'20:00 IST'},403);
             const profile=await learnerProfile(env.DB,user,now.getTime(),false,env);
             if (!profile || profile.locked) return json({error:'An active learner account is required.'},403);
             const anonymousId=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(day+':'+user.uid))),byte=>byte.toString(16).padStart(2,'0')).join('');
@@ -165,9 +167,20 @@ const portal = {
             try {visitors=await registerVisitor(request,env.DB);} catch {}
             const provider=runnerProvider(env);
             const emailProvider=emailProviderName(env);
-            return json({now:now.getTime(),visitors,runner:Boolean(provider),runnerProvider:provider,emailConfigured:Boolean(emailProvider),emailProvider});
+            return json({
+                now:now.getTime(),
+                visitors,
+                runner:Boolean(provider),
+                runnerProvider:provider,
+                emailConfigured:Boolean(emailProvider),
+                emailProvider,
+                portalOpen:learnerWindowOpen(now.getTime()),
+                opensAt:'08:00 IST',
+                closesAt:'20:00 IST',
+                istHour:istHour(now.getTime())
+            });
         }
-        if (['/api/profile','/api/lesson','/api/run','/api/progress','/api/quiz','/api/notifications','/api/notifications/read'].includes(path) || path.startsWith('/api/admin/'))
+        if (['/api/profile','/api/lesson','/api/run','/api/progress','/api/quiz','/api/day-complete','/api/notifications','/api/notifications/read'].includes(path) || path.startsWith('/api/admin/'))
             return accountPortal(request,env,url,now.getTime());
         if (request.method==='GET' && Object.hasOwn(assets,path)) {
             const asset=assets[path];

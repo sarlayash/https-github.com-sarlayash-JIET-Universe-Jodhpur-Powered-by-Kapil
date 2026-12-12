@@ -53,4 +53,4 @@ const shared = (await Promise.all(['schedule.js','lessons.js','solutions.js'].ma
     .map(code=>code.replace(/^export /gm,'')).join('\n');
 const worker = (await Promise.all(['portal-quizzes.js','portal-auth.js','worker.js'].map(file=>readFile(new URL(file,import.meta.url),'utf8')))).join('\n');
 await mkdir(new URL('server/',path),{recursive:true});
-await writeFile(new URL('server/index.js',path),'const assets = '+JSON.stringify(assets)+';\n'+shared+'\n'+worker+'\nexport { ensureNoticeTables, queueNotice, dbNoticeOnce, ensureDailyNoticeForLearner, sendEmail, emailProviderName, adminPortal, accountPortal };\n');
+await writeFile(new URL('server/index.js',path),'const assets = '+JSON.stringify(assets)+';\n'+shared+'\n'+worker+'\nexport { ensureNoticeTables, queueNotice, dbNoticeOnce, ensureDailyNoticeForLearner, sendEmail, emailProviderName, adminPortal, accountPortal, ensureDayProgressTable, awardStats, claimDayReward, learnerWindowOpen };\n');

@@ -84,10 +84,83 @@ function makeQuiz(uid,kind,scope) {
     }
     return questions.map((item,i)=>orderedOptions(item,uid+':'+kind+':'+scope+':'+i));
 }
-async function awardStats(db,uid) {
-    const totals=await db.prepare("SELECT COALESCE(SUM(xp),0) AS bonus, SUM(CASE WHEN kind='daily' AND score>=4 THEN 1 ELSE 0 END) AS strong_days FROM portal_quizzes WHERE uid=?").bind(uid).first();
-    const {results}=await db.prepare("SELECT completed_at FROM portal_quizzes WHERE uid=? AND kind='daily' AND score>=4 ORDER BY completed_at LIMIT 5").bind(uid).all();
-    return {bonus:totals?.bonus||0,strongDays:totals?.strong_days||0,dailyMedals:results.map(row=>row.completed_at)};
+const migratedDayClaimDbs=new WeakSet();
+async function ensureDayProgressTable(db) {
+    if (migratedDayClaimDbs.has(db)) return;
+    await db.prepare('CREATE TABLE IF NOT EXISTS portal_day_claims (uid TEXT NOT NULL, day_num INTEGER NOT NULL, ist_date TEXT NOT NULL, xp INTEGER NOT NULL, badge_title TEXT NOT NULL, completed_at INTEGER NOT NULL, PRIMARY KEY (uid, day_num), UNIQUE (uid, ist_date))').run();
+    await db.prepare('CREATE INDEX IF NOT EXISTS portal_day_claims_uid ON portal_day_claims(uid, day_num)').run();
+    migratedDayClaimDbs.add(db);
+}
+async function awardStats(db,uid,now=Date.now()) {
+    await ensureDayProgressTable(db);
+    const [totals,medalsRes,claimsRes]=await Promise.all([
+        db.prepare("SELECT COALESCE(SUM(xp),0) AS bonus, SUM(CASE WHEN kind='daily' AND score>=4 THEN 1 ELSE 0 END) AS strong_days FROM portal_quizzes WHERE uid=?").bind(uid).first(),
+        db.prepare("SELECT completed_at FROM portal_quizzes WHERE uid=? AND kind='daily' AND score>=4 ORDER BY completed_at LIMIT 5").bind(uid).all(),
+        db.prepare('SELECT day_num,ist_date,xp,badge_title,completed_at FROM portal_day_claims WHERE uid=? ORDER BY day_num').bind(uid).all()
+    ]);
+    const dayClaims=claimsRes?.results||[];
+    const dayXp=dayClaims.reduce((sum,row)=>sum+Number(row.xp||0),0);
+    const today=istDate(new Date(now)).date;
+    const claimedToday=dayClaims.find(row=>row.ist_date===today)||null;
+    return {
+        bonus:totals?.bonus||0,
+        dayXp,
+        strongDays:totals?.strong_days||0,
+        dailyMedals:(medalsRes?.results||[]).map(row=>row.completed_at),
+        dayClaims,
+        claimedToday
+    };
+}
+async function claimDayReward(db,user,dayNum,now=Date.now()) {
+    await ensureDayProgressTable(db);
+    const existing=await db.prepare('SELECT day_num,ist_date,xp,badge_title,completed_at FROM portal_day_claims WHERE uid=? AND day_num=?')
+        .bind(user.uid,dayNum).first();
+    if (existing) {
+        return {status:200,payload:{alreadyClaimed:true,claimed:existing,awards:await awardStats(db,user.uid,now)}};
+    }
+    if (dayNum>1) {
+        const prev=await db.prepare('SELECT day_num FROM portal_day_claims WHERE uid=? AND day_num=?')
+            .bind(user.uid,dayNum-1).first();
+        if (!prev) {
+            return {status:403,payload:{error:'Finish and claim Day '+String(dayNum-1).padStart(2,'0')+' before completing Day '+String(dayNum).padStart(2,'0')+'.',sequentialLocked:true}};
+        }
+    }
+    const today=istDate(new Date(now)).date;
+    const todayRow=await db.prepare('SELECT day_num,ist_date,completed_at FROM portal_day_claims WHERE uid=? AND ist_date=?')
+        .bind(user.uid,today).first();
+    if (todayRow) {
+        return {
+            status:409,
+            payload:{
+                error:'Daily limit reached: you already completed Day '+String(todayRow.day_num).padStart(2,'0')+' today ('+today+'). No learner can finish multiple days in a single day — return tomorrow between 8:00 AM and 8:00 PM IST for Day '+String(dayNum).padStart(2,'0')+'.',
+                dailyLimitReached:true,
+                completedDayToday:todayRow.day_num,
+                awards:await awardStats(db,user.uid,now)
+            }
+        };
+    }
+    const dayMeta=Array.isArray(dayCurriculum)?dayCurriculum.find(d=>d.day===dayNum):null;
+    const xp=dayNum===(Array.isArray(dayCurriculum)?dayCurriculum.length:21)?300:150;
+    const badgeTitle='Day '+String(dayNum).padStart(2,'0')+' · '+(dayMeta?.title||'Daily Mastery');
+    const insert=await db.prepare('INSERT OR IGNORE INTO portal_day_claims (uid,day_num,ist_date,xp,badge_title,completed_at) VALUES (?,?,?,?,?,?)')
+        .bind(user.uid,dayNum,today,xp,badgeTitle,now).run();
+    if (!insert.meta.changes) {
+        const retryToday=await db.prepare('SELECT day_num,ist_date FROM portal_day_claims WHERE uid=? AND ist_date=?').bind(user.uid,today).first();
+        if (retryToday && retryToday.day_num!==dayNum) {
+            return {status:409,payload:{error:'Only one day can be completed per IST day.',dailyLimitReached:true,completedDayToday:retryToday.day_num,awards:await awardStats(db,user.uid,now)}};
+        }
+    }
+    const claimed=await db.prepare('SELECT day_num,ist_date,xp,badge_title,completed_at FROM portal_day_claims WHERE uid=? AND day_num=?')
+        .bind(user.uid,dayNum).first();
+    return {
+        status:201,
+        payload:{
+            claimed,
+            xpEarned:xp,
+            badgeTitle,
+            awards:await awardStats(db,user.uid,now)
+        }
+    };
 }
 async function quizPortal(request,db,user,url,now) {
     const kind=url.searchParams.get('kind');
@@ -119,6 +192,6 @@ async function quizPortal(request,db,user,url,now) {
     return json({scope,questions:questions.map(({prompt,options})=>({prompt,options})),
         result:result?{score:result.score,xp:result.xp,answers:JSON.parse(result.answers),
             review:questions.map(({correct,why})=>({correct,why}))}:null,
-        awards:result?await awardStats(db,user.uid):null});
+        awards:result?await awardStats(db,user.uid,now):null});
 }
 

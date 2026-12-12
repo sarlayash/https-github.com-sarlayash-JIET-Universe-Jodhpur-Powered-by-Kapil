@@ -16,10 +16,14 @@ const visualSimMap = () => readJson('jiet.visual.simDone', {});
 const markVisualSim = simKey => { const m = visualSimMap(); m[simKey] = true; write('jiet.visual.simDone', JSON.stringify(m)); };
 const fullDate = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata', dateStyle:'long'});
 const clock = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata', timeStyle:'medium'});
+const istHourClock = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata', hour:'numeric', hourCycle:'h23'});
 let serverOffset = 0, runner = false, runnerName = '';
 let name = '';
 let activeKey = '', renderVersion = 0;
 const now = () => new Date(Date.now()+serverOffset);
+const istHourNow = () => Number(istHourClock.format(now()));
+const isPortalOpen = () => { const h = istHourNow(); return h >= 8 && h < 20; };
+const padDay = n => String(n).padStart(2, '0');
 const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#roadmap','#aptitude','#soft-skills','#cyber','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
 
 
@@ -61,6 +65,10 @@ async function apiData(path,options,user) {
         write('jiet.offline.active','');
         profile=null;name='';profileError=data.error;
         render();
+    }
+    if (data.portalClosed && (!user || user===googleUser)) {
+        profileError=data.error;
+        if (!profile?.admin) render();
     }
     if (!response.ok) throw new Error(data.error || 'The portal request failed.');
     return data;
@@ -170,13 +178,61 @@ const dailyChecklist=()=>{
     return {sessions,feedback,wheel,notes,ready:sessions>=2&&feedback&&wheel&&notes>=2};
 };
 const awards=[
-    {title:'First Step',detail:'Complete 1 different lesson',threshold:1,icon:'01',type:'Achievement badge'},
-    {title:'Problem Solver',detail:'Complete 6 different lessons',threshold:6,icon:'06',type:'Achievement badge'},
-    {title:'Aptitude To Algorithm Completion',detail:'Complete all 12 different lessons',threshold:12,icon:'12',type:'Completion certificate'},
+    {title:'First Step',detail:'Complete 1 different DSA session',threshold:1,icon:'01',type:'Achievement badge'},
+    {title:'Problem Solver',detail:'Complete 6 different DSA sessions',threshold:6,icon:'06',type:'Achievement badge'},
+    {title:'Aptitude To Algorithm Completion',detail:'Complete all 12 DSA sessions',threshold:12,icon:'12',type:'Completion certificate'},
+    {title:'21-Day Mastery Graduate',detail:'Complete and claim all 21 guided days (1 day per IST day)',threshold:dayCurriculum.length,icon:'21',type:'Completion certificate',roadmapComplete:true},
     {title:'Wheel Starter',detail:'Score 4 or higher on one daily wheel',threshold:1,icon:'★',type:'Achievement badge',wheel:true},
     {title:'Wheel Champion',detail:'Score 4 or higher on five daily wheels',threshold:5,icon:'✦',type:'Achievement badge',wheel:true},
     {title:'Daily Mastery',detail:'Complete two problems, notes, the wheel and feedback today',threshold:1,icon:'◆',type:'Daily certificate',daily:true}
 ];
+function evaluateDayCurriculum() {
+    const solvedMap = studioSolvedMap();
+    const manualMap = roadmapManualMap();
+    const visualMap = visualSimMap();
+    const hasWheelDone = (() => { try { return Object.keys(localStorage).some(k => k.includes('.daily.') && Boolean(read(k))); } catch { return false; } })();
+    const dayClaims = Array.isArray(profile?.awards?.dayClaims) ? profile.awards.dayClaims : [];
+    const claimMap = new Map(dayClaims.map(c => [Number(c.day_num), c]));
+    const today = todayKey();
+    const claimedToday = dayClaims.find(c => c.ist_date === today) || profile?.awards?.claimedToday || null;
+    const nextDayNum = Math.min(dayCurriculum.length + 1, dayClaims.length + 1);
+    const isRawTaskDone = task => {
+        if (manualMap[task.id]) return true;
+        if (task.type === 'aptitude' || task.type === 'soft' || task.type === 'cyber') return Boolean(solvedMap[task.targetId]);
+        if (task.type === 'lesson') return completed(task.sessionIndex);
+        if (task.type === 'visual-step') return Object.keys(visualMap).length > 0;
+        if (task.type === 'wheel') return hasWheelDone;
+        return false;
+    };
+    const isTaskDoneForDay = (dayNum, task) => claimMap.has(dayNum) || isRawTaskDone(task);
+    const dayStates = dayCurriculum.map(d => {
+        const claimed = claimMap.get(d.day) || null;
+        const doneCount = claimed ? d.tasks.length : d.tasks.filter(t => isRawTaskDone(t)).length;
+        return {doneCount, complete: Boolean(claimed) || doneCount === d.tasks.length, claimed};
+    });
+    return {solvedMap, manualMap, visualMap, dayClaims, claimMap, claimedToday, nextDayNum, isTaskDoneForDay, dayStates};
+}
+async function claimDayRewardAction(dayNum, button, statusEl, onDone) {
+    if (!profile || !googleUser || offlineMode) return;
+    if (button) button.disabled = true;
+    if (statusEl) statusEl.textContent = 'Recording Day ' + padDay(dayNum) + ' XP & daily badge…';
+    try {
+        const res = await apiData('/api/day-complete', postJson({day: dayNum}));
+        if (res.awards && profile) {
+            profile.awards = res.awards;
+            syncOfflineProfile();
+        }
+        if (statusEl) {
+            statusEl.textContent = res.alreadyClaimed
+                ? 'Day ' + padDay(dayNum) + ' reward is already claimed.'
+                : '✓ Claimed +' + (res.xpEarned || (dayNum === dayCurriculum.length ? 300 : 150)) + ' XP & unlocked ' + (res.badgeTitle || ('Day ' + padDay(dayNum) + ' badge')) + '!';
+        }
+        if (typeof onDone === 'function') onDone();
+    } catch (error) {
+        if (statusEl) statusEl.textContent = error.message;
+        if (button) button.disabled = false;
+    }
+}
 function loadBrandLogo() {
     return new Promise(resolve => {
         const img = new Image();
@@ -239,40 +295,115 @@ async function downloadAward(award,earned) {
     line(profile.student?.awardName || name,certificate?492:798,certificate?88:62,'#202124','Georgia','700');
     line(award.title,certificate?594:702,certificate?58:74,'#202124','Georgia','700');
     line(award.detail.replace(/^Complete /,'Completed '),certificate?674:890,certificate?34:32,'#5f6368');
-    line('Earned '+fullDate.format(new Date(earned)),certificate?795:996,certificate?28:26,'#1967d2');
+    const stamp=earned?new Date(earned):now();
+    line('Earned '+fullDate.format(Number.isNaN(stamp.getTime())?now():stamp),certificate?795:996,certificate?28:26,'#1967d2');
     line('APTITUDE TO ALGORITHM · VERIFIED CREDENTIAL',certificate?865:1066,22,'#5f6368');
     canvas.toBlob(blob=>{
         if (!blob) return;
         const url=URL.createObjectURL(blob), link=document.createElement('a');
-        link.href=url;link.download='Aptitude-To-Algorithm-'+award.title.replaceAll(' ','-')+'.png';
+        link.href=url;link.download='Aptitude-To-Algorithm-'+award.title.replaceAll(/[^a-zA-Z0-9]+/g,'-')+'.png';
         link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     },'image/png');
 }
 function drawRewards() {
     if (!profile) {
-        main.innerHTML='<section class="wrap section">'+intro+'<h2>Rewards</h2><p>Sign in with Google to see your XP, badges and certificate.</p><a class="button" href="#home">Go to sign-in</a></section>';
+        main.innerHTML='<section class="wrap section">'+intro+'<h2>Rewards</h2><p>Sign in with Google to see your XP, daily badges and certificate.</p><a class="button" href="#home">Go to sign-in</a></section>';
         return;
     }
     const records=progress();
     const milestones=new Map();
     for (const [date,index] of records) if (!milestones.has(index)) milestones.set(index,date);
-    const distinct=milestones.size, bonus=profile.awards?.bonus||0, xp=records.length*100+bonus;
+    const distinct=milestones.size, bonus=profile.awards?.bonus||0;
+    const {dayClaims, claimMap, claimedToday, nextDayNum, dayStates, isTaskDoneForDay} = evaluateDayCurriculum();
+    const dayXp=Number(profile.awards?.dayXp ?? dayClaims.reduce((s,c)=>s+Number(c.xp||0),0));
+    const xp=records.length*100+bonus+dayXp;
     const wheelDates=profile.awards?.dailyMedals||[];
     const daily=dailyChecklist();
-    main.innerHTML='<section class="wrap section">'+intro+'<h2>'+escape(profile.student?.awardName||name)+'’s rewards</h2><div class="reward-summary card"><div><strong>'+new Intl.NumberFormat('en-IN').format(xp)+' XP</strong><span>Includes '+bonus+' XP from assessments</span></div><div><strong>'+distinct+' / '+titles.length+'</strong><span>Different lessons completed</span></div></div>'+
-        '<p class="where reward-copy">Complete every daily requirement to unlock today’s certificate. Download earned awards as PNGs to share on LinkedIn.</p>'+dailyChecklistCard(daily)+'<div class="grid">'+
+    const activeDayMeta = nextDayNum <= dayCurriculum.length ? dayCurriculum[nextDayNum - 1] : null;
+    const activeDayState = nextDayNum <= dayCurriculum.length ? dayStates[nextDayNum - 1] : null;
+    const activeDayXp = nextDayNum === dayCurriculum.length ? 300 : 150;
+
+    main.innerHTML='<section class="wrap section">'+intro+
+        '<h2>'+escape(profile.student?.awardName||name)+'’s rewards &amp; daily badges</h2>'+
+        '<div class="reward-summary card">'+
+            '<div><strong>'+new Intl.NumberFormat('en-IN').format(xp)+' XP</strong><span>Sessions '+(records.length*100)+' · Quiz '+bonus+' · Daily '+dayXp+' XP</span></div>'+
+            '<div><strong>'+dayClaims.length+' / '+dayCurriculum.length+'</strong><span>Daily badges &amp; days claimed</span></div>'+
+            '<div><strong>'+distinct+' / '+titles.length+'</strong><span>DSA sessions completed</span></div>'+
+            '<div><strong>8 AM – 8 PM</strong><span>IST hours · '+(claimedToday?'Day '+padDay(claimedToday.day_num)+' claimed today':activeDayMeta?'Day '+padDay(nextDayNum)+' open today':'21 days complete')+'</span></div>'+
+        '</div>'+
+        '<section class="card day-reward-banner">'+
+            '<div class="roadmap-day-top">'+
+                '<div><p class="eyebrow">Daily Progression &amp; XP Gate</p>' +
+                    (claimedToday
+                        ? '<h3>✓ Day '+padDay(claimedToday.day_num)+' completed today (+'+claimedToday.xp+' XP &amp; badge earned)</h3>'
+                        : activeDayMeta
+                            ? '<h3>● Active Today: Day '+padDay(activeDayMeta.day)+' · '+escape(activeDayMeta.title)+' (+'+activeDayXp+' XP)</h3>'
+                            : '<h3>✓ All '+dayCurriculum.length+' Guided Days Complete!</h3>') +
+                '</div>'+
+                '<span class="roadmap-state-label">'+(claimedToday?'Daily Limit Reached':activeDayMeta?'1 Day / IST Day':'Graduated')+'</span>'+
+            '</div>'+
+            (claimedToday
+                ? '<p class="where">No learner can finish multiple days in a single day. Come back tomorrow between 8:00 AM and 8:00 PM IST to unlock Day '+padDay(Math.min(dayCurriculum.length, nextDayNum))+'.</p>'
+                : activeDayMeta
+                    ? '<p class="where">Finish all '+activeDayMeta.tasks.length+' steps of Day '+padDay(activeDayMeta.day)+' to claim +'+activeDayXp+' XP and download your Day '+padDay(activeDayMeta.day)+' Badge.</p>'+
+                      '<ul class="roadmap-task-list">'+activeDayMeta.tasks.map(t=>{const ok=isTaskDoneForDay(activeDayMeta.day,t);return '<li class="'+(ok?'is-done':'')+'"><span>'+(ok?'✓':'○')+' '+escape(t.label)+'</span><a class="roadmap-go" href="'+escape(t.href)+'">Open →</a></li>';}).join('')+'</ul>'+
+                      '<div class="toolbar reward-claim-row">'+
+                        (activeDayState?.complete && !offlineMode
+                            ? '<button type="button" data-claim-day="'+activeDayMeta.day+'">Claim Day '+padDay(activeDayMeta.day)+' Reward (+'+activeDayXp+' XP &amp; Badge)</button>'
+                            : '<a class="button secondary" href="#roadmap">Continue Day '+padDay(activeDayMeta.day)+' in Roadmap</a>') +
+                        '<span class="status" id="reward-claim-status" role="status"></span>'+
+                      '</div>'
+                    : '<p class="where">You have earned every daily badge from Day 01 to Day '+dayCurriculum.length+'.</p>')+
+        '</section>'+
+        dailyChecklistCard(daily)+
+        '<div class="section-intro"><p class="eyebrow">Daily Badges · +150 XP Each (+300 XP Day '+dayCurriculum.length+')</p><h3>Earned &amp; upcoming daily completion badges</h3><p class="where">Strictly 1 day may be completed per IST calendar day during portal hours (8:00 AM – 8:00 PM IST).</p></div>'+
+        '<div class="grid">'+
+        dayCurriculum.map(d=>{
+            const claim=claimMap.get(d.day);
+            const rewardXp=d.day===dayCurriculum.length?300:150;
+            const statusText=claim
+                ? '✓ Claimed '+claim.ist_date
+                : d.day===nextDayNum && claimedToday
+                    ? '⏳ Unlocks tomorrow 8 AM IST'
+                    : d.day===nextDayNum
+                        ? '● Today’s day'
+                        : '🔒 Locked · Day '+padDay(d.day-1)+' first';
+            return '<article class="card reward-card'+(claim?' is-earned':'')+'"><div class="reward-card-head"><img class="reward-emblem" src="assets/icon-192.png" width="38" height="38" alt="Aptitude To Algorithm badge seal"><div><p class="eyebrow">Day '+padDay(d.day)+' · +'+rewardXp+' XP</p><span class="roadmap-state-label">'+escape(statusText)+'</span></div></div><h3>'+escape(d.title)+'</h3><p>'+escape(d.phase)+' daily completion badge.</p><button type="button" data-day-badge="'+d.day+'"'+(claim?'':' disabled')+'>Download PNG</button></article>';
+        }).join('')+
+        '</div>'+
+        '<div class="section-intro reward-subhead"><p class="eyebrow">Track Milestones &amp; Wheel Awards</p><h3>Course certificates &amp; daily wheel badges</h3></div>'+
+        '<div class="grid">'+
         awards.map((award,i)=>{
-            const unlocked=award.daily?daily.ready:(award.wheel?wheelDates.length:distinct)>=award.threshold;
-            return '<article class="card reward-card"><div class="reward-card-head"><img class="reward-emblem" src="assets/icon-192.png" width="38" height="38" alt="Aptitude To Algorithm badge seal"><div><p class="eyebrow">'+award.type+'</p><span class="pill">'+(unlocked?'Earned':'Locked')+'</span></div></div><h3>'+award.title+'</h3><p>'+award.detail+'.</p><button type="button" data-award="'+i+'"'+(unlocked?'':' disabled')+'>Download PNG</button></article>';
+            const unlocked=award.daily?daily.ready:award.roadmapComplete?dayClaims.length>=award.threshold:(award.wheel?wheelDates.length:distinct)>=award.threshold;
+            return '<article class="card reward-card'+(unlocked?' is-earned':'')+'"><div class="reward-card-head"><img class="reward-emblem" src="assets/icon-192.png" width="38" height="38" alt="Aptitude To Algorithm badge seal"><div><p class="eyebrow">'+award.type+'</p><span class="roadmap-state-label">'+(unlocked?'✓ Earned':'Locked')+'</span></div></div><h3>'+award.title+'</h3><p>'+award.detail+'.</p><button type="button" data-award="'+i+'"'+(unlocked?'':' disabled')+'>Download PNG</button></article>';
         }).join('')+'</div></section>';
+
+    main.querySelectorAll('[data-claim-day]').forEach(btn=>btn.onclick=()=>{
+        const dayNum=Number(btn.dataset.claimDay);
+        claimDayRewardAction(dayNum,btn,document.querySelector('#reward-claim-status'),()=>drawRewards());
+    });
+    main.querySelectorAll('[data-day-badge]:enabled').forEach(btn=>btn.onclick=()=>{
+        const dNum=Number(btn.dataset.dayBadge);
+        const claim=claimMap.get(dNum);
+        const meta=dayCurriculum.find(x=>x.day===dNum);
+        if(!claim||!meta)return;
+        const rewardXp=dNum===dayCurriculum.length?300:150;
+        downloadAward({
+            title:'Day '+padDay(dNum)+' · '+meta.title,
+            detail:'Completed Day '+padDay(dNum)+' ('+meta.phase+') · +'+rewardXp+' XP',
+            icon:'D'+padDay(dNum),
+            type:'Daily Completion Badge'
+        }, claim.completed_at);
+    });
     main.querySelectorAll('[data-award]:enabled').forEach(button=>button.onclick=()=>{
         const award=awards[Number(button.dataset.award)];
-        downloadAward(award,award.wheel?wheelDates[award.threshold-1]:[...milestones.values()][award.threshold-1]+'T06:30:00Z');
+        const earnedAt=award.daily?now():award.roadmapComplete?(dayClaims.at(-1)?.completed_at||now()):award.wheel?wheelDates[award.threshold-1]:[...milestones.values()][award.threshold-1]+'T06:30:00Z';
+        downloadAward(award,earnedAt);
     });
 }
 function dailyChecklistCard(daily) {
     const row=(ok,label,detail)=>'<li class="'+(ok?'done':'pending')+'"><strong>'+(ok?'✓':'○')+' '+label+'</strong><span>'+detail+'</span></li>';
-    return '<section class="card daily-checklist"><h3>Today’s completion checklist</h3><p>Two problems, notes, spinning wheel and feedback are required for the daily badge and certificate.</p><ul>'+
+    return '<section class="card daily-checklist"><h3>Today’s completion checklist</h3><p>Two problems, notes, spinning wheel and feedback are required for the Daily Mastery certificate.</p><ul>'+
         row(daily.sessions>=2,'Two problems','Completed '+daily.sessions+' today')+
         row(daily.notes>=2,'Learning notes','Written for '+daily.notes+' sessions')+
         row(daily.wheel,'Spinning wheel','Five shuffled MCQs completed')+
@@ -1432,70 +1563,78 @@ function drawCyberStudio() {
 }
 
 function drawRoadmap() {
-    let previewAll = read('jiet.roadmap.preview') === 'yes';
+    let inspectSyllabus = read('jiet.roadmap.preview') === 'yes';
     const studioIds = new Set([...aptitudeBridges, ...softSkillBridges, ...cyberSecurityBridges].map(x => x.id));
     const renderRoadmap = () => {
-        const solvedMap = studioSolvedMap();
-        const manualMap = roadmapManualMap();
-        const visualMap = visualSimMap();
-        const hasWheelDone = (() => { try { return Object.keys(localStorage).some(k => k.includes('.daily.') && Boolean(read(k))); } catch { return false; } })();
-        const isTaskDone = task => {
-            if (manualMap[task.id]) return true;
-            if (task.type === 'aptitude' || task.type === 'soft' || task.type === 'cyber') return Boolean(solvedMap[task.targetId]);
-            if (task.type === 'lesson') return completed(task.sessionIndex);
-            if (task.type === 'visual-step') return Object.keys(visualMap).length > 0;
-            if (task.type === 'wheel') return hasWheelDone;
-            return false;
-        };
-        const dayStates = dayCurriculum.map(d => {
-            const doneCount = d.tasks.filter(isTaskDone).length;
-            return {doneCount, complete: doneCount === d.tasks.length};
-        });
-        let unlockedUpTo = 0;
-        for (let i = 0; i < dayCurriculum.length; i++) {
-            if (dayStates[i].complete) unlockedUpTo = Math.min(dayCurriculum.length - 1, i + 1);
-            else break;
-        }
+        const {solvedMap, dayClaims, claimMap, claimedToday, nextDayNum, isTaskDoneForDay, dayStates} = evaluateDayCurriculum();
         const totalTasks = dayCurriculum.reduce((acc, d) => acc + d.tasks.length, 0);
         const doneTasks = dayStates.reduce((acc, s) => acc + s.doneCount, 0);
-        const completedDays = dayStates.filter(s => s.complete).length;
         const solvedCount = Object.keys(solvedMap).filter(id => studioIds.has(id)).length;
+        const dayXp = Number(profile?.awards?.dayXp ?? dayClaims.reduce((s, c) => s + Number(c.xp || 0), 0));
 
         main.innerHTML =
             '<section class="wrap section">' +
                 intro +
                 '<div class="roadmap-head">' +
                     '<div><h2>' + dayCurriculum.length + '-Day Mastery Roadmap</h2>' +
-                    '<p class="lede">One ' + dayCurriculum.length + '-day guided track uniting Aptitude → Code, Soft Skills → Strings, Cyber Security → Defense, Visual DSA, and 4-language practice. New days continue rolling out beyond Day ' + dayCurriculum.length + '.</p></div>' +
-                    '<button type="button" class="secondary" id="toggle-preview-mode">' + (previewAll ? 'Switch to Sequential Guided Mode' : 'Preview All Upcoming Days') + '</button>' +
+                    '<p class="lede">Strict daily progression: earn +150 XP (+300 XP on Day ' + dayCurriculum.length + ') and a Daily Badge upon claiming each day. Maximum 1 day can be completed per IST day, during 8:00 AM – 8:00 PM IST.</p></div>' +
+                    '<button type="button" class="secondary" id="toggle-preview-mode">' + (inspectSyllabus ? 'Hide Locked Syllabus' : 'Inspect Upcoming Syllabus (Read-Only)') + '</button>' +
                 '</div>' +
                 '<div class="reward-summary card">' +
-                    '<div><strong>Day ' + (unlockedUpTo + 1) + ' / ' + dayCurriculum.length + '</strong><span>Active guided day</span></div>' +
-                    '<div><strong>' + completedDays + ' / ' + dayCurriculum.length + '</strong><span>Days completed</span></div>' +
-                    '<div><strong>' + doneTasks + ' / ' + totalTasks + '</strong><span>Verified steps done</span></div>' +
-                    '<div><strong>' + solvedCount + ' / ' + studioIds.size + '</strong><span>Practice tests graded 3/3</span></div>' +
+                    '<div><strong>Day ' + Math.min(dayCurriculum.length, nextDayNum) + ' / ' + dayCurriculum.length + '</strong><span>' + (claimedToday ? 'Completed Day ' + padDay(claimedToday.day_num) + ' today' : dayClaims.length >= dayCurriculum.length ? 'All days claimed' : 'Active day today') + '</span></div>' +
+                    '<div><strong>' + dayClaims.length + ' / ' + dayCurriculum.length + '</strong><span>Days claimed &amp; badged</span></div>' +
+                    '<div><strong>+' + new Intl.NumberFormat('en-IN').format(dayXp) + ' XP</strong><span>Daily roadmap XP earned</span></div>' +
+                    '<div><strong>' + doneTasks + ' / ' + totalTasks + ' · ' + solvedCount + '/' + studioIds.size + '</strong><span>Tasks &amp; 3/3 graded labs</span></div>' +
                 '</div>' +
+                (claimedToday ? '<div class="card day-limit-banner" role="status"><strong>✓ Daily limit reached (' + escape(claimedToday.ist_date) + '):</strong> You completed <b>Day ' + padDay(claimedToday.day_num) + '</b> (+' + claimedToday.xp + ' XP &amp; Daily Badge). No learner can finish multiple days in a single day — Day ' + padDay(Math.min(dayCurriculum.length, nextDayNum)) + ' unlocks tomorrow at 8:00 AM IST.</div>' : '') +
                 '<div class="roadmap-grid">' +
-                    dayCurriculum.map((d, idx) => {
-                        const state = dayStates[idx];
-                        const unlocked = previewAll || idx <= unlockedUpTo;
-                        const statusLabel = state.complete ? '✓ Day Complete' : unlocked ? '● Active Day' : 'Locked · Finish Day ' + idx + ' first';
-                        return '<article class="roadmap-day-card ' + (state.complete ? 'is-complete' : unlocked ? 'is-open' : 'is-locked') + '">' +
+                    dayCurriculum.map(d => {
+                        const state = dayStates[d.day - 1];
+                        const claim = claimMap.get(d.day);
+                        const isTodayTarget = d.day === nextDayNum && !claimedToday;
+                        const isWaitingTomorrow = d.day === nextDayNum && Boolean(claimedToday);
+                        const isInteractive = Boolean(claim) || isTodayTarget;
+                        const visible = isInteractive || isWaitingTomorrow || inspectSyllabus;
+                        const rewardXp = d.day === dayCurriculum.length ? 300 : 150;
+                        const statusLabel = claim
+                            ? '✓ Claimed +' + claim.xp + ' XP'
+                            : isWaitingTomorrow
+                                ? '⏳ Unlocks Tomorrow 8 AM IST'
+                                : isTodayTarget
+                                    ? '● Active Day · +' + rewardXp + ' XP'
+                                    : '🔒 Finish Day ' + padDay(d.day - 1) + ' first';
+                        if (!visible && d.day > nextDayNum + 1) return '';
+                        return '<article class="roadmap-day-card ' + (claim ? 'is-complete' : isTodayTarget ? 'is-open' : 'is-locked') + '">' +
                             '<div class="roadmap-day-top">' +
-                                '<div><p class="eyebrow">' + escape(d.phase) + ' · Day ' + String(d.day).padStart(2, '0') + '</p><h3>' + escape(d.title) + '</h3></div>' +
+                                '<div><p class="eyebrow">' + escape(d.phase) + ' · Day ' + padDay(d.day) + '</p><h3>' + escape(d.title) + '</h3></div>' +
                                 '<span class="roadmap-state-label">' + statusLabel + '</span>' +
                             '</div>' +
                             '<p class="where">' + escape(d.focus) + '</p>' +
                             '<ul class="roadmap-task-list">' +
                                 d.tasks.map(task => {
-                                    const checked = isTaskDone(task);
+                                    const checked = isTaskDoneForDay(d.day, task);
                                     return '<li class="' + (checked ? 'is-done' : '') + '">' +
-                                        '<label class="roadmap-check"><input type="checkbox" data-rm-check="' + escape(task.id) + '"' + (checked ? ' checked' : '') + (unlocked ? '' : ' disabled') + '><span>' + escape(task.label) + '</span></label>' +
-                                        (unlocked ? '<a class="roadmap-go" href="' + escape(task.href) + '"' + (task.targetId ? ' data-focus-studio="' + escape(task.targetId) + '"' : '') + '>Open →</a>' : '<span class="flow-locked">Locked</span>') +
+                                        '<label class="roadmap-check"><input type="checkbox" data-rm-check="' + escape(task.id) + '"' + (checked ? ' checked' : '') + (isInteractive ? '' : ' disabled') + '><span>' + escape(task.label) + '</span></label>' +
+                                        (isInteractive ? '<a class="roadmap-go" href="' + escape(task.href) + '"' + (task.targetId ? ' data-focus-studio="' + escape(task.targetId) + '"' : '') + '>Open →</a>' : '<span class="flow-locked">' + (isWaitingTomorrow ? 'Tomorrow 8 AM' : 'Locked') + '</span>') +
                                     '</li>';
                                 }).join('') +
                             '</ul>' +
                             '<p class="roadmap-checkpoint"><strong>Daily Gate:</strong> ' + escape(d.checkpoint) + '</p>' +
+                            '<div class="roadmap-claim-bar">' +
+                                (claim
+                                    ? '<span class="roadmap-claim-status is-done">✓ Claimed on ' + escape(claim.ist_date) + ' · +' + claim.xp + ' XP &amp; Daily Badge</span><a class="roadmap-go" href="#rewards">View Badge →</a>'
+                                    : isTodayTarget && state.complete
+                                        ? (profile && !offlineMode
+                                            ? '<button type="button" data-claim-day="' + d.day + '">Claim Day ' + padDay(d.day) + ' Reward (+' + rewardXp + ' XP &amp; Badge)</button><span class="status" id="claim-status-' + d.day + '" role="status"></span>'
+                                            : !profile
+                                                ? '<a class="button" href="#profile">Sign in with Google to claim +' + rewardXp + ' XP</a>'
+                                                : '<span class="where">Go online to claim daily XP &amp; badge.</span>')
+                                        : isWaitingTomorrow
+                                            ? '<span class="roadmap-claim-status is-locked">⏳ Daily limit reached today (' + escape(claimedToday.ist_date) + '). Unlocks tomorrow 8 AM IST.</span>'
+                                            : isTodayTarget
+                                                ? '<span class="roadmap-claim-status">Complete all ' + d.tasks.length + ' steps above to claim +' + rewardXp + ' XP &amp; Day ' + padDay(d.day) + ' Badge.</span>'
+                                                : '<span class="roadmap-claim-status is-locked">🔒 Sequential lock — claim Day ' + padDay(d.day - 1) + ' first.</span>') +
+                            '</div>' +
                         '</article>';
                     }).join('') +
                 '</div>' +
@@ -1510,8 +1649,8 @@ function drawRoadmap() {
             '</section>';
 
         document.querySelector('#toggle-preview-mode').onclick = () => {
-            previewAll = !previewAll;
-            write('jiet.roadmap.preview', previewAll ? 'yes' : '');
+            inspectSyllabus = !inspectSyllabus;
+            write('jiet.roadmap.preview', inspectSyllabus ? 'yes' : '');
             renderRoadmap();
         };
         main.querySelectorAll('[data-rm-check]').forEach(box => box.addEventListener('change', () => {
@@ -1521,12 +1660,16 @@ function drawRoadmap() {
         main.querySelectorAll('[data-focus-studio]').forEach(link => link.addEventListener('click', () => {
             write('jiet.focusStudio', link.dataset.focusStudio);
         }));
+        main.querySelectorAll('[data-claim-day]').forEach(btn => btn.onclick = () => {
+            const dNum = Number(btn.dataset.claimDay);
+            claimDayRewardAction(dNum, btn, document.querySelector('#claim-status-' + dNum), () => renderRoadmap());
+        });
     };
     renderRoadmap();
 }
 function showNotifications(){
     const box=document.querySelector('#learner-notifications'); if(!box||!googleUser)return;
-    apiData('/api/notifications').then(data=>{const list=data.notifications||[];box.innerHTML='<h2>Notifications</h2>'+(data.portalOpen?'':'<p class="pill">Learner portal closed · opens 8:00 AM IST</p>')+(list.length?'<ul>'+list.map(item=>'<li><strong>'+escape(item.title)+'</strong><br>'+escape(item.body)+'</li>').join('')+'</ul>':'<p class="where">You are all caught up.</p>');}).catch(()=>{box.innerHTML='<h2>Notifications</h2><p class="where">Reminders are temporarily unavailable.</p>';});
+    apiData('/api/notifications').then(data=>{const list=data.notifications||[];box.innerHTML='<h2>Notifications</h2>'+(data.portalOpen?'':'<p class="where">Learner portal closed · opens 8:00 AM IST</p>')+(list.length?'<ul>'+list.map(item=>'<li><strong>'+escape(item.title)+'</strong><br>'+escape(item.body)+'</li>').join('')+'</ul>':'<p class="where">You are all caught up.</p>');}).catch(()=>{box.innerHTML='<h2>Notifications</h2><p class="where">Reminders are temporarily unavailable.</p>';});
 }
 function drawPlacements(){ const greedyQuestions=[{q:'Why does activity selection sort by finishing time instead of starting time?',a:'Finishing earliest leaves the largest possible remaining window. By the exchange argument, replacing any optimal schedule\'s first activity with the earliest finisher never reduces the number of activities that can follow.',tip:'Interview tip: state the greedy rule, prove the exchange argument, then give O(n log n) sorting complexity.'},{q:'When should you avoid a greedy algorithm?',a:'Avoid it when a locally best choice can block a better combination later, such as 0/1 knapsack or coin systems where denominations are irregular. Use dynamic programming or another exact method when the greedy-choice property cannot be proved.',tip:'Interview tip: always name a counterexample before claiming greedy is optimal.'}]; main.innerHTML='<section class="wrap section placement-library">'+intro+'<div class="placement-head"><div><p class="eyebrow">Placement readiness · public company-style patterns</p><h2>14 solved problems from Easy to Hard</h2><p class="lede">Practice the patterns commonly used in hiring assessments. These are public, representative problems—not leaked company questions.</p></div><span class="pill">Java + Python · complexity included</span></div><section class="card greedy-questions"><p class="eyebrow">Greedy approach questions</p><h3>Two interview questions to practise aloud</h3><div class="greedy-question-grid">'+greedyQuestions.map((item,i)=>'<article><span class="pill">Question '+(i+1)+'</span><h4>'+escape(item.q)+'</h4><p><strong>Answer:</strong> '+escape(item.a)+'</p><p class="where"><strong>Smart tip:</strong> '+escape(item.tip)+'</p></article>').join('')+'</div></section><div class="placement-grid">'+placementProblems.map((p,i)=>'<article class="card placement-card"><div class="placement-meta"><span class="pill">'+escape(p.difficulty)+'</span><strong>'+escape(p.company)+'</strong></div><h3>'+escape(p.title)+'</h3><p>'+escape(p.prompt)+'</p><p class="where"><strong>Topic:</strong> '+escape(p.topic||"Core DSA")+'<br><strong>Asked context:</strong> '+escape(p.asked||"Public representative pattern")+'<br><strong>Pattern:</strong> '+escape(p.pattern)+'<br><strong>Complexity:</strong> '+escape(p.complexity)+'</p><p class="tip"><strong>Interview tip:</strong> '+escape(p.tip||"Explain the invariant, test an edge case, and state complexity.")+'</p><details><summary>View solved approach</summary><h4>Java</h4><pre>'+escape(p.java)+'</pre><h4>Python</h4><pre>'+escape(p.python)+'</pre></details></article>').join('')+'</div></section>'; }
 function dailyFlowPanel() {
@@ -1754,7 +1897,7 @@ function drawAdmin() {
             find('admin-stats').innerHTML=breakouts(report).map(([label,count])=>'<div><strong>'+reportNumber.format(count)+'</strong><span>'+label+'</span></div>').join('');
             find('admin-rows').innerHTML=report.learners.length?report.learners.map((row,i)=>
                 '<tr><td><strong>'+escape(row.name)+'</strong><br>'+escape(row.email)+'</td><td>'+reportDate.format(row.joined_at)+'</td><td>'+reportDate.format(row.last_seen)+'</td>'+
-                '<td>'+row.completed+' / '+titles.length+' · '+(row.completed*100+row.quiz_xp)+' XP'+(row.completed?'<details><summary>Completed sessions</summary><ul>'+
+                '<td>'+row.completed+' / '+titles.length+' sessions · '+(row.day_count||0)+' / '+dayCurriculum.length+' days · '+(row.completed*100+(row.quiz_xp||0)+(row.day_xp||0))+' XP'+(row.completed?'<details><summary>Completed sessions</summary><ul>'+
                 validSessions(row.sessions).map(index=>'<li>'+escape(titles[index])+'</li>').join('')+'</ul></details>':'')+'<details><summary>Assessments &amp; wheel</summary><ul><li>Pre: '+(row.pre_count||0)+' taken · avg '+(row.pre_avg??0)+'/25 · best '+(row.pre_best??'—')+'/25</li><li>Post: '+(row.post_count||0)+' taken · avg '+(row.post_avg??0)+'/25 · best '+(row.post_best??'—')+'/25</li><li>Wheel: '+(row.wheel_count||0)+' spins · avg '+(row.wheel_avg??0)+'/5 · best '+(row.wheel_best??'—')+'/5</li></ul></details></td>'+ 
                 '<td><span class="pill">'+(row.locked?'Locked':'Active')+'</span> <button class="secondary" data-account="'+i+'">'+(row.locked?'Unlock':'Lock')+'</button></td></tr>'
             ).join(''):'<tr><td colspan="5">No learner accounts match.</td></tr>';
@@ -1791,7 +1934,7 @@ function drawAdmin() {
     const reportRows=(kind)=>{
         if(!report)return [];
         if(kind==='roster') return [['Learner','Email','Status','Joined UTC','Last activity UTC'],...report.learners.map(row=>[row.name,row.email,row.locked?'Locked':'Active',row.joined_at,row.last_seen])];
-        if(kind==='progress') return [['Learner','Email','Sessions completed','Completion %','XP'],...report.learners.map(row=>[row.name,row.email,row.completed,Math.round(row.completed/titles.length*100),row.completed*100+row.quiz_xp])];
+        if(kind==='progress') return [['Learner','Email','Sessions completed','Days claimed','Completion %','XP'],...report.learners.map(row=>[row.name,row.email,row.completed,row.day_count||0,Math.round(row.completed/titles.length*100),row.completed*100+(row.quiz_xp||0)+(row.day_xp||0)])];
         if(kind==='assessments') return [['Learner','Pre attempts','Pre average /25','Pre best /25','Post attempts','Post average /25','Post best /25','Wheel spins','Wheel average /5','Wheel best /5'],...report.learners.map(row=>[row.name,row.pre_count||0,row.pre_avg??0,row.pre_best??'',row.post_count||0,row.post_avg??0,row.post_best??'',row.wheel_count||0,row.wheel_avg??0,row.wheel_best??''])];
         if(kind==='sessions') return [['Session','Topic','Completions'],...titles.map((title,i)=>[i+1,title,perSession(report,i)])];
         return [['Metric','Value'],['Matching learners',report.matching],['Active last 15 min',report.totals.active],['Locked accounts',report.totals.locked],['Feedback responses today',report.ratings.submissions||0],['Content rating / 5',report.ratings.content||0],['Delivery rating / 5',report.ratings.delivery||0],['Audit events',report.events.length]];
@@ -1871,12 +2014,12 @@ function drawAdmin() {
         const button=event.currentTarget,query=filter.value;
         button.disabled=true;
         try {
-            const rows=[['Name','Google email','First sign-in (UTC)','Last activity (UTC)','Status','Sessions completed','XP','Total assessments','Pre attempts','Pre average /25','Pre best /25','Post attempts','Post average /25','Post best /25','Wheel spins','Wheel average /5','Wheel best /5','Completed sessions']];
+            const rows=[['Name','Google email','First sign-in (UTC)','Last activity (UTC)','Status','Sessions completed','Days claimed','XP','Total assessments','Pre attempts','Pre average /25','Pre best /25','Post attempts','Post average /25','Post best /25','Wheel spins','Wheel average /5','Wheel best /5','Completed sessions']];
             let cursor=0,batch;
             do {
                 batch=await apiData(reportUrl(query,cursor));
                 rows.push(...batch.learners.map(row=>[row.name,row.email,new Date(row.joined_at).toISOString(),new Date(row.last_seen).toISOString(),
-                    row.locked?'Locked':'Active',row.completed,row.completed*100+row.quiz_xp,row.assessments,row.pre_count||0,row.pre_avg??0,row.pre_best??'',row.post_count||0,row.post_avg??0,row.post_best??'',row.wheel_count||0,row.wheel_avg??0,row.wheel_best??'',validSessions(row.sessions).map(index=>titles[index]).join(' | ')]));
+                    row.locked?'Locked':'Active',row.completed,row.day_count||0,row.completed*100+(row.quiz_xp||0)+(row.day_xp||0),row.assessments,row.pre_count||0,row.pre_avg??0,row.pre_best??'',row.post_count||0,row.post_avg??0,row.post_best??'',row.wheel_count||0,row.wheel_avg??0,row.wheel_best??'',validSessions(row.sessions).map(index=>titles[index]).join(' | ')]));
                 cursor+=batch.learners.length;
             } while(batch.learners.length && cursor<batch.matching);
             downloadCsv('AptitudeToAlgorithm-learners-'+istDate(now()).date+'.csv',rows);
@@ -2136,6 +2279,25 @@ function practiceCaseList(cases) {
         '<p class="status where" id="loaded-case" role="status"></p>';
 }
 
+function drawPortalClosed() {
+    const time=now(), hour=istHourNow();
+    const closedMsg=profileError && /8:00 AM to 8:00 PM IST/i.test(profileError)
+        ? profileError
+        : 'Aptitude To Algorithm operates daily from 8:00 AM to 8:00 PM IST only.';
+    main.innerHTML='<section class="wrap section simple"><div class="card portal-closed-card">'+
+        '<p class="eyebrow">Portal Operating Hours · 8:00 AM – 8:00 PM IST</p>'+
+        '<h2>Studio is currently closed</h2>'+
+        '<p class="lede">'+escape(closedMsg)+'</p>'+
+        '<div class="reward-summary card portal-hours-grid">'+
+            '<div><strong>'+escape(clock.format(time))+' IST</strong><span>Current India Standard Time</span></div>'+
+            '<div><strong>8:00 AM – 8:00 PM</strong><span>Daily live IST portal hours</span></div>'+
+            '<div><strong>1 Day / IST Day</strong><span>Sequential daily XP &amp; badge rule</span></div>'+
+        '</div>'+
+        '<p class="where">'+(hour<8?'Opening this morning at 8:00 AM IST.':'Closed for tonight — returns tomorrow at 8:00 AM IST.')+'</p>'+
+        '<div class="google-entry">'+googleButton()+'<p id="google-status" class="status" role="status">'+escape(profileError||(authenticating?'Checking your Google account…':'Authorized administrator sign-in remains active outside learner hours.'))+'</p></div>'+
+    '</div></section>';
+    bindGoogle();
+}
 function showGoogleGate(title) {
     main.innerHTML='<section class="wrap section simple">'+intro+'<h2>'+title+'</h2><p>'+escape(profileError || (authenticating?'Checking your Google account…':'Use your Google account to continue.'))+'</p>'+
         '<div class="google-entry">'+googleButton()+'<p id="google-status" class="status" role="status"></p></div></section>';
@@ -2145,11 +2307,17 @@ async function render() {
     const version=++renderVersion;
     const current=route();
     const date=istDate(now()).date;
-    activeKey=current+date;
+    const portalOpen=isPortalOpen();
+    activeKey=current+date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G');
     const navRoute=current.startsWith('#lesson')?'#path':current;
     document.querySelectorAll('nav a').forEach(a=>a.hash===navRoute ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
     document.querySelector('#admin-link').hidden=!profile?.admin;
     refreshHeader();
+    if (!profile?.admin && (!portalOpen || (profileError && /8:00 AM to 8:00 PM IST/i.test(profileError)))) {
+        if (current==='#admin' && !profile) { showGoogleGate('Admin sign-in'); return; }
+        drawPortalClosed();
+        return;
+    }
     if (current==='#home') { drawHome(); return; }
     if (current==='#roadmap') { drawRoadmap(); return; }
     if (current==='#aptitude') { drawAptitudeStudio(); return; }
@@ -2182,9 +2350,11 @@ async function render() {
 }
 function tick() {
     const time=now();
+    const portalOpen=isPortalOpen();
     document.querySelector('#clock').textContent=clock.format(time)+' IST';
-    document.querySelector('#date').textContent=fullDate.format(time);
-    if (activeKey!==route()+istDate(time).date) render();
+    document.querySelector('#date').textContent=fullDate.format(time)+(portalOpen?' · Open 8 AM–8 PM IST':' · Closed (Opens 8 AM IST)');
+    const expectedKey=route()+istDate(time).date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G');
+    if (activeKey!==expectedKey) render();
 }
 initializeOffline();
 if(navigator.onLine) await sync();

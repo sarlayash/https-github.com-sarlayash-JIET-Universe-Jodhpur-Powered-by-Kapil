@@ -539,3 +539,25 @@
   .review-card, .review-card:last-child { grid-column: auto; }
   .landing-actions .button { width: 100%; }
 }
+
+.day-reward-banner, .day-limit-banner { margin: 20px 0; display: grid; gap: 12px; }
+.day-limit-banner { background: var(--surface-tint); border: 1px solid var(--line-strong); font-size: .92rem; line-height: 1.5; }
+.reward-claim-row { margin-top: 4px; }
+.reward-subhead { margin-top: 28px; }
+.roadmap-claim-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.roadmap-claim-status { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.roadmap-claim-status.is-done { color: var(--success); }
+.roadmap-claim-status.is-locked { color: var(--muted); }
+.reward-card.is-earned { border-color: var(--success-border); background: var(--success-soft); }
+.portal-closed-card { display: grid; gap: 16px; max-width: 780px; margin: 24px auto; }
+.portal-closed-card h2 { margin: 0; }
+.portal-hours-grid { margin: 4px 0; }
+

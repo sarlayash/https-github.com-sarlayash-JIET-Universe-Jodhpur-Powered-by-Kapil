@@ -13,7 +13,10 @@ const {
     dbNoticeOnce,
     ensureDailyNoticeForLearner,
     sendEmail,
-    adminPortal
+    adminPortal,
+    awardStats,
+    claimDayReward,
+    learnerWindowOpen
 } = await import('../dist/server/index.js');
 
 async function createTestDb({legacyBrokenIndex = false} = {}) {
@@ -354,4 +357,73 @@ test('ensureDailyNoticeForLearner creates daily in-app and email reminder cleanl
     assert.equal(inboxRows[0].read_at, null);
     assert.equal(inboxRows[0].email_status, 'sent');
 });
+
+test('portal uptime window is strictly 8:00 AM to 8:00 PM IST and /api/status reflects portalOpen', async () => {
+    const t0759 = Date.UTC(2026, 11, 12, 2, 29, 0);  // 07:59 IST
+    const t0800 = Date.UTC(2026, 11, 12, 2, 30, 0);  // 08:00 IST
+    const t1959 = Date.UTC(2026, 11, 12, 14, 29, 0); // 19:59 IST
+    const t2000 = Date.UTC(2026, 11, 12, 14, 30, 0); // 20:00 IST
+    const t2330 = Date.UTC(2026, 11, 12, 18, 0, 0);  // 23:30 IST
+
+    assert.equal(learnerWindowOpen(t0759), false);
+    assert.equal(learnerWindowOpen(t0800), true);
+    assert.equal(learnerWindowOpen(t1959), true);
+    assert.equal(learnerWindowOpen(t2000), false);
+    assert.equal(learnerWindowOpen(t2330), false);
+
+    const {DB} = await createTestDb();
+    const res = await worker.fetch(new Request('http://localhost:3000/api/status'), {DB});
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(typeof body.portalOpen, 'boolean');
+    assert.equal(body.opensAt, '08:00 IST');
+    assert.equal(body.closesAt, '20:00 IST');
+});
+
+test('claimDayReward awards daily XP & badge, enforces sequential progression, and blocks completing multiple days in one IST day', async () => {
+    const {db, DB} = await createTestDb();
+    const day1Time = Date.UTC(2026, 11, 10, 4, 0, 0); // 09:30 IST on 2026-12-10
+    const learner = {uid: 'u-daily', email: 'daily@example.com', name: 'Daily Learner'};
+    db.prepare('INSERT INTO portal_learners (uid, name, email, joined_at, last_seen, locked) VALUES (?, ?, ?, ?, ?, 0)')
+        .run(learner.uid, learner.name, learner.email, day1Time, day1Time);
+
+    // Cannot skip ahead to Day 2 before claiming Day 1
+    const skipFirst = await claimDayReward(DB, learner, 2, day1Time);
+    assert.equal(skipFirst.status, 403);
+    assert.equal(skipFirst.payload.sequentialLocked, true);
+
+    // Day 1 completes & claims +150 XP and Day 01 Badge
+    const d1 = await claimDayReward(DB, learner, 1, day1Time);
+    assert.equal(d1.status, 201);
+    assert.equal(d1.payload.xpEarned, 150);
+    assert.match(d1.payload.badgeTitle, /^Day 01/);
+    assert.equal(d1.payload.awards.dayXp, 150);
+    assert.equal(d1.payload.awards.dayClaims.length, 1);
+    assert.equal(d1.payload.awards.claimedToday.day_num, 1);
+
+    // Re-claiming already completed Day 1 is idempotent (200)
+    const repeatD1 = await claimDayReward(DB, learner, 1, day1Time + 1000);
+    assert.equal(repeatD1.status, 200);
+    assert.equal(repeatD1.payload.alreadyClaimed, true);
+
+    // Trying to finish Day 2 on the SAME IST calendar day is blocked (409)
+    const sameDayD2 = await claimDayReward(DB, learner, 2, day1Time + 3600000);
+    assert.equal(sameDayD2.status, 409);
+    assert.equal(sameDayD2.payload.dailyLimitReached, true);
+    assert.equal(sameDayD2.payload.completedDayToday, 1);
+
+    // Next IST calendar day (2026-12-11 08:30 IST) -> Day 2 unlocks & awards another +150 XP (300 total)
+    const day2Time = Date.UTC(2026, 11, 11, 3, 0, 0);
+    const d2 = await claimDayReward(DB, learner, 2, day2Time);
+    assert.equal(d2.status, 201);
+    assert.equal(d2.payload.xpEarned, 150);
+    assert.equal(d2.payload.awards.dayXp, 300);
+    assert.equal(d2.payload.awards.dayClaims.length, 2);
+    assert.equal(d2.payload.awards.claimedToday.day_num, 2);
+
+    const stats = await awardStats(DB, learner.uid, day2Time);
+    assert.equal(stats.dayXp, 300);
+    assert.equal(stats.dayClaims.length, 2);
+});
+
 
