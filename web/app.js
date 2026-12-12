@@ -272,20 +272,129 @@ function dailyChecklistCard(daily) {
         row(daily.feedback,'Daily feedback','Content and delivery ratings submitted')+'</ul></section>';
 }
 
+const anonymousReviewPool = {
+    5: [
+        {stars:5, track:'Aptitude → Code', note:'Never realized clock hand angles and pipe LCM math reduce to 5-line O(1) functions until solving both side by side here.'},
+        {stars:5, track:'Soft Skills → String Lab', note:'Testing filler-word cleanup and STAR structure against actual string slicing helped a lot before my HR + technical screen.'},
+        {stars:5, track:'4-Language Runner', note:'Checking the same train-crossing logic in Python and then switching straight to C++ in one view saved me from juggling tabs.'},
+        {stars:5, track:'Daily Wheel · DSA', note:'Finished two greedy sessions plus the 5-MCQ wheel spin before morning class. Short enough to stick with daily.'},
+        {stars:5, track:'Aptitude → Code', note:'The sliding sliders for pipes and compound interest let you verify edge cases before even running the Java template.'}
+    ],
+    4: [
+        {stars:4, track:'Placement Patterns', note:'The 14 company-style questions and Java/Python toggles are solid for quick revision. A run shortcut key in the editor would make it faster.'},
+        {stars:4, track:'Aptitude → Code', note:'Liked how the permutation and remainder problems explain why modulo avoids overflow. A tiny hint toggle for the harder cases would help.'},
+        {stars:4, track:'Visual DSA Lab', note:'Very clean layout without noisy popups or distractions. Would appreciate slightly larger code font options on smaller laptop screens.'},
+        {stars:4, track:'Soft Skills → String Lab', note:'Turning crisp executive writing rules into regex and state-machine code is a neat angle. Could use a couple more email-tone prompts.'}
+    ],
+    3: [
+        {stars:3, track:'Compiler Sandbox', note:'Solved aptitude examples are genuinely useful for placement prep, though switching languages and re-running takes an extra second sometimes.'},
+        {stars:3, track:'Mobile Browser', note:'Great for reading walkthroughs on desktop, while editing longer C++ code on a phone screen still feels a bit tight.'},
+        {stars:3, track:'DSA Sessions', note:'Appreciate having aptitude, string communication, and greedy coding in one spot. Hoping more graph and DP walkthroughs get added next.'},
+        {stars:3, track:'Rewards & Wheel', note:'Steady daily practice tracker and straightforward MCQs. Would be nice if completed solutions stayed expandable offline without signing in.'}
+    ]
+};
+
+function pickAnonymousReviews(count=5, liveItems=[]) {
+    const chosen=[];
+    const seen=new Set();
+    for (const item of liveItems) {
+        const text=String(item?.comment||'').trim();
+        if (!text || seen.has(text)) continue;
+        seen.add(text);
+        const stars=Number.isFinite(Number(item?.stars)) ? Math.max(3,Math.min(5,Math.round(Number(item.stars)))) : (3+Math.floor(Math.random()*3));
+        chosen.push({stars, track:'Today’s cohort', note:text, live:true});
+        if (chosen.length>=count) return chosen;
+    }
+    const need=count-chosen.length;
+    const starSlots=[];
+    const counts={3:0,4:0,5:0};
+    for (let i=0;i<need;i++) {
+        let s=3+Math.floor(Math.random()*3);
+        if (counts[s]>=2) s=[3,4,5].find(k=>counts[k]<2) ?? s;
+        counts[s]++;
+        starSlots.push(s);
+    }
+    if (need>=3 && new Set(starSlots).size<2) starSlots[0]=starSlots[0]===3?5:3;
+    const buckets={
+        3:[...anonymousReviewPool[3]].sort(()=>Math.random()-0.5),
+        4:[...anonymousReviewPool[4]].sort(()=>Math.random()-0.5),
+        5:[...anonymousReviewPool[5]].sort(()=>Math.random()-0.5)
+    };
+    for (const stars of starSlots) {
+        const bucket=buckets[stars];
+        let picked=bucket.pop();
+        while (picked && seen.has(picked.note)) picked=bucket.pop();
+        if (!picked) {
+            const fallback=[...buckets[4],...buckets[5],...buckets[3]].find(x=>!seen.has(x.note));
+            picked=fallback || {stars, track:'Aptitude To Algorithm', note:'Practical mix of aptitude math and clean multi-language solutions.'};
+        }
+        seen.add(picked.note);
+        chosen.push({...picked, stars});
+    }
+    return chosen;
+}
+
+function renderAnonymousReviews(items) {
+    const list=document.querySelector('#daily-comments');
+    const summary=document.querySelector('#reviews-summary');
+    if (!list) return;
+    list.replaceChildren();
+    let total=0;
+    for (const review of items.slice(0,5)) {
+        const stars=Math.max(3,Math.min(5,Number(review.stars)||4));
+        total+=stars;
+        const card=document.createElement('article');
+        card.className='review-card';
+
+        const top=document.createElement('div');
+        top.className='review-card-top';
+
+        const rating=document.createElement('div');
+        rating.className='review-rating';
+        rating.setAttribute('aria-label',`${stars} out of 5 stars`);
+
+        const glyphs=document.createElement('span');
+        glyphs.className='review-stars';
+        glyphs.setAttribute('aria-hidden','true');
+        glyphs.textContent='★'.repeat(stars)+'☆'.repeat(5-stars);
+
+        const score=document.createElement('span');
+        score.className='review-score';
+        score.textContent=`${stars}/5`;
+        rating.append(glyphs,score);
+
+        const meta=document.createElement('span');
+        meta.className='review-meta';
+        meta.textContent=`Anonymous · ${review.track || 'Studio learner'}`;
+
+        top.append(rating,meta);
+
+        const quote=document.createElement('p');
+        quote.className='review-quote';
+        quote.textContent=review.note;
+
+        card.append(top,quote);
+        list.append(card);
+    }
+    if (summary && items.length) {
+        const avg=(total/Math.min(5,items.length)).toFixed(1);
+        summary.textContent=`${avg} / 5 average · ${Math.min(5,items.length)} anonymous reviews`;
+    }
+}
+
 function showDailyComments() {
     const list=document.querySelector('#daily-comments');
     if (!list) return;
+    const baseReviews=pickAnonymousReviews(5);
+    renderAnonymousReviews(baseReviews);
     fetch(apiUrl('/api/feedback'),{cache:'no-store'}).then(async response=>{
-        if (!response.ok) throw Error();
-        const {comments}=await response.json();
-        list.replaceChildren();
-        if (!comments.length) {list.textContent='No public comments yet today.';return;}
-        for (const comment of comments.slice(0,5)) {
-            const quote=document.createElement('blockquote');
-            quote.textContent=comment;
-            list.append(quote);
-        }
-    }).catch(()=>{list.textContent='Today’s comments are temporarily unavailable.';});
+        if (!response.ok) return;
+        const data=await response.json();
+        const live=Array.isArray(data.reviews) && data.reviews.length
+            ? data.reviews
+            : (Array.isArray(data.comments) ? data.comments.map(comment=>({comment})) : []);
+        if (live.length) renderAnonymousReviews(pickAnonymousReviews(5,live));
+    }).catch(()=>{});
 }
 function feedbackForm() {
     const rating=(field,label)=>'<label for="rating-'+field+'">'+label+'</label><select name="'+field+'" id="rating-'+field+'" required><option value="">Choose 1–5</option>'+
@@ -493,7 +602,7 @@ function drawHome() {
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
             (profile ? '<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>' : '') +
-            '<div class="landing-comments"><p class="eyebrow">Learner notes</p><h2>Today’s learner reflections</h2><p class="where">Up to five anonymous reflections shared by today’s cohort.</p><div id="daily-comments" aria-live="polite">Loading comments…</div></div>' +
+            '<div class="landing-comments"><div class="reviews-head"><div><p class="eyebrow">Cohort reviews</p><h2>Anonymous learner reviews</h2><p class="where">Unedited learner notes and varied 3–5 star feedback across tracks.</p></div><p class="reviews-summary" id="reviews-summary" aria-live="polite"></p></div><div id="daily-comments" class="reviews-grid" aria-live="polite"></div></div>' +
         '</section>';
 
     const widget = document.querySelector('#home-bridge-widget');

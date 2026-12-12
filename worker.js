@@ -134,8 +134,11 @@ const portal = {
         if (path==='/api/feedback' && (request.method==='GET' || request.method==='POST')) {
             if (!env.DB) return json({error:'Feedback is temporarily unavailable.'},503);
             if (request.method==='GET') {
-                const {results} = await env.DB.prepare('SELECT comment FROM lab_feedback WHERE day = ? AND comment IS NOT NULL ORDER BY created_at DESC, visitor LIMIT 5').bind(day).all();
-                return json({comments:results.map(row=>row.comment)});
+                const {results} = await env.DB.prepare('SELECT comment, ROUND((content + delivery) / 2.0) AS stars FROM lab_feedback WHERE day = ? AND comment IS NOT NULL ORDER BY created_at DESC, visitor LIMIT 5').bind(day).all();
+                return json({
+                    comments:results.map(row=>row.comment),
+                    reviews:results.map(row=>({comment:row.comment,stars:Math.max(1,Math.min(5,Math.round(Number(row.stars)||4)))}))
+                });
             }
             let user;
             try {user=await verifiedLearner(request);} catch {return json({error:'Sign-in verification is temporarily unavailable.'},503);}

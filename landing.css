@@ -134,13 +134,75 @@
 
 .landing-bottom { padding-top: 12px; padding-bottom: 60px; }
 .landing-comments { border-top: 1px solid var(--line); padding-top: 32px; }
-.landing-comments blockquote {
+.reviews-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.reviews-summary {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.review-card {
+  grid-column: span 2;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 18px;
-  margin: 10px 0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, .05);
+}
+.review-card:nth-child(1),
+.review-card:nth-child(2) {
+  grid-column: span 3;
+}
+.review-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.review-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.review-stars {
+  color: #d97706;
+  font-size: .95rem;
+  letter-spacing: .06em;
+  line-height: 1;
+}
+.review-score {
+  font: 700 .84rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
+}
+.review-meta {
+  font-size: .8rem;
+  color: var(--muted);
+}
+.review-quote {
+  margin: 0;
+  color: var(--ink);
+  font-size: .94rem;
+  line-height: 1.58;
   overflow-wrap: anywhere;
 }
 .landing-notifications { margin-bottom: 28px; }
@@ -244,10 +306,14 @@
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-cell { border-right: 0; padding-right: 0; }
   .feature-grid { grid-template-columns: 1fr; }
+  .reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .review-card, .review-card:nth-child(1), .review-card:nth-child(2) { grid-column: auto; }
+  .review-card:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 680px) {
   .landing-hero { padding: 32px 0; }
   .bridge-showcase, .studio-problem { padding: 18px; }
-  .placement-grid, .kpi-strip { grid-template-columns: 1fr; }
+  .placement-grid, .kpi-strip, .reviews-grid { grid-template-columns: 1fr; }
+  .review-card, .review-card:last-child { grid-column: auto; }
   .landing-actions .button { width: 100%; }
 }
