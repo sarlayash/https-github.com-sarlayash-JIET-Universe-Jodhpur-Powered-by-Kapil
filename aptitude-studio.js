@@ -12,6 +12,11 @@ export const aptitudeBridges = [
         edgeCases: 'Inflow = outflow (division by zero), single pipe only, or drain faster than combined fill.',
         sampleInput: '12 15 20',
         sampleOutput: '10.00',
+        testCases: [
+            {label: 'Sample · Mixed rates', input: '12 15 20', expected: '10.00'},
+            {label: 'Edge · Net drain exceeds fill', input: '10 10 5', expected: '-1'},
+            {label: 'Edge · Zero drain pipe', input: '6 12 0', expected: '4.00'}
+        ],
         explorer: {
             fields: [
                 {key: 'a', label: 'Pipe A fill (hrs)', value: 12, min: 1, max: 120},
@@ -71,6 +76,11 @@ int main(void) {
         edgeCases: 'Same direction with V1 == V2, opposite direction, large train lengths.',
         sampleInput: '140 160 54 36 1',
         sampleOutput: '12.00',
+        testCases: [
+            {label: 'Sample · Opposite directions', input: '140 160 54 36 1', expected: '12.00'},
+            {label: 'Edge · Same speed same dir', input: '100 120 45 45 0', expected: '-1'},
+            {label: 'Edge · Same direction overtake', input: '150 150 72 36 0', expected: '30.00'}
+        ],
         explorer: {
             fields: [
                 {key: 'l1', label: 'Train 1 length (m)', value: 140, min: 10, max: 1000},
@@ -141,6 +151,11 @@ int main(void) {
         edgeCases: 'Stream speed S = 0, very fast current, strict bound b > S.',
         sampleInput: '24 2 5',
         sampleOutput: '10.00',
+        testCases: [
+            {label: 'Sample · River current 2 km/h', input: '24 2 5', expected: '10.00'},
+            {label: 'Edge · Zero stream speed', input: '30 0 6', expected: '10.00'},
+            {label: 'Edge · Fast current round-trip', input: '16 3 4', expected: '9.00'}
+        ],
         explorer: {
             fields: [
                 {key: 'd', label: 'One-way distance (km)', value: 24, min: 1, max: 500},
@@ -223,6 +238,11 @@ int main(void) {
         edgeCases: 'K = 1 (all N-1! arrangements), K = N (0! × N! = N!), large N using 64-bit integer multiplication.',
         sampleInput: '6 3',
         sampleOutput: '36',
+        testCases: [
+            {label: 'Sample · 6 guests, 3 together', input: '6 3', expected: '36'},
+            {label: 'Edge · Single friend K=1', input: '5 1', expected: '24'},
+            {label: 'Edge · Entire circle K=N', input: '4 4', expected: '24'}
+        ],
         explorer: {
             fields: [
                 {key: 'n', label: 'Total guests (N)', value: 6, min: 1, max: 100},
@@ -299,6 +319,11 @@ int main(void) {
         edgeCases: 'Zero discounts, 100% discount somewhere in the chain, non-integer intermediate prices.',
         sampleInput: '2000 3 20 10 5',
         sampleOutput: '1368.00 31.60',
+        testCases: [
+            {label: 'Sample · 3 chained discounts', input: '2000 3 20 10 5', expected: '1368.00 31.60'},
+            {label: 'Edge · Zero discounts K=0', input: '500 0', expected: '500.00 0.00'},
+            {label: 'Edge · Full 100% clearance', input: '1000 2 25 100', expected: '0.00 100.00'}
+        ],
         explorer: {
             fields: [
                 {key: 'm', label: 'Marked Price', value: 2000, min: 1, max: 100000},
@@ -363,6 +388,11 @@ int main(void) {
         edgeCases: 'N = 0 (unchanged V), R = V (becomes 0 immediately), very large N using fast exponentiation.',
         sampleInput: '40 4 3',
         sampleOutput: '29.16',
+        testCases: [
+            {label: 'Sample · 3 cycles on 40L', input: '40 4 3', expected: '29.16'},
+            {label: 'Edge · Zero cycles N=0', input: '50 10 0', expected: '50.00'},
+            {label: 'Edge · Full drain R=V', input: '25 25 2', expected: '0.00'}
+        ],
         explorer: {
             fields: [
                 {key: 'v', label: 'Initial volume (L)', value: 40, min: 1, max: 1000},
@@ -418,6 +448,11 @@ int main(void) {
         edgeCases: '24-hour wrapping (H = 12 or 15 → H % 12), reflex angle > 180° converted to 360 - angle.',
         sampleInput: '3 40',
         sampleOutput: '130.0',
+        testCases: [
+            {label: 'Sample · 3:40', input: '3 40', expected: '130.0'},
+            {label: 'Edge · Noon overlap 12:00', input: '12 0', expected: '0.0'},
+            {label: 'Edge · 24h reflex angle 21:00', input: '21 0', expected: '90.0'}
+        ],
         explorer: {
             fields: [
                 {key: 'h', label: 'Hour (0-23)', value: 3, min: 0, max: 23},
@@ -475,6 +510,11 @@ int main(void) {
         edgeCases: 'Unreachable target (S < N or S > 6×N → 0/1), S = N (1 / 6^N).',
         sampleInput: '2 7',
         sampleOutput: '1/6',
+        testCases: [
+            {label: 'Sample · 2 dice sum 7', input: '2 7', expected: '1/6'},
+            {label: 'Edge · Unreachable target 15', input: '2 15', expected: '0/1'},
+            {label: 'Edge · Minimum sum S=N', input: '2 2', expected: '1/36'}
+        ],
         explorer: {
             fields: [
                 {key: 'n', label: 'Number of dice (N)', value: 2, min: 1, max: 6},
@@ -587,6 +627,11 @@ int main(void) {
         edgeCases: 'M = 1 (always 0), E = 0 (always 1 mod M), A >= M (reduce A % M first).',
         sampleInput: '7 2027 100',
         sampleOutput: '43',
+        testCases: [
+            {label: 'Sample · 7^2027 mod 100', input: '7 2027 100', expected: '43'},
+            {label: 'Edge · Modulo 1 always 0', input: '5 0 1', expected: '0'},
+            {label: 'Edge · Zero exponent E=0', input: '9 0 10', expected: '1'}
+        ],
         explorer: {
             fields: [
                 {key: 'a', label: 'Base (A)', value: 7, min: 0, max: 100000},
@@ -660,6 +705,11 @@ int main(void) {
         edgeCases: 'Self-contradictions, disconnected candidates, cyclic clue chains (A > B > C > A).',
         sampleInput: '4 3\n0 1\n1 2\n3 1',
         sampleOutput: 'POSSIBLE',
+        testCases: [
+            {label: 'Sample · Valid DAG ranking', input: '4 3\n0 1\n1 2\n3 1', expected: 'POSSIBLE'},
+            {label: 'Edge · Cyclic contradiction', input: '3 3\n0 1\n1 2\n2 0', expected: 'CONTRADICTION'},
+            {label: 'Edge · Zero constraints M=0', input: '3 0', expected: 'POSSIBLE'}
+        ],
         explorer: {
             fields: [
                 {key: 'n', label: 'Candidates (N)', value: 4, min: 2, max: 12},
@@ -764,6 +814,11 @@ export const softSkillBridges = [
         codingPrompt: 'Given a sentence, remove case-insensitive filler words {actually, basically, literally, just} while preserving order and normalizing spaces to single spaces.',
         sampleInput: 'Actually we basically just shipped the fix',
         sampleOutput: 'we shipped the fix',
+        testCases: [
+            {label: 'Sample · Strip lowercase/caps fillers', input: 'Actually we basically just shipped the fix', expected: 'we shipped the fix'},
+            {label: 'Edge · Mixed case fillers', input: 'Literally JUST deployed', expected: 'deployed'},
+            {label: 'Edge · Already crisp text', input: 'API latency dropped 40ms', expected: 'API latency dropped 40ms'}
+        ],
         sandboxDefault: 'Actually we basically just completed the greedy parser and literally reduced latency.',
         sandboxLabel: 'Test your standup update (removes filler words live)',
         transformSandbox: text => {
@@ -843,6 +898,11 @@ int main(void) {
         codingPrompt: 'Given speaker line 1 and listener summary line 2, output the number of key words preserved in order (word-level LCS).',
         sampleInput: 'design scalable cache before deployment\nbuild scalable cache for deployment',
         sampleOutput: '3',
+        testCases: [
+            {label: 'Sample · 3 aligned tokens', input: 'design scalable cache before deployment\nbuild scalable cache for deployment', expected: '3'},
+            {label: 'Edge · Exact recap match', input: 'test edge cases\ntest edge cases', expected: '3'},
+            {label: 'Edge · Disjoint statements', input: 'alpha beta\ngamma delta', expected: '0'}
+        ],
         sandboxDefault: 'speaker: finalize api contract before load testing | recap: confirm api contract after load testing',
         sandboxLabel: 'Compare Speaker vs Listener phrases (use "|" between both)',
         transformSandbox: text => {
@@ -924,6 +984,11 @@ int main(void) {
         codingPrompt: 'Given uppercase sequence S of story cues (e.g., S, T, A, R, X), find the length of the shortest contiguous window containing S, T, A, and R, or -1 if incomplete.',
         sampleInput: 'XXSTXAXXRXST',
         sampleOutput: '7',
+        testCases: [
+            {label: 'Sample · Scattered STAR cues', input: 'XXSTXAXXRXST', expected: '7'},
+            {label: 'Edge · Exact 4-char window', input: 'ABSTARCD', expected: '4'},
+            {label: 'Edge · Missing Result marker', input: 'STAXST', expected: '-1'}
+        ],
         sandboxDefault: 'During our hackathon (situation), our task was scaling the DB, so my action was indexing queries, giving a 4x faster result.',
         sandboxLabel: 'Test your behavioral answer for STAR structure',
         transformSandbox: text => {
@@ -1017,6 +1082,11 @@ int main(void) {
         codingPrompt: 'Replace lowercase blunt tokens ("wrong"->"inaccurate", "useless"->"unhelpful", "fail"->"block") while keeping punctuation.',
         sampleInput: 'this wrong query will fail the build',
         sampleOutput: 'this inaccurate query will block the build',
+        testCases: [
+            {label: 'Sample · Neutralize harsh terms', input: 'this wrong query will fail the build', expected: 'this inaccurate query will block the build'},
+            {label: 'Edge · Multi-rule sentence', input: 'useless plan is wrong', expected: 'unhelpful plan is inaccurate'},
+            {label: 'Edge · Diplomatic original', input: 'clear metrics improved speed', expected: 'clear metrics improved speed'}
+        ],
         sandboxDefault: 'Your wrong approach is useless and will fail during deployment.',
         sandboxLabel: 'Type a sharp code-review comment to neutralize it diplomatically',
         transformSandbox: text => {
@@ -1080,6 +1150,11 @@ int main(void) {
         codingPrompt: 'Given space-separated spoken tokens, collapse consecutive duplicate words case-insensitively and print the fluent transcript.',
         sampleInput: 'we need need to test test edge cases',
         sampleOutput: 'we need to test edge cases',
+        testCases: [
+            {label: 'Sample · Collapse repeated words', input: 'we need need to test test edge cases', expected: 'we need to test edge cases'},
+            {label: 'Edge · Mixed case repeats', input: 'Ship ship READY ready', expected: 'Ship READY'},
+            {label: 'Edge · Fluent input', input: 'clean concise update', expected: 'clean concise update'}
+        ],
         sandboxDefault: 'I I think we should should deploy the the updated service today',
         sandboxLabel: 'Paste a raw transcript to collapse repeated words',
         transformSandbox: text => {
@@ -1143,6 +1218,11 @@ int main(void) {
         codingPrompt: 'Given a candidate email string, print VALID if it has one "@", non-empty local/domain parts, no spaces, no consecutive dots, and a domain dot with >= 2 chars after it; else INVALID.',
         sampleInput: 'kapil.narula@aptitudetoalgorithm.dev',
         sampleOutput: 'VALID',
+        testCases: [
+            {label: 'Sample · Valid address', input: 'kapil.narula@aptitudetoalgorithm.dev', expected: 'VALID'},
+            {label: 'Edge · Double dot trapped', input: 'test..user@mail.com', expected: 'INVALID'},
+            {label: 'Edge · Single-letter TLD', input: 'user@domain.c', expected: 'INVALID'}
+        ],
         sandboxDefault: 'kapilnarula27july@gmail.com',
         sandboxLabel: 'Validate recipient / sender email formatting',
         transformSandbox: text => {
@@ -1215,6 +1295,11 @@ int main(void) {
         codingPrompt: 'Given character budget K and a sentence, return the longest prefix of complete words fitting inside K characters (append "..." only if truncated and K >= 4).',
         sampleInput: '28\nBuilt automated daily email notifications',
         sampleOutput: 'Built automated daily...',
+        testCases: [
+            {label: 'Sample · Word-boundary ellipsis', input: '28\nBuilt automated daily email notifications', expected: 'Built automated daily...'},
+            {label: 'Edge · Fits budget cleanly', input: '40\nReady for review', expected: 'Ready for review'},
+            {label: 'Edge · Tight budget K=16', input: '16\nShip clean code fast', expected: 'Ship clean...'}
+        ],
         sandboxDefault: '28 | Built automated daily email notifications for learners',
         sandboxLabel: 'Test budget compression ("budget | sentence")',
         transformSandbox: text => {
@@ -1288,6 +1373,11 @@ int main(void) {
         codingPrompt: 'Given a mixed-case string, preserve all-uppercase acronyms of length >= 2 (e.g. SQL, DSA), and convert every other word to Title Case.',
         sampleInput: 'kapil NARULA teaches SQL code lab',
         sampleOutput: 'Kapil Narula Teaches SQL Code Lab',
+        testCases: [
+            {label: 'Sample · Title Case + SQL', input: 'kapil NARULA teaches SQL code lab', expected: 'Kapil Narula Teaches SQL Code Lab'},
+            {label: 'Edge · Preserve multi-char acronyms', input: 'DSA and REST api', expected: 'DSA And REST Api'},
+            {label: 'Edge · Single-letter uppercase', input: 'i love AI', expected: 'I Love AI'}
+        ],
         sandboxDefault: 'kapil narula powers SQL DSA and AI placement prep',
         sandboxLabel: 'Canonicalize a certificate or headline line',
         transformSandbox: text => {

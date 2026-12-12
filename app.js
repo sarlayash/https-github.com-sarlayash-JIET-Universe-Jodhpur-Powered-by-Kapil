@@ -1,5 +1,5 @@
 
-import {istDate, titles, topics} from './schedule.js';
+import {istDate, titles, topics, dayCurriculum, upcomingDayPacks} from './schedule.js';
 import {aptitudeBridges, softSkillBridges} from './aptitude-studio.js';
 
 const main = document.querySelector('#main');
@@ -7,13 +7,20 @@ const escape = value => String(value).replace(/[&<>"']/g, char =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key,value) => { try { localStorage.setItem(key,value); } catch {} };
+const readJson = (key, fallback) => { try { const v = read(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
+const studioSolvedMap = () => readJson('jiet.studio.solved', {});
+const markStudioSolved = id => { const m = studioSolvedMap(); m[id] = Date.now(); write('jiet.studio.solved', JSON.stringify(m)); };
+const roadmapManualMap = () => readJson('jiet.roadmap.checks', {});
+const toggleRoadmapCheck = (taskId, val) => { const m = roadmapManualMap(); if (val) m[taskId] = true; else delete m[taskId]; write('jiet.roadmap.checks', JSON.stringify(m)); };
+const visualSimMap = () => readJson('jiet.visual.simDone', {});
+const markVisualSim = simKey => { const m = visualSimMap(); m[simKey] = true; write('jiet.visual.simDone', JSON.stringify(m)); };
 const fullDate = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata', dateStyle:'long'});
 const clock = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata', timeStyle:'medium'});
 let serverOffset = 0, runner = false, runnerName = '';
 let name = '';
 let activeKey = '', renderVersion = 0;
 const now = () => new Date(Date.now()+serverOffset);
-const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#aptitude','#soft-skills','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
+const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#roadmap','#aptitude','#soft-skills','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
 
 
 const googlePortal = 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
@@ -540,9 +547,310 @@ const visualChallenges=[
  {image:'assets/visual-campus-real.jpg',title:'Campus Route: Reach the Class with the Cheapest Next Step',story:'A student compares routes through campus. With non-negative edges, settling the nearest unvisited point is safe.',pattern:'Dijkstra shortest path',xp:60,questions:[['Which edge property does Dijkstra require?',['Non-negative weights','All weights negative','Equal weights only','No edges'],0],['Which structure picks the next closest vertex?',['Min-priority queue','Stack','Plain set','FIFO queue'],0],['What is the first distance from the source?',['0','Infinity','-1 always','The largest edge'],0]],tests:[['Input','4 4 0 3\\n0 1 2\\n0 2 5\\n1 2 1\\n2 3 2','Output','5']],solutions:{Java:`import java.io.*;import java.util.*;\npublic class Solution{public static void main(String[]z)throws Exception{Scanner s=new Scanner(System.in);int n=s.nextInt(),m=s.nextInt(),src=s.nextInt(),dst=s.nextInt();List<int[]>[]g=new List[n];for(int i=0;i<n;i++)g[i]=new ArrayList<>();for(int i=0;i<m;i++){int u=s.nextInt(),v=s.nextInt(),w=s.nextInt();g[u].add(new int[]{v,w});}long[]d=new long[n];Arrays.fill(d,Long.MAX_VALUE);d[src]=0;PriorityQueue<long[]>q=new PriorityQueue<>(Comparator.comparingLong(x->x[0]));q.add(new long[]{0,src});while(!q.isEmpty()){long[]x=q.poll();if(x[0]!=d[(int)x[1]])continue;for(int[]e:g[(int)x[1]])if(d[e[0]]>x[0]+e[1]){d[e[0]]=x[0]+e[1];q.add(new long[]{d[e[0]],e[0]});}}System.out.println(d[dst]==Long.MAX_VALUE?-1:d[dst]);}}`,C:`#include <stdio.h>\nint main(){int n,m,s,t;scanf("%d%d%d%d",&n,&m,&s,&t);int g[50][50],d[50],v[50]={0};for(int i=0;i<n;i++)for(int j=0;j<n;j++)g[i][j]=1000000000;for(int i=0,u,w;i<m;i++){scanf("%d%d%d",&u,&w,&g[u][w]);}for(int i=0;i<n;i++)d[i]=1000000000;d[s]=0;for(int k=0;k<n;k++){int x=-1;for(int i=0;i<n;i++)if(!v[i]&&(x<0||d[i]<d[x]))x=i;if(x<0||d[x]==1000000000)break;v[x]=1;for(int y=0;y<n;y++)if(d[y]>d[x]+g[x][y])d[y]=d[x]+g[x][y];}printf("%d\\n",d[t]==1000000000?-1:d[t]);}`,'C++':`#include <bits/stdc++.h>\nusing namespace std;int main(){int n,m,s,t;cin>>n>>m>>s>>t;vector<vector<pair<int,int>>>g(n);while(m--){int u,v,w;cin>>u>>v>>w;g[u].push_back({v,w});}const long long I=1e18;vector<long long>d(n,I);d[s]=0;priority_queue<pair<long long,int>,vector<pair<long long,int>>,greater<pair<long long,int>>>q;q.push({0,s});while(!q.empty()){auto [du,u]=q.top();q.pop();if(du!=d[u])continue;for(auto [v,w]:g[u])if(d[v]>du+w)d[v]=du+w,q.push({d[v],v});}cout<<(d[t]==I?-1:d[t])<<"\\n";}` ,Python:`import sys,heapq\nd=list(map(int,sys.stdin.read().split())); n,m,s,t=d[:4]; g=[[]for _ in range(n)]; p=4\nfor _ in range(m): u,v,w=d[p:p+3];p+=3;g[u].append((v,w))\ndist=[10**18]*n;dist[s]=0;q=[(0,s)]\nwhile q:\n du,u=heapq.heappop(q)\n if du!=dist[u]: continue\n for v,w in g[u]:\n  if dist[v]>du+w: dist[v]=du+w;heapq.heappush(q,(dist[v],v))\nprint(-1 if dist[t]>=10**18 else dist[t])`}}
 ];
 function visualProgress(){try{return JSON.parse(read('jiet.visual.progress')||'{}')}catch{return {}}}
+function buildRecursionTrace(n) {
+    const frames = [];
+    const nodes = [];
+    const stack = [];
+    let nextId = 0;
+    function run(k, parentId) {
+        const id = nextId++;
+        const node = {id, label: 'fib(' + k + ')', k, parentId, state: 'active', val: null};
+        nodes.push(node);
+        stack.push({id, label: 'fib(' + k + ')', status: 'Computing'});
+        frames.push({
+            stack: stack.map(x => ({...x})),
+            nodes: nodes.map(x => ({...x})),
+            activeId: id,
+            note: 'Call fib(' + k + '): pushed onto call stack.' + (k <= 1 ? ' Base case reached!' : ' Needs fib(' + (k - 1) + ') first.')
+        });
+        let ans;
+        if (k <= 1) {
+            ans = k;
+        } else {
+            const a = run(k - 1, id);
+            const b = run(k - 2, id);
+            ans = a + b;
+        }
+        node.state = 'done';
+        node.val = ans;
+        stack[stack.length - 1].status = 'Returns ' + ans;
+        frames.push({
+            stack: stack.map(x => ({...x})),
+            nodes: nodes.map(x => ({...x})),
+            activeId: id,
+            note: 'Return ' + ans + ' from fib(' + k + ')' + (k <= 1 ? ' (base case).' : ' = sum of both subcalls.') + ' Popping stack frame.'
+        });
+        stack.pop();
+        return ans;
+    }
+    run(n, null);
+    return frames;
+}
+
+const treeNodes = [
+    {id: 0, val: 40, x: 210, y: 34, left: 1, right: 2},
+    {id: 1, val: 20, x: 110, y: 102, left: 3, right: 4},
+    {id: 2, val: 60, x: 310, y: 102, left: 5, right: 6},
+    {id: 3, val: 10, x: 58, y: 170, left: null, right: null},
+    {id: 4, val: 30, x: 162, y: 170, left: null, right: null},
+    {id: 5, val: 50, x: 258, y: 170, left: null, right: null},
+    {id: 6, val: 70, x: 362, y: 170, left: null, right: null}
+];
+function buildTreeTrace(mode) {
+    const steps = [];
+    const visited = [];
+    if (mode === 'bfs') {
+        const q = [0];
+        steps.push({active: null, frontier: [...q], visited: [], label: 'Queue', note: 'Start BFS level-order: push root 40 into FIFO queue.'});
+        while (q.length) {
+            const id = q.shift();
+            const node = treeNodes[id];
+            visited.push(node.val);
+            if (node.left !== null) q.push(node.left);
+            if (node.right !== null) q.push(node.right);
+            steps.push({active: id, frontier: [...q], visited: [...visited], label: 'Queue', note: 'Dequeue ' + node.val + ', record output, and enqueue existing children.'});
+        }
+    } else if (mode === 'inorder') {
+        const stack = [];
+        const walk = id => {
+            if (id === null) return;
+            const node = treeNodes[id];
+            stack.push(node.val);
+            steps.push({active: id, frontier: [...stack], visited: [...visited], label: 'Call Stack', note: 'Enter node ' + node.val + ': go left before visiting root.'});
+            walk(node.left);
+            visited.push(node.val);
+            steps.push({active: id, frontier: [...stack], visited: [...visited], label: 'Call Stack', note: 'Left subtree finished → visit ' + node.val + ', then traverse right.'});
+            walk(node.right);
+            stack.pop();
+        };
+        walk(0);
+    } else {
+        const stack = [];
+        const walk = id => {
+            if (id === null) return;
+            const node = treeNodes[id];
+            stack.push(node.val);
+            visited.push(node.val);
+            steps.push({active: id, frontier: [...stack], visited: [...visited], label: 'Call Stack', note: 'Preorder: visit ' + node.val + ' immediately, then recurse left and right.'});
+            walk(node.left);
+            walk(node.right);
+            stack.pop();
+        };
+        walk(0);
+    }
+    return steps;
+}
+
+function buildDpTrace(mode) {
+    if (mode === 'robber') {
+        const arr = [2, 7, 9, 3, 1];
+        const dp = Array(arr.length).fill(null);
+        const steps = [];
+        dp[0] = arr[0];
+        steps.push({arrLabel: 'House Values', arr, dp: [...dp], target: 0, deps: [], formula: 'dp[0] = nums[0] = 2', note: 'Base case: only 1 house available, best loot is 2.'});
+        dp[1] = Math.max(arr[0], arr[1]);
+        steps.push({arrLabel: 'House Values', arr, dp: [...dp], target: 1, deps: [0], formula: 'dp[1] = max(nums[0]=2, nums[1]=7) = 7', note: 'Base case for 2 houses: rob house 1 (7) rather than house 0 (2).'});
+        for (let i = 2; i < arr.length; i++) {
+            const skip = dp[i - 1], take = dp[i - 2] + arr[i];
+            dp[i] = Math.max(skip, take);
+            steps.push({
+                arrLabel: 'House Values', arr, dp: [...dp], target: i, deps: [i - 1, i - 2],
+                formula: `dp[${i}] = max(skip dp[${i - 1}]=${skip}, take dp[${i - 2}]+${arr[i]}=${take}) = ${dp[i]}`,
+                note: `Compare skipping house ${i} (${skip}) vs robbing house ${i} + non-adjacent dp[${i - 2}] (${take}).`
+            });
+        }
+        return steps;
+    }
+    const coins = [1, 3, 4];
+    const target = 6;
+    const dp = Array(target + 1).fill(Infinity);
+    dp[0] = 0;
+    const steps = [{
+        arrLabel: 'Coins [1, 3, 4]', arr: coins, dp: dp.map(v => Number.isFinite(v) ? v : '∞'), target: 0, deps: [],
+        formula: 'dp[0] = 0 coins needed for amount 0',
+        note: 'Greedy picks 4+1+1 = 3 coins for 6, but optimal DP finds 3+3 = 2 coins.'
+    }];
+    for (let x = 1; x <= target; x++) {
+        const validDeps = [];
+        let best = Infinity, bestCoin = null;
+        for (const c of coins) {
+            if (x - c >= 0 && Number.isFinite(dp[x - c])) {
+                validDeps.push(x - c);
+                if (dp[x - c] + 1 < best) { best = dp[x - c] + 1; bestCoin = c; }
+            }
+        }
+        dp[x] = best;
+        steps.push({
+            arrLabel: 'Coins [1, 3, 4]', arr: coins, dp: dp.map(v => Number.isFinite(v) ? v : '∞'), target: x, deps: validDeps,
+            formula: `dp[${x}] = 1 + dp[${x - bestCoin}] (using coin ${bestCoin}) = ${best}`,
+            note: x === 6 ? `Optimal answer at amount 6: ${best} coins (3 + 3), beating greedy (4 + 1 + 1 = 3)!` : `Check every coin <= ${x} and take minimum transition.`
+        });
+    }
+    return steps;
+}
+
 function drawVisualLab(){
  const progress=visualProgress();
- main.innerHTML='<section class="wrap section visual-lab"><p class="eyebrow">Visual DSA Lab</p><h2>See greedy thinking in everyday decisions.</h2><p class="lede">Study the image, answer three approach questions, inspect the four-language solution, and earn XP for each completed challenge.</p><div class="visual-xp card"><strong>'+Object.values(progress).filter(Boolean).length*60+' XP</strong><span>'+Object.values(progress).filter(Boolean).length+' / 3 visual challenges complete</span></div><div class="visual-grid">'+visualChallenges.map((c,i)=>{const done=Boolean(progress[i]);return '<article class="visual-card card"><img src="'+c.image+'" alt="'+escape(c.title)+'" loading="eager"><div class="visual-card-body"><p class="eyebrow">Challenge '+(i+1)+' · '+escape(c.pattern)+'</p><h3>'+escape(c.title)+'</h3><p>'+escape(c.story)+'</p><div class="visual-quiz">'+c.questions.map((q,j)=>'<fieldset><legend>'+escape(q[0])+'</legend>'+q[1].map((o,k)=>'<label><input type="radio" name="visual-'+i+'-'+j+'" data-visual="'+i+'" data-question="'+j+'" value="'+k+'"> '+escape(o)+'</label>').join('')+'</fieldset>').join('')+'</div><p class="visual-status" id="visual-status-'+i+'" role="status">'+(done?'Challenge complete · +'+c.xp+' XP':'Answer all three questions correctly to earn +'+c.xp+' XP.')+'</p><details class="visual-solution"><summary>View solved programs and test</summary><div class="visual-tests">'+c.tests.map(t=>'<div><strong>'+escape(t[0])+'</strong><pre>'+escape(t[1])+'</pre><strong>'+escape(t[2])+'</strong><pre>'+escape(t[3])+'</pre></div>').join('')+'</div>'+Object.entries(c.solutions).map(([lang,code])=>'<details><summary>'+lang+' solution</summary><pre><code>'+escape(code)+'</code></pre></details>').join('')+'</details></div></article>'}).join('')+'</div></section>';
+ const completedCount = Object.values(progress).filter(Boolean).length;
+ main.innerHTML=
+    '<section class="wrap section visual-lab">' +
+        '<p class="eyebrow">Visual DSA Lab · Interactive Step Simulators &amp; Greedy Challenges</p>' +
+        '<h2>Step through Recursion, Binary Trees, and Dynamic Programming live.</h2>' +
+        '<p class="lede">Inspect call frames, tree traversals, and DP transitions one decision at a time, then earn XP on the visual greedy challenges below.</p>' +
+        '<section class="card visual-sim-shell">' +
+            '<div class="sim-header">' +
+                '<div><p class="eyebrow">Interactive Algorithm Visualizer</p><h3 id="sim-title">01 · Recursion Call Stack</h3></div>' +
+                '<div class="filter-bar sim-tabs" role="tablist">' +
+                    '<button type="button" class="filter-tab is-active" data-sim-tab="recursion">01 · Recursion</button>' +
+                    '<button type="button" class="filter-tab" data-sim-tab="tree">02 · Binary Trees</button>' +
+                    '<button type="button" class="filter-tab" data-sim-tab="dp">03 · Dynamic Programming</button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="sim-subbar" id="sim-subbar"></div>' +
+            '<div class="sim-workspace">' +
+                '<div class="sim-stage" id="sim-stage" aria-live="polite"></div>' +
+                '<div class="sim-controls-deck">' +
+                    '<div class="sim-step-badge" id="sim-step-count">Step 1 / 1</div>' +
+                    '<p class="sim-formula" id="sim-formula"></p>' +
+                    '<p id="sim-note" class="sim-note"></p>' +
+                    '<div class="sim-btn-row">' +
+                        '<button type="button" class="secondary" id="sim-reset">Reset</button>' +
+                        '<button type="button" class="secondary" id="sim-prev">Prev</button>' +
+                        '<button type="button" id="sim-play">Play</button>' +
+                        '<button type="button" class="secondary" id="sim-next">Next</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+        '</section>' +
+        '<div class="visual-xp card"><strong>'+completedCount*60+' XP</strong><span>'+completedCount+' / 3 visual greedy challenges complete</span></div>' +
+        '<div class="visual-grid">'+visualChallenges.map((c,i)=>{const done=Boolean(progress[i]);return '<article class="visual-card card"><img src="'+c.image+'" alt="'+escape(c.title)+'" loading="eager"><div class="visual-card-body"><p class="eyebrow">Challenge '+(i+1)+' · '+escape(c.pattern)+'</p><h3>'+escape(c.title)+'</h3><p>'+escape(c.story)+'</p><div class="visual-quiz">'+c.questions.map((q,j)=>'<fieldset><legend>'+escape(q[0])+'</legend>'+q[1].map((o,k)=>'<label><input type="radio" name="visual-'+i+'-'+j+'" data-visual="'+i+'" data-question="'+j+'" value="'+k+'"> '+escape(o)+'</label>').join('')+'</fieldset>').join('')+'</div><p class="visual-status" id="visual-status-'+i+'" role="status">'+(done?'Challenge complete · +'+c.xp+' XP':'Answer all three questions correctly to earn +'+c.xp+' XP.')+'</p><details class="visual-solution"><summary>View solved programs and test</summary><div class="visual-tests">'+c.tests.map(t=>'<div><strong>'+escape(t[0])+'</strong><pre>'+escape(t[1])+'</pre><strong>'+escape(t[2])+'</strong><pre>'+escape(t[3])+'</pre></div>').join('')+'</div>'+Object.entries(c.solutions).map(([lang,code])=>'<details><summary>'+lang+' solution</summary><pre><code>'+escape(code)+'</code></pre></details>').join('')+'</details></div></article>'}).join('')+'</div>' +
+    '</section>';
+
+ let activeTab = 'recursion';
+ let subOption = 'fib4';
+ let frames = buildRecursionTrace(4);
+ let stepIdx = 0;
+ let playTimer = null;
+
+ const stopPlay = () => {
+     if (playTimer) { clearInterval(playTimer); playTimer = null; }
+     const playBtn = document.querySelector('#sim-play');
+     if (playBtn) playBtn.textContent = 'Play';
+ };
+
+ const renderSubControls = () => {
+     const bar = document.querySelector('#sim-subbar');
+     const titleEl = document.querySelector('#sim-title');
+     if (activeTab === 'recursion') {
+         titleEl.textContent = '01 · Recursion & Call Stack Unwinding';
+         bar.innerHTML = '<button type="button" class="code-tab'+(subOption==='fib3'?' is-active':'')+'" data-sub="fib3">fib(3) · 5 calls</button><button type="button" class="code-tab'+(subOption==='fib4'?' is-active':'')+'" data-sub="fib4">fib(4) · 9 calls</button>';
+     } else if (activeTab === 'tree') {
+         titleEl.textContent = '02 · Binary Tree Traversals (BFS & DFS)';
+         bar.innerHTML = '<button type="button" class="code-tab'+(subOption==='bfs'?' is-active':'')+'" data-sub="bfs">Level-Order (BFS Queue)</button><button type="button" class="code-tab'+(subOption==='inorder'?' is-active':'')+'" data-sub="inorder">Inorder (L · Root · R)</button><button type="button" class="code-tab'+(subOption==='preorder'?' is-active':'')+'" data-sub="preorder">Preorder (Root · L · R)</button>';
+     } else {
+         titleEl.textContent = '03 · Dynamic Programming State Transitions';
+         bar.innerHTML = '<button type="button" class="code-tab'+(subOption==='robber'?' is-active':'')+'" data-sub="robber">House Robber 1D DP</button><button type="button" class="code-tab'+(subOption==='coins'?' is-active':'')+'" data-sub="coins">Min Coins (Target 6)</button>';
+     }
+     bar.querySelectorAll('[data-sub]').forEach(btn => btn.onclick = () => {
+         stopPlay();
+         subOption = btn.dataset.sub;
+         rebuildFrames();
+     });
+ };
+
+ const renderStepFrame = () => {
+     const stage = document.querySelector('#sim-stage');
+     const countEl = document.querySelector('#sim-step-count');
+     const formulaEl = document.querySelector('#sim-formula');
+     const noteEl = document.querySelector('#sim-note');
+     const prevBtn = document.querySelector('#sim-prev');
+     const nextBtn = document.querySelector('#sim-next');
+     if (!stage || !frames.length) return;
+     const f = frames[stepIdx];
+     countEl.textContent = `Step ${stepIdx + 1} / ${frames.length}`;
+     prevBtn.disabled = stepIdx === 0;
+     nextBtn.disabled = stepIdx === frames.length - 1;
+
+     if (activeTab === 'recursion') {
+         formulaEl.textContent = 'Recurrence: fib(n) = fib(n - 1) + fib(n - 2), base fib(0)=0, fib(1)=1';
+         noteEl.textContent = f.note;
+         stage.innerHTML =
+             '<div class="sim-recursion-grid">' +
+                 '<div><p class="eyebrow">Active Call Stack (Top → Bottom)</p><div class="call-stack">' +
+                     [...f.stack].reverse().map((s, idx) => '<div class="stack-frame'+(idx===0?' is-active':'')+'"><strong>'+escape(s.label)+'</strong><span>'+escape(s.status)+'</span></div>').join('') +
+                 '</div></div>' +
+                 '<div><p class="eyebrow">Execution Nodes Generated</p><div class="call-nodes">' +
+                     f.nodes.map(nd => '<div class="call-node '+(nd.id===f.activeId?'is-active':nd.state==='done'?'is-done':'')+'"><strong>'+escape(nd.label)+'</strong><span>'+(nd.val!==null?'Returned '+nd.val:(nd.id===f.activeId?'● Active':'Pending'))+'</span></div>').join('') +
+                 '</div></div>' +
+             '</div>';
+     } else if (activeTab === 'tree') {
+         formulaEl.textContent = subOption === 'bfs' ? 'FIFO Queue explores depth by depth · O(V) space' : subOption === 'inorder' ? 'Inorder Left → Root → Right produces sorted BST order' : 'Preorder Root → Left → Right captures tree structure top-down';
+         noteEl.textContent = f.note;
+         const edges = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]].map(([a,b]) => `<line x1="${treeNodes[a].x}" y1="${treeNodes[a].y}" x2="${treeNodes[b].x}" y2="${treeNodes[b].y}" class="tree-edge"/>`).join('');
+         const circles = treeNodes.map(nd => {
+             const isAct = f.active === nd.id;
+             const isVis = f.visited.includes(nd.val);
+             const cls = isAct ? 'is-active' : isVis ? 'is-done' : '';
+             return `<g class="tree-node ${cls}"><circle cx="${nd.x}" cy="${nd.y}" r="22"/><text x="${nd.x}" y="${nd.y + 5}" text-anchor="middle">${nd.val}</text></g>`;
+         }).join('');
+         stage.innerHTML =
+             '<svg class="tree-svg" viewBox="0 0 420 210" role="img" aria-label="Binary tree traversal visualization">' + edges + circles + '</svg>' +
+             '<div class="tree-trace-row">' +
+                 '<div><strong>' + escape(f.label) + ':</strong> <span>' + (f.frontier.length ? f.frontier.map(x => subOption === 'bfs' ? treeNodes[x].val : x).join(' → ') : '(empty)') + '</span></div>' +
+                 '<div><strong>Output sequence:</strong> <span>' + (f.visited.length ? f.visited.join(' · ') : '(none yet)') + '</span></div>' +
+             '</div>';
+     } else {
+         formulaEl.textContent = f.formula;
+         noteEl.textContent = f.note;
+         stage.innerHTML =
+             '<div class="dp-visual">' +
+                 '<p class="eyebrow">' + escape(f.arrLabel) + ': [' + escape(f.arr.join(', ')) + ']</p>' +
+                 '<div class="dp-cells">' +
+                     f.dp.map((val, idx) => {
+                         const isTgt = idx === f.target;
+                         const isDep = f.deps.includes(idx);
+                         const stateLabel = isTgt ? '● Target' : isDep ? '← Read' : val !== null && val !== '∞' ? '✓ Solved' : '○';
+                         return `<div class="dp-cell ${isTgt ? 'is-target' : isDep ? 'is-dep' : ''}"><span class="dp-idx">dp[${idx}]</span><strong>${val === null ? '—' : escape(val)}</strong><span class="dp-state">${stateLabel}</span></div>`;
+                     }).join('') +
+                 '</div>' +
+             '</div>';
+     }
+     if (stepIdx > 0) markVisualSim(activeTab);
+ };
+
+ const rebuildFrames = () => {
+     renderSubControls();
+     if (activeTab === 'recursion') frames = buildRecursionTrace(subOption === 'fib3' ? 3 : 4);
+     else if (activeTab === 'tree') frames = buildTreeTrace(subOption);
+     else frames = buildDpTrace(subOption);
+     stepIdx = 0;
+     renderStepFrame();
+ };
+
+ main.querySelectorAll('[data-sim-tab]').forEach(tab => tab.onclick = () => {
+     stopPlay();
+     activeTab = tab.dataset.simTab;
+     subOption = activeTab === 'recursion' ? 'fib4' : activeTab === 'tree' ? 'bfs' : 'robber';
+     main.querySelectorAll('[data-sim-tab]').forEach(t => t.classList.toggle('is-active', t === tab));
+     rebuildFrames();
+ });
+
+ document.querySelector('#sim-reset').onclick = () => { stopPlay(); stepIdx = 0; renderStepFrame(); };
+ document.querySelector('#sim-prev').onclick = () => { stopPlay(); stepIdx = Math.max(0, stepIdx - 1); renderStepFrame(); };
+ document.querySelector('#sim-next').onclick = () => { stopPlay(); stepIdx = Math.min(frames.length - 1, stepIdx + 1); renderStepFrame(); };
+ document.querySelector('#sim-play').onclick = () => {
+     const playBtn = document.querySelector('#sim-play');
+     if (playTimer) { stopPlay(); return; }
+     if (stepIdx >= frames.length - 1) stepIdx = 0;
+     playBtn.textContent = 'Pause';
+     playTimer = setInterval(() => {
+         if (!document.querySelector('#sim-stage')) { stopPlay(); return; }
+         if (stepIdx < frames.length - 1) { stepIdx++; renderStepFrame(); }
+         else stopPlay();
+     }, 950);
+ };
+ rebuildFrames();
+
  main.querySelectorAll('[data-visual]').forEach(input=>input.addEventListener('change',()=>{const i=Number(input.dataset.visual),answers=[...main.querySelectorAll('[data-visual="'+i+'"]')].filter(x=>x.checked);const byQuestion=new Map(answers.map(x=>[x.dataset.question,Number(x.value)]));if(byQuestion.size!==3)return;const correct=visualChallenges[i].questions.every((q,j)=>byQuestion.get(String(j))===q[2]);const status=document.querySelector('#visual-status-'+i);if(correct){const p=visualProgress();if(!p[i]){p[i]=true;write('jiet.visual.progress',JSON.stringify(p));}const count=Object.values(p).filter(Boolean).length;document.querySelector('.visual-xp strong').textContent=count*60+' XP';document.querySelector('.visual-xp span').textContent=count+' / 3 visual challenges complete';status.textContent='Challenge complete · +'+visualChallenges[i].xp+' XP';}else status.textContent='Not yet — revisit the highlighted approach and try again.';}));
 }
 function drawHome() {
@@ -552,9 +860,9 @@ function drawHome() {
                 '<div class="landing-copy">' +
                     '<p class="landing-kicker">Aptitude To Algorithm · Powered by Kapil · Open to All Learners</p>' +
                     '<h1 class="landing-title">Turn campus aptitude &amp; communication into <em>algorithmic mastery.</em></h1>' +
-                    '<p class="landing-lede">An all-in-one engineering studio uniting quantitative aptitude, corporate communication soft skills, visual DSA walkthroughs, and multi-language coding verification.</p>' +
+                    '<p class="landing-lede">An all-in-one engineering studio uniting a guided Day-by-Day roadmap, quantitative aptitude coding practice, soft skills string parsing, visual Recursion/Tree/DP labs, and 4-language grading.</p>' +
                     (profile ? '<p class="landing-welcome">' + greet() + ', ' + escape(name) + '. Your daily studio session is open.</p>' : '') +
-                    '<div class="landing-actions"><a class="button" href="#aptitude">Explore 10 Aptitude → Code Bridges</a><a class="button secondary" href="#soft-skills">Soft Skills → String Lab</a></div>' +
+                    '<div class="landing-actions"><a class="button" href="#roadmap">Start Day 1 Guided Path</a><a class="button secondary" href="#aptitude">Practice Aptitude → Code</a></div>' +
                     '<div class="google-entry">' + googleButton() + '<p id="google-status" class="status" role="status">' + escape(profileError || (authenticating ? 'Checking your Google account…' : '')) + '</p></div>' +
                     '<button class="secondary install-app" hidden data-install>Install app</button>' +
                 '</div>' +
@@ -651,11 +959,185 @@ function drawHome() {
     bindInstall();
 }
 
+const practiceStarters = {
+    'JavaScript (Instant)': `function solve(input) {\n  // Parse stdin string ` + "`input`" + ` and return the exact output string\n  const lines = input.trim().split(/\\r?\\n/);\n  return "";\n}`,
+    Python: `# Read from stdin with input() and print only the final answer\n`,
+    Java: `import java.util.*;\npublic class Solution {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n    }\n}\n`,
+    'C++': `#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    return 0;\n}\n`,
+    C: `#include <stdio.h>\nint main(void) {\n    return 0;\n}\n`
+};
+
+function renderTestResultGrid(cases, results = []) {
+    return cases.map((tc, ti) => {
+        const res = results[ti];
+        const stateText = res ? (res.pass ? '✓ PASS' : '× FAIL') : '○ Ready';
+        const stateClass = res ? (res.pass ? 'is-pass' : 'is-fail') : '';
+        return `<div class="test-case-row ${stateClass}">
+            <div class="test-case-head"><strong>${escape(tc.label)}</strong><span class="test-verdict">${stateText}</span></div>
+            <div class="test-case-io"><span><b>Input:</b> <code>${escape(tc.input.replace(/\n/g, ' ↵ '))}</code></span><span><b>Expected:</b> <code>${escape(tc.expected)}</code></span>${res && !res.pass ? `<span><b>Actual:</b> <code>${escape(res.actual || '(empty)')}</code></span>` : ''}</div>
+        </div>`;
+    }).join('');
+}
+
 function bindStudioCodeCards(items) {
-    const langKeys = ['Python', 'Java', 'C++', 'C'];
+    const solvedState = studioSolvedMap();
     items.forEach((item, idx) => {
         const cardEl = document.querySelector('#studio-item-' + idx);
         if (!cardEl) return;
+        const cases = item.testCases || [{label: 'Sample', input: item.sampleInput, expected: item.sampleOutput}];
+
+        // Mode Switching: Practice Yourself vs Solved Walkthrough
+        const practicePane = cardEl.querySelector('.mode-practice-pane');
+        const solutionPane = cardEl.querySelector('.mode-solution-pane');
+        cardEl.querySelectorAll('[data-mode]').forEach(btn => btn.onclick = () => {
+            const mode = btn.dataset.mode;
+            cardEl.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+            if (practicePane) practicePane.hidden = mode !== 'practice';
+            if (solutionPane) solutionPane.hidden = mode !== 'solution';
+        });
+
+        // Practice Workspace Controls
+        const pLangSel = cardEl.querySelector('.practice-lang-select');
+        const pEditor = cardEl.querySelector('.practice-editor');
+        const pTestSel = cardEl.querySelector('.practice-case-select');
+        const pGradeBtn = cardEl.querySelector('.practice-grade-btn');
+        const pResetBtn = cardEl.querySelector('.practice-reset-btn');
+        const pStatus = cardEl.querySelector('.practice-status');
+        const pResultsBox = cardEl.querySelector('.practice-results');
+        const badgeEl = cardEl.querySelector('.studio-verified-flag');
+
+        const draftKey = lang => 'jiet.studio.draft.' + item.id + '.' + lang;
+        const syncEditorForLang = () => {
+            const lang = pLangSel.value;
+            pEditor.value = read(draftKey(lang)) ?? practiceStarters[lang];
+            if (pTestSel) pTestSel.hidden = (lang === 'JavaScript (Instant)' || lang === 'Python');
+        };
+        if (pLangSel && pEditor) {
+            syncEditorForLang();
+            pLangSel.onchange = syncEditorForLang;
+            pEditor.oninput = () => write(draftKey(pLangSel.value), pEditor.value);
+            pResetBtn.onclick = () => {
+                pEditor.value = practiceStarters[pLangSel.value];
+                write(draftKey(pLangSel.value), pEditor.value);
+                pResultsBox.innerHTML = renderTestResultGrid(cases);
+                pStatus.textContent = 'Starter template restored.';
+            };
+            pResultsBox.innerHTML = renderTestResultGrid(cases);
+
+            pGradeBtn.onclick = async () => {
+                const lang = pLangSel.value;
+                const code = pEditor.value;
+                if (!code.trim()) { pStatus.textContent = 'Write your solution before grading.'; return; }
+
+                if (lang === 'JavaScript (Instant)') {
+                    try {
+                        const solveFn = new Function('"use strict";\n' + code + '\nif (typeof solve !== "function") throw new Error("Define function solve(input) { ... }"); return solve;')();
+                        const results = cases.map(tc => {
+                            try {
+                                const actual = String(solveFn(tc.input) ?? '').trim();
+                                return {pass: actual === tc.expected.trim(), actual};
+                            } catch (err) {
+                                return {pass: false, actual: 'Runtime error: ' + (err?.message || err)};
+                            }
+                        });
+                        pResultsBox.innerHTML = renderTestResultGrid(cases, results);
+                        const passedCount = results.filter(r => r.pass).length;
+                        if (passedCount === cases.length) {
+                            markStudioSolved(item.id);
+                            if (badgeEl) badgeEl.textContent = '✓ Verified · 3/3 tests passed';
+                            pStatus.textContent = 'All ' + cases.length + ' test cases passed! Bridge verified and synced to your Day Roadmap.';
+                        } else {
+                            pStatus.textContent = passedCount + ' / ' + cases.length + ' test cases passed. Check the failed case details below.';
+                        }
+                    } catch (err) {
+                        pStatus.textContent = 'Syntax issue: ' + (err?.message || err);
+                    }
+                    return;
+                }
+
+                if (!googleUser || offlineMode || !runner) {
+                    pStatus.textContent = 'Sign in with Google online to compile ' + lang + ' on ' + (runnerName || 'the cloud compiler') + ', or switch to JavaScript (Instant) for offline instant grading.';
+                    return;
+                }
+
+                pGradeBtn.disabled = true;
+                if (lang === 'Python') {
+                    pStatus.textContent = 'Running all ' + cases.length + ' test cases in Python…';
+                    const batchHarness =
+                        'import sys, io, json\n' +
+                        '_code = ' + JSON.stringify(code) + '\n' +
+                        '_cases = ' + JSON.stringify(cases.map(tc => tc.input)) + '\n' +
+                        '_res = []\n' +
+                        'for _inp in _cases:\n' +
+                        '    _buf = io.StringIO()\n' +
+                        '    _oi, _oo = sys.stdin, sys.stdout\n' +
+                        '    sys.stdin, sys.stdout = io.StringIO(_inp), _buf\n' +
+                        '    try:\n' +
+                        '        exec(compile(_code, "<solution>", "exec"), {"__name__": "__main__"})\n' +
+                        '    except Exception as _e:\n' +
+                        '        _buf.write("ERROR: " + str(_e))\n' +
+                        '    finally:\n' +
+                        '        sys.stdin, sys.stdout = _oi, _oo\n' +
+                        '    _res.append(_buf.getvalue().strip())\n' +
+                        'print("__A2A_BATCH__" + json.dumps(_res))\n';
+                    try {
+                        const res = await apiRequest('/api/run', postJson({language: 'Python', code: batchHarness, input: ''}));
+                        const data = await res.json();
+                        const stdout = String(data.stdout || '');
+                        const marker = stdout.indexOf('__A2A_BATCH__');
+                        if (marker >= 0) {
+                            const actuals = JSON.parse(stdout.slice(marker + 13).trim());
+                            const results = cases.map((tc, i) => {
+                                const actual = String(actuals[i] ?? '').trim();
+                                return {pass: actual === tc.expected.trim(), actual};
+                            });
+                            pResultsBox.innerHTML = renderTestResultGrid(cases, results);
+                            const passedCount = results.filter(r => r.pass).length;
+                            if (passedCount === cases.length) {
+                                markStudioSolved(item.id);
+                                if (badgeEl) badgeEl.textContent = '✓ Verified · 3/3 tests passed';
+                                pStatus.textContent = 'All ' + cases.length + ' Python test cases passed! Roadmap synced.';
+                            } else {
+                                pStatus.textContent = passedCount + ' / ' + cases.length + ' Python test cases passed.';
+                            }
+                        } else {
+                            pStatus.textContent = data.error || data.stderr || 'Compiler error while running batch tests.';
+                        }
+                    } catch {
+                        pStatus.textContent = 'Compiler request unavailable right now.';
+                    } finally {
+                        pGradeBtn.disabled = false;
+                    }
+                } else {
+                    const tcIdx = Number(pTestSel?.value || 0);
+                    const tc = cases[tcIdx] || cases[0];
+                    pStatus.textContent = 'Compiling ' + lang + ' against ' + tc.label + '…';
+                    try {
+                        const res = await apiRequest('/api/run', postJson({language: lang, code, input: tc.input}));
+                        const data = await res.json();
+                        if (data.error || data.compile_output || data.stderr) {
+                            pStatus.textContent = data.error || data.compile_output || data.stderr;
+                        } else {
+                            const actual = String(data.stdout || '').trim();
+                            const pass = actual === tc.expected.trim();
+                            const results = cases.map((_, i) => i === tcIdx ? {pass, actual} : null);
+                            pResultsBox.innerHTML = renderTestResultGrid(cases, results);
+                            if (pass) {
+                                markStudioSolved(item.id);
+                                if (badgeEl) badgeEl.textContent = '✓ Verified (' + lang + ')';
+                            }
+                            pStatus.textContent = pass ? ('✓ ' + tc.label + ' passed! Output matched: ' + actual) : ('× ' + tc.label + ' mismatch — got "' + actual + '", expected "' + tc.expected + '".');
+                        }
+                    } catch {
+                        pStatus.textContent = 'Compiler request unavailable right now.';
+                    } finally {
+                        pGradeBtn.disabled = false;
+                    }
+                }
+            };
+        }
+
+        // Solved Reference 4-Language Viewer Controls
         let activeLang = 'Python';
         const codePre = cardEl.querySelector('.studio-code-pre');
         const runBtn = cardEl.querySelector('.studio-run-btn');
@@ -701,7 +1183,48 @@ function bindStudioCodeCards(items) {
                 runBtn.disabled = false;
             }
         };
+
+        if (solvedState[item.id] && badgeEl) badgeEl.textContent = '✓ Verified · 3/3 tests passed';
     });
+}
+
+function buildStudioChallengeBox(item, idx, promptText, edgeText = '') {
+    const cases = item.testCases || [{label: 'Sample', input: item.sampleInput, expected: item.sampleOutput}];
+    return '<div class="studio-box">' +
+        '<div class="studio-box-head"><h4>2. Coding Challenge &amp; Verification</h4><span class="studio-verified-flag">Try solving before unlocking</span></div>' +
+        '<p>' + escape(promptText) + '</p>' +
+        (edgeText ? '<p class="where"><strong>Edge cases:</strong> ' + escape(edgeText) + '</p>' : '') +
+        '<div class="filter-bar studio-mode-tabs">' +
+            '<button type="button" class="filter-tab is-active" data-mode="practice">Practice Yourself</button>' +
+            '<button type="button" class="filter-tab" data-mode="solution">Solved Walkthrough (4 Languages)</button>' +
+        '</div>' +
+        '<div class="mode-practice-pane">' +
+            '<div class="toolbar">' +
+                '<select class="practice-lang-select" aria-label="Practice language">' +
+                    '<option value="JavaScript (Instant)">JavaScript (Instant Grader)</option>' +
+                    '<option value="Python">Python (Batch 3-Test Grader)</option>' +
+                    '<option value="Java">Java</option><option value="C++">C++</option><option value="C">C</option>' +
+                '</select>' +
+                '<select class="practice-case-select" hidden aria-label="Select test case">' +
+                    cases.map((tc, ti) => '<option value="' + ti + '">' + escape(tc.label) + '</option>').join('') +
+                '</select>' +
+            '</div>' +
+            '<textarea class="editor practice-editor" spellcheck="false" autocapitalize="off" aria-label="Write your solution"></textarea>' +
+            '<div class="code-actions">' +
+                '<button type="button" class="practice-grade-btn">Run &amp; Grade Tests</button>' +
+                '<button type="button" class="secondary practice-reset-btn">Reset Starter</button>' +
+            '</div>' +
+            '<p class="status practice-status" role="status">Solve in browser JavaScript right away, or sign in to grade Python/Java/C++/C.</p>' +
+            '<div class="practice-results" aria-live="polite"></div>' +
+        '</div>' +
+        '<div class="mode-solution-pane" hidden>' +
+            '<div class="practice-io"><div><strong>Sample Input</strong><pre>' + escape(item.sampleInput) + '</pre></div><div><strong>Expected Output</strong><pre>' + escape(item.sampleOutput) + '</pre></div></div>' +
+            '<div class="code-tabs">' + ['Python', 'Java', 'C++', 'C'].map((lang, li) => '<button type="button" class="code-tab' + (li === 0 ? ' is-active' : '') + '" data-lang="' + lang + '">' + lang + '</button>').join('') + '</div>' +
+            '<pre class="studio-code-pre">' + escape(item.solutions.Python) + '</pre>' +
+            '<div class="code-actions"><button type="button" class="studio-run-btn">Run Sample Live</button><button type="button" class="secondary studio-copy-btn">Copy code</button></div>' +
+            '<pre class="studio-run-out" hidden></pre>' +
+        '</div>' +
+    '</div>';
 }
 
 function drawAptitudeStudio() {
@@ -709,8 +1232,8 @@ function drawAptitudeStudio() {
     let activeCategory = 'All';
     main.innerHTML =
         '<section class="wrap section">' + intro +
-            '<h2>Aptitude To Algorithm · 10 Solved Bridges</h2>' +
-            '<p class="lede">Every major campus placement aptitude topic converted into a competitive coding contract with interactive parameter simulation, edge-case traps, and verified Python, Java, C++, and C solutions.</p>' +
+            '<h2>Aptitude To Algorithm · 10 Guided Challenges</h2>' +
+            '<p class="lede">Simulate the placement math first, write and verify your own solution against sample + boundary test cases, or unlock the 4-language reference walkthrough.</p>' +
             '<div class="filter-bar" id="apt-filters">' +
                 categories.map(cat => '<button type="button" class="filter-tab' + (cat === 'All' ? ' is-active' : '') + '" data-cat="' + escape(cat) + '">' + escape(cat) + (cat === 'All' ? ' (10)' : '') + '</button>').join('') +
             '</div>' +
@@ -721,7 +1244,7 @@ function drawAptitudeStudio() {
     const renderList = () => {
         const filtered = activeCategory === 'All' ? aptitudeBridges : aptitudeBridges.filter(b => b.category === activeCategory);
         listEl.innerHTML = filtered.map((b, idx) =>
-            '<article class="studio-problem" id="studio-item-' + idx + '">' +
+            '<article class="studio-problem" id="studio-item-' + idx + '" data-studio-id="' + escape(b.id) + '">' +
                 '<div class="studio-problem-head">' +
                     '<div><p class="eyebrow">Bridge ' + escape(b.index) + ' · ' + escape(b.category) + '</p><h3>' + escape(b.aptitudeTopic) + ' → ' + escape(b.algorithmTopic) + '</h3></div>' +
                     '<div class="studio-problem-meta"><span>' + escape(b.complexity) + '</span></div>' +
@@ -737,16 +1260,7 @@ function drawAptitudeStudio() {
                         '</div>' +
                         '<div class="explorer-result" id="exp-out-' + idx + '"></div>' +
                     '</div>' +
-                    '<div class="studio-box">' +
-                        '<h4>2. Coding Problem &amp; Solved Code</h4>' +
-                        '<p>' + escape(b.codingPrompt) + '</p>' +
-                        '<p class="where"><strong>Edge cases:</strong> ' + escape(b.edgeCases) + '</p>' +
-                        '<div class="practice-io"><div><strong>Sample Input</strong><pre>' + escape(b.sampleInput) + '</pre></div><div><strong>Expected Output</strong><pre>' + escape(b.sampleOutput) + '</pre></div></div>' +
-                        '<div class="code-tabs">' + ['Python', 'Java', 'C++', 'C'].map((lang, li) => '<button type="button" class="code-tab' + (li === 0 ? ' is-active' : '') + '" data-lang="' + lang + '">' + lang + '</button>').join('') + '</div>' +
-                        '<pre class="studio-code-pre">' + escape(b.solutions.Python) + '</pre>' +
-                        '<div class="code-actions"><button type="button" class="studio-run-btn">Run Sample Live</button><button type="button" class="secondary studio-copy-btn">Copy code</button></div>' +
-                        '<pre class="studio-run-out" hidden></pre>' +
-                    '</div>' +
+                    buildStudioChallengeBox(b, idx, b.codingPrompt, b.edgeCases) +
                 '</div>' +
             '</article>'
         ).join('');
@@ -765,6 +1279,11 @@ function drawAptitudeStudio() {
             updateExplorer();
         });
         bindStudioCodeCards(filtered);
+        const focusId = read('jiet.focusStudio');
+        if (focusId) {
+            write('jiet.focusStudio', '');
+            listEl.querySelector('[data-studio-id="' + focusId + '"]')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
     };
 
     document.querySelectorAll('#apt-filters [data-cat]').forEach(btn => btn.onclick = () => {
@@ -781,7 +1300,7 @@ function drawSoftSkillsStudio() {
     main.innerHTML =
         '<section class="wrap section">' + intro +
             '<h2>Communication Soft Skills → String Coding Problems</h2>' +
-            '<p class="lede">Every workplace communication habit—conciseness, active listening, STAR storytelling, tone control, fluency, email validation—mapped directly to clean O(n) and DP string algorithms with interactive live sandboxes.</p>' +
+            '<p class="lede">Practice workplace communication rules first, then write and grade your own O(n) or DP string parser before unlocking the 4-language reference solution.</p>' +
             '<div class="filter-bar" id="soft-filters">' +
                 categories.map(cat => '<button type="button" class="filter-tab' + (cat === 'All' ? ' is-active' : '') + '" data-cat="' + escape(cat) + '">' + escape(cat) + (cat === 'All' ? ' (8)' : '') + '</button>').join('') +
             '</div>' +
@@ -792,7 +1311,7 @@ function drawSoftSkillsStudio() {
     const renderList = () => {
         const filtered = activeCategory === 'All' ? softSkillBridges : softSkillBridges.filter(s => s.skillCategory === activeCategory);
         listEl.innerHTML = filtered.map((s, idx) =>
-            '<article class="studio-problem" id="studio-item-' + idx + '">' +
+            '<article class="studio-problem" id="studio-item-' + idx + '" data-studio-id="' + escape(s.id) + '">' +
                 '<div class="studio-problem-head">' +
                     '<div><p class="eyebrow">Module ' + escape(s.index) + ' · ' + escape(s.skillCategory) + '</p><h3>' + escape(s.softSkillTitle) + '</h3></div>' +
                     '<div class="studio-problem-meta"><span>' + escape(s.algorithmMapping) + '</span></div>' +
@@ -805,15 +1324,7 @@ function drawSoftSkillsStudio() {
                         '<input class="sandbox-input" data-soft-in="' + idx + '" value="' + escape(s.sandboxDefault) + '"></label>' +
                         '<div class="explorer-result" id="soft-out-' + idx + '"></div>' +
                     '</div>' +
-                    '<div class="studio-box">' +
-                        '<h4>2. Mapped String Coding Problem</h4>' +
-                        '<p>' + escape(s.codingPrompt) + '</p>' +
-                        '<div class="practice-io"><div><strong>Sample Input</strong><pre>' + escape(s.sampleInput) + '</pre></div><div><strong>Expected Output</strong><pre>' + escape(s.sampleOutput) + '</pre></div></div>' +
-                        '<div class="code-tabs">' + ['Python', 'Java', 'C++', 'C'].map((lang, li) => '<button type="button" class="code-tab' + (li === 0 ? ' is-active' : '') + '" data-lang="' + lang + '">' + lang + '</button>').join('') + '</div>' +
-                        '<pre class="studio-code-pre">' + escape(s.solutions.Python) + '</pre>' +
-                        '<div class="code-actions"><button type="button" class="studio-run-btn">Run Sample Live</button><button type="button" class="secondary studio-copy-btn">Copy code</button></div>' +
-                        '<pre class="studio-run-out" hidden></pre>' +
-                    '</div>' +
+                    buildStudioChallengeBox(s, idx, s.codingPrompt) +
                 '</div>' +
             '</article>'
         ).join('');
@@ -829,6 +1340,11 @@ function drawSoftSkillsStudio() {
             updateSandbox();
         });
         bindStudioCodeCards(filtered);
+        const focusId = read('jiet.focusStudio');
+        if (focusId) {
+            write('jiet.focusStudio', '');
+            listEl.querySelector('[data-studio-id="' + focusId + '"]')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
     };
 
     document.querySelectorAll('#soft-filters [data-cat]').forEach(btn => btn.onclick = () => {
@@ -837,6 +1353,96 @@ function drawSoftSkillsStudio() {
         renderList();
     });
     renderList();
+}
+
+function drawRoadmap() {
+    let previewAll = read('jiet.roadmap.preview') === 'yes';
+    const renderRoadmap = () => {
+        const solvedMap = studioSolvedMap();
+        const manualMap = roadmapManualMap();
+        const visualMap = visualSimMap();
+        const isTaskDone = task => {
+            if (manualMap[task.id]) return true;
+            if (task.type === 'aptitude' || task.type === 'soft') return Boolean(solvedMap[task.targetId]);
+            if (task.type === 'lesson') return completed(task.sessionIndex);
+            if (task.type === 'visual-step') return Object.keys(visualMap).length > 0;
+            return false;
+        };
+        const dayStates = dayCurriculum.map(d => {
+            const doneCount = d.tasks.filter(isTaskDone).length;
+            return {doneCount, complete: doneCount === d.tasks.length};
+        });
+        let unlockedUpTo = 0;
+        for (let i = 0; i < dayCurriculum.length; i++) {
+            if (dayStates[i].complete) unlockedUpTo = Math.min(dayCurriculum.length - 1, i + 1);
+            else break;
+        }
+        const totalTasks = dayCurriculum.reduce((acc, d) => acc + d.tasks.length, 0);
+        const doneTasks = dayStates.reduce((acc, s) => acc + s.doneCount, 0);
+        const completedDays = dayStates.filter(s => s.complete).length;
+
+        main.innerHTML =
+            '<section class="wrap section">' +
+                intro +
+                '<div class="roadmap-head">' +
+                    '<div><h2>Day-by-Day Mastery Roadmap</h2>' +
+                    '<p class="lede">One focused, cross-track daily routine uniting Aptitude → Code, Soft Skills → Strings, Visual DSA, and 4-language practice. New days continue rolling out without breaks.</p></div>' +
+                    '<button type="button" class="secondary" id="toggle-preview-mode">' + (previewAll ? 'Switch to Sequential Guided Mode' : 'Preview All Upcoming Days') + '</button>' +
+                '</div>' +
+                '<div class="reward-summary card">' +
+                    '<div><strong>Day ' + (unlockedUpTo + 1) + ' / ' + dayCurriculum.length + '</strong><span>Active guided day</span></div>' +
+                    '<div><strong>' + completedDays + ' / ' + dayCurriculum.length + '</strong><span>Days completed</span></div>' +
+                    '<div><strong>' + doneTasks + ' / ' + totalTasks + '</strong><span>Verified steps done</span></div>' +
+                    '<div><strong>' + Object.keys(solvedMap).length + ' / 18</strong><span>Practice tests graded 3/3</span></div>' +
+                '</div>' +
+                '<div class="roadmap-grid">' +
+                    dayCurriculum.map((d, idx) => {
+                        const state = dayStates[idx];
+                        const unlocked = previewAll || idx <= unlockedUpTo;
+                        const statusLabel = state.complete ? '✓ Day Complete' : unlocked ? '● Active Day' : 'Locked · Finish Day ' + idx + ' first';
+                        return '<article class="roadmap-day-card ' + (state.complete ? 'is-complete' : unlocked ? 'is-open' : 'is-locked') + '">' +
+                            '<div class="roadmap-day-top">' +
+                                '<div><p class="eyebrow">' + escape(d.phase) + ' · Day ' + String(d.day).padStart(2, '0') + '</p><h3>' + escape(d.title) + '</h3></div>' +
+                                '<span class="roadmap-state-label">' + statusLabel + '</span>' +
+                            '</div>' +
+                            '<p class="where">' + escape(d.focus) + '</p>' +
+                            '<ul class="roadmap-task-list">' +
+                                d.tasks.map(task => {
+                                    const checked = isTaskDone(task);
+                                    return '<li class="' + (checked ? 'is-done' : '') + '">' +
+                                        '<label class="roadmap-check"><input type="checkbox" data-rm-check="' + escape(task.id) + '"' + (checked ? ' checked' : '') + (unlocked ? '' : ' disabled') + '><span>' + escape(task.label) + '</span></label>' +
+                                        (unlocked ? '<a class="roadmap-go" href="' + escape(task.href) + '"' + (task.targetId ? ' data-focus-studio="' + escape(task.targetId) + '"' : '') + '>Open →</a>' : '<span class="flow-locked">Locked</span>') +
+                                    '</li>';
+                                }).join('') +
+                            '</ul>' +
+                            '<p class="roadmap-checkpoint"><strong>Daily Gate:</strong> ' + escape(d.checkpoint) + '</p>' +
+                        '</article>';
+                    }).join('') +
+                '</div>' +
+                '<section class="card roadmap-ongoing">' +
+                    '<p class="eyebrow">Ongoing Curriculum Drops · Continuous Release Schedule</p>' +
+                    '<h3>Built as a living track — new days unlock continuously</h3>' +
+                    '<p class="where">Unlike static tutorial clones, each week introduces new aptitude-to-code problems, industry communication parsers, and algorithm visualizers inside the Day Pack registry.</p>' +
+                    '<div class="upcoming-grid">' +
+                        upcomingDayPacks.map(u => '<article class="upcoming-card"><span class="upcoming-day">Day ' + u.day + ' · ' + escape(u.status) + '</span><h4>' + escape(u.title) + '</h4><p>' + escape(u.note) + '</p></article>').join('') +
+                    '</div>' +
+                '</section>' +
+            '</section>';
+
+        document.querySelector('#toggle-preview-mode').onclick = () => {
+            previewAll = !previewAll;
+            write('jiet.roadmap.preview', previewAll ? 'yes' : '');
+            renderRoadmap();
+        };
+        main.querySelectorAll('[data-rm-check]').forEach(box => box.addEventListener('change', () => {
+            toggleRoadmapCheck(box.dataset.rmCheck, box.checked);
+            renderRoadmap();
+        }));
+        main.querySelectorAll('[data-focus-studio]').forEach(link => link.addEventListener('click', () => {
+            write('jiet.focusStudio', link.dataset.focusStudio);
+        }));
+    };
+    renderRoadmap();
 }
 function showNotifications(){
     const box=document.querySelector('#learner-notifications'); if(!box||!googleUser)return;
@@ -1465,6 +2071,7 @@ async function render() {
     document.querySelector('#admin-link').hidden=!profile?.admin;
     refreshHeader();
     if (current==='#home') { drawHome(); return; }
+    if (current==='#roadmap') { drawRoadmap(); return; }
     if (current==='#aptitude') { drawAptitudeStudio(); return; }
     if (current==='#soft-skills') { drawSoftSkillsStudio(); return; }
     if (current==='#path') { drawPath(); return; }
