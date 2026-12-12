@@ -5,7 +5,7 @@ const webDir = new URL('./web/',import.meta.url);
 const path = new URL('./dist/',import.meta.url);
 const staticPublicFiles = [
     'index.html','style.css','powerbi.css','gmail.css','landing.css',
-    'app.js','schedule.js','sw.js','manifest.webmanifest'
+    'app.js','aptitude-studio.js','schedule.js','sw.js','manifest.webmanifest'
 ];
 try {
     await access(webDir);
@@ -28,6 +28,7 @@ const entries = [
     ['/gmail.css','gmail.css','text/css; charset=utf-8'],
     ['/landing.css','landing.css','text/css; charset=utf-8'],
     ['/app.js','app.js','text/javascript; charset=utf-8'],
+    ['/aptitude-studio.js','aptitude-studio.js','text/javascript; charset=utf-8'],
     ['/schedule.js','schedule.js','text/javascript; charset=utf-8'],
     ['/sw.js','sw.js','text/javascript; charset=utf-8'],
     ['/manifest.webmanifest','manifest.webmanifest','application/manifest+json; charset=utf-8'],
@@ -35,6 +36,8 @@ const entries = [
     ['/assets/icon-512.png','assets/icon-512.png','image/png'],
     ['/assets/hero.jpg','assets/hero.jpg','image/jpeg'],
     ['/assets/jodhpur.jpg','assets/jodhpur.jpg','image/jpeg'],
+    ['/assets/aptitude-studio.jpg','assets/aptitude-studio.jpg','image/jpeg'],
+    ['/assets/communication-bridge.jpg','assets/communication-bridge.jpg','image/jpeg'],
     ['/assets/visual-morning-real.jpg','assets/visual-morning-real.jpg','image/jpeg'],
     ['/assets/visual-shopping-real.jpg','assets/visual-shopping-real.jpg','image/jpeg'],
     ['/assets/visual-campus-real.jpg','assets/visual-campus-real.jpg','image/jpeg'],

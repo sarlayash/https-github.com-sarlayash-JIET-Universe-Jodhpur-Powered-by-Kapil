@@ -1,7 +1,7 @@
 
-const cacheName='jiet-learning-shell-2026-12-09-v13';
-const shell=['index.html','app.js','schedule.js','style.css','powerbi.css','gmail.css','landing.css','manifest.webmanifest',
-    'assets/hero.jpg','assets/jodhpur.jpg','assets/icon-192.png','assets/icon-512.png','assets/visual-morning-real.jpg','assets/visual-shopping-real.jpg','assets/visual-campus-real.jpg','assets/visual-campus.png'];
+const cacheName='jiet-learning-shell-2026-12-12-v15';
+const shell=['index.html','app.js','aptitude-studio.js','schedule.js','style.css','powerbi.css','gmail.css','landing.css','manifest.webmanifest',
+    'assets/hero.jpg','assets/jodhpur.jpg','assets/aptitude-studio.jpg','assets/communication-bridge.jpg','assets/icon-192.png','assets/icon-512.png','assets/visual-morning-real.jpg','assets/visual-shopping-real.jpg','assets/visual-campus-real.jpg','assets/visual-campus.png'];
 const root=new URL('./',self.location.href);
 const address=file=>new URL(file,root).href;
 const allowed=new Set(shell.map(address));

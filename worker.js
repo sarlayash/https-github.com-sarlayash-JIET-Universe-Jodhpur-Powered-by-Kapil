@@ -1,6 +1,6 @@
 
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
-    'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://picture-connect-with-kapil.firebaseapp.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.googleusercontent.com data:; object-src 'none'; base-uri 'none'",
+    'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://picture-connect-with-kapil.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://*.googleusercontent.com data:; object-src 'none'; base-uri 'none'",
     'Referrer-Policy':'no-referrer'};
 const ids = {C:50,'C++':54,Java:62,Python:71};
 const pagesOrigin = 'https://sarlayash.github.io';

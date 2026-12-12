@@ -7,7 +7,7 @@
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "build": "node build-worker.mjs",
-    "lint": "node --check server.mjs && node --check build-worker.mjs && node --check portal-auth.js && node --check portal-quizzes.js && node --check worker.js && node --check web/app.js && node --check web/schedule.js && node --check dist/app.js && node --check dist/schedule.js && node --check dist/server/index.js",
+    "lint": "node --check server.mjs && node --check build-worker.mjs && node --check portal-auth.js && node --check portal-quizzes.js && node --check worker.js && node --check web/app.js && node --check web/aptitude-studio.js && node --check web/schedule.js && node --check dist/app.js && node --check dist/aptitude-studio.js && node --check dist/schedule.js && node --check dist/server/index.js",
     "test": "node --test test/notifications.test.mjs"
   },
   "dependencies": {

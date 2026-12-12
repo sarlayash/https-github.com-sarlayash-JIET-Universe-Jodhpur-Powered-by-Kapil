@@ -1,5 +1,6 @@
 
 import {istDate, titles, topics} from './schedule.js';
+import {aptitudeBridges, softSkillBridges} from './aptitude-studio.js';
 
 const main = document.querySelector('#main');
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -12,7 +13,7 @@ let serverOffset = 0, runner = false, runnerName = '';
 let name = '';
 let activeKey = '', renderVersion = 0;
 const now = () => new Date(Date.now()+serverOffset);
-const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
+const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#aptitude','#soft-skills','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
 
 
 const googlePortal = 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
@@ -31,7 +32,16 @@ let changingGoogleSession = false;
 
 let profile = null, profileError = '', authenticating = false;
 let offlineMode=false, offlineUid='';
-const apiOrigin = location.hostname==='sarlayash.github.io' ? 'https://jiet-code-lab-by-kapil.stableflea2048.chatgpt.site' : '';
+const publishedBackend = 'https://ais-pre-k63eseztgvr4c42alc3zep-252756721792.asia-east1.run.app';
+const legacyBackend = 'https://jiet-code-lab-by-kapil.stableflea2048.chatgpt.site';
+const apiParam = new URLSearchParams(location.search).get('api');
+if (apiParam !== null) {
+    try {
+        const parsed = apiParam ? new URL(apiParam) : null;
+        write('jiet.apiOrigin', parsed && parsed.protocol === 'https:' ? parsed.origin : '');
+    } catch {}
+}
+let apiOrigin = location.hostname==='sarlayash.github.io' ? (read('jiet.apiOrigin') || legacyBackend) : '';
 const apiUrl = path => apiOrigin+path;
 async function apiRequest(path,options={},user=googleUser) {
     const token = await user.getIdToken();
@@ -269,7 +279,7 @@ function bindFeedback(slot) {
     };
 }
 
-const intro = '<p class="eyebrow">JIET Universe · Jodhpur · Powered by Kapil</p>';
+const intro = '<p class="eyebrow">Aptitude To Algorithm · Powered by Kapil · JIET Universe, Jodhpur</p>';
 const placementProblems = [  {company:'TCS CodeVita',difficulty:'Easy',title:'First Non-Repeating Character',prompt:'Given a lowercase string, print the first character that appears exactly once, or -1.',pattern:'Frequency map',complexity:'O(n) time · O(26) space',java:'int[] f=new int[26]; for(char ch:s.toCharArray()) f[ch-\'a\']++; for(char ch:s.toCharArray()) if(f[ch-\'a\']==1){System.out.println(ch);return;} System.out.println(-1);',python:'from collections import Counter\nf=Counter(s)\nprint(next((ch for ch in s if f[ch]==1), -1))'},  {company:'HackWithInfy',difficulty:'Easy',title:'Minimum Platforms',prompt:'Given arrival and departure times, find the minimum platforms needed so no train waits.',pattern:'Sort + two pointers',complexity:'O(n log n) time · O(n) space',java:'Arrays.sort(arr); Arrays.sort(dep); int i=0,j=0,cur=0,ans=0; while(i<n){ if(arr[i]<=dep[j]){cur++;ans=Math.max(ans,cur);i++;} else {cur--;j++;} } System.out.println(ans);',python:'arr.sort(); dep.sort(); i=j=cur=ans=0\nwhile i<n:\n    if arr[i]<=dep[j]: cur+=1; ans=max(ans,cur); i+=1\n    else: cur-=1; j+=1\nprint(ans)'},  {company:'Infosys',difficulty:'Easy',title:'Move Zeroes',prompt:'Move every zero to the end of an array while preserving the order of non-zero values.',pattern:'Stable compaction',complexity:'O(n) time · O(1) space',java:'int write=0; for(int x:a) if(x!=0) a[write++]=x; while(write<n) a[write++]=0;',python:'write=0\nfor x in a:\n    if x: a[write]=x; write+=1\na[write:]=[0]*(len(a)-write)'},  {company:'Wipro',difficulty:'Medium',title:'Longest Subarray with Sum K',prompt:'Find the maximum length subarray whose values sum to k.',pattern:'Prefix sum + first index',complexity:'O(n) time · O(n) space',java:'Map<Long,Integer> first=new HashMap<>(); first.put(0L,-1); long sum=0; int best=0; for(int i=0;i<n;i++){sum+=a[i]; first.putIfAbsent(sum,i); if(first.containsKey(sum-k)) best=Math.max(best,i-first.get(sum-k));} System.out.println(best);',python:'first={0:-1}; total=best=0\nfor i,x in enumerate(a):\n    total+=x; first.setdefault(total,i)\n    if total-k in first: best=max(best,i-first[total-k])\nprint(best)'},  {company:'Cognizant',difficulty:'Medium',title:'Merge Overlapping Intervals',prompt:'Merge all overlapping intervals and print the consolidated ranges.',pattern:'Sort by start',complexity:'O(n log n) time · O(n) space',java:'Arrays.sort(a,Comparator.comparingInt(x->x[0])); List<int[]> out=new ArrayList<>(); for(int[] cur:a){if(out.isEmpty()||out.get(out.size()-1)[1]<cur[0]) out.add(cur.clone()); else out.get(out.size()-1)[1]=Math.max(out.get(out.size()-1)[1],cur[1]);}',python:'a.sort(); out=[]\nfor start,end in a:\n    if not out or out[-1][1]<start: out.append([start,end])\n    else: out[-1][1]=max(out[-1][1],end)'},  {company:'Accenture',difficulty:'Medium',title:'Top K Frequent Elements',prompt:'Return the k values with the highest frequency; ties may be returned in any order.',pattern:'Hash map + heap',complexity:'O(n log k) time · O(n) space',java:'Map<Integer,Integer> f=new HashMap<>(); for(int x:a) f.merge(x,1,Integer::sum); PriorityQueue<int[]> q=new PriorityQueue<>(Comparator.comparingInt(x->x[1])); for(var e:f.entrySet()){q.offer(new int[]{e.getKey(),e.getValue()}); if(q.size()>k) q.poll();}',python:'from collections import Counter\nimport heapq\nprint([x for x,_ in Counter(a).most_common(k)])'},  {company:'Deloitte',difficulty:'Medium',title:'Activity Selection',prompt:'Choose the maximum number of non-overlapping activities.',pattern:'Greedy earliest finish',complexity:'O(n log n) time · O(1) extra space',java:'Arrays.sort(a,Comparator.comparingInt(x->x[1])); int count=0,last=Integer.MIN_VALUE; for(int[] x:a) if(x[0]>=last){count++;last=x[1];} System.out.println(count);',python:'a.sort(key=lambda x:x[1]); last=-10**18; ans=0\nfor s,e in a:\n    if s>=last: ans+=1; last=e\nprint(ans)'},  {company:'Amazon',difficulty:'Hard',title:'Minimum Window Substring',prompt:'Find the smallest substring of s containing every character of t, including duplicates.',pattern:'Sliding window',complexity:'O(n) time · O(alphabet) space',java:'int[] need=new int[128]; for(char c:t.toCharArray()) need[c]++; int have=0,left=0,best=Integer.MAX_VALUE,bl=0; for(int right=0;right<s.length();right++){if(need[s.charAt(right)]-->0) have++; while(have==t.length()){if(right-left+1<best){best=right-left+1;bl=left;} if(++need[s.charAt(left++)]>0) have--;}} System.out.println(best==Integer.MAX_VALUE?"":s.substring(bl,bl+best));',python:'need=Counter(t); missing=len(t); left=0; best=(10**9,0,0)\nfor right,ch in enumerate(s):\n    if need[ch]>0: missing-=1\n    need[ch]-=1\n    while missing==0:\n        if right-left+1<best[0]: best=(right-left+1,left,right+1)\n        need[s[left]]+=1\n        if need[s[left]]>0: missing+=1\n        left+=1\nprint(s[best[1]:best[2]] if best[0]<10**9 else "")'},  {company:'Microsoft',difficulty:'Hard',title:'Word Ladder',prompt:'Return the shortest transformation length from beginWord to endWord, changing one letter at a time through the dictionary.',pattern:'BFS shortest path',complexity:'O(N·L²) time · O(N·L) space',java:'Queue<String> q=new ArrayDeque<>(); q.add(begin); Set<String> seen=new HashSet<>(); seen.add(begin); int level=1; while(!q.isEmpty()){for(int z=q.size();z>0;z--){String w=q.poll(); if(w.equals(end)) return level; char[] c=w.toCharArray(); for(int i=0;i<c.length;i++){char old=c[i]; for(char x=\'a\';x<=\'z\';x++){c[i]=x; String v=new String(c); if(dict.contains(v)&&seen.add(v)) q.add(v);} c[i]=old;}} level++;} return 0;',python:'q=deque([(beginWord,1)]); seen={beginWord}\nwhile q:\n    w,d=q.popleft()\n    if w==endWord: return d\n    for i in range(len(w)):\n        for ch in ascii_lowercase:\n            v=w[:i]+ch+w[i+1:]\n            if v in words and v not in seen: seen.add(v); q.append((v,d+1))\nreturn 0'},  {company:'Google',difficulty:'Hard',title:'Course Schedule II',prompt:'Return a valid order to finish all courses from prerequisite pairs, or an empty list if impossible.',pattern:'Topological sort',complexity:'O(V+E) time · O(V+E) space',java:'List<Integer>[] g=new List[n]; int[] in=new int[n]; for(int i=0;i<n;i++)g[i]=new ArrayList<>(); for(int[] p:pre){g[p[1]].add(p[0]);in[p[0]]++;} Queue<Integer> q=new ArrayDeque<>(); for(int i=0;i<n;i++)if(in[i]==0)q.add(i); int[] out=new int[n]; int k=0; while(!q.isEmpty()){int u=q.poll();out[k++]=u;for(int v:g[u])if(--in[v]==0)q.add(v);} System.out.println(k==n?Arrays.toString(out):"[]");',python:'g=[[] for _ in range(n)]; indeg=[0]*n\nfor a,b in prerequisites: g[b].append(a); indeg[a]+=1\nq=deque(i for i in range(n) if indeg[i]==0); order=[]\nwhile q:\n    u=q.popleft(); order.append(u)\n    for v in g[u]: indeg[v]-=1; q.append(v) if indeg[v]==0 else None\nprint(order if len(order)==n else [])'} ,  {company:'IBM',difficulty:'Easy',title:'Job Sequencing with Deadlines',topic:'Greedy Approach',asked:'IBM-style assessment · 2022 public pattern',prompt:'Schedule one job per slot to maximise profit before deadlines.',pattern:'Sort by profit + latest free slot',complexity:'O(n log n) time · O(n) space',tip:'Explain why placing a profitable job as late as possible protects earlier slots.',java:'Arrays.sort(jobs,(a,b)->Integer.compare(b[2],a[2])); boolean[] used=new boolean[maxDeadline+1]; int profit=0; for(int[] job:jobs) for(int slot=Math.min(maxDeadline,job[1]);slot>0;slot--) if(!used[slot]){used[slot]=true;profit+=job[2];break;} System.out.println(profit);',python:'jobs.sort(key=lambda x:-x[2]); used=[False]*(max_deadline+1); profit=0\\nfor _,deadline,value in jobs:\\n    for slot in range(min(max_deadline,deadline),0,-1):\\n        if not used[slot]: used[slot]=True; profit+=value; break\\nprint(profit)'},  {company:'Flipkart',difficulty:'Medium',title:'Maximum Non-Adjacent Sum',topic:'Dynamic Programming',asked:'Flipkart-style interview pattern · 2023 public discussion',prompt:'Choose non-adjacent values to maximise the total reward.',pattern:'1D DP / rolling states',complexity:'O(n) time · O(1) space',tip:'Define skip and take states before coding; test one item and all equal values.',java:'int skip=0,take=0; for(int value:a){int next=Math.max(skip,take); take=skip+value; skip=next;} System.out.println(Math.max(skip,take));',python:'skip=take=0\\nfor value in a:\\n    skip,take=max(skip,take),skip+value\\nprint(max(skip,take))'},  {company:'Google',difficulty:'Hard',title:'Edit Distance',topic:'Dynamic Programming',asked:'Google-style interview pattern · 2021 public discussion',prompt:'Find the minimum edits to transform one word into another.',pattern:'2D DP on prefixes',complexity:'O(mn) time · O(min(m,n)) space',tip:'State the three transitions and explain why each cell represents prefixes.',java:'int[] dp=new int[b.length()+1]; for(int j=0;j<=b.length();j++)dp[j]=j; for(int i=1;i<=a.length();i++){int prev=dp[0]; dp[0]=i; for(int j=1;j<=b.length();j++){int old=dp[j]; dp[j]=a.charAt(i-1)==b.charAt(j-1)?prev:1+Math.min(prev,Math.min(dp[j],dp[j-1])); prev=old;}} System.out.println(dp[b.length()]);',python:'dp=list(range(len(b)+1))\\nfor i,x in enumerate(a,1):\\n    prev,dp[0]=dp[0],i\\n    for j,y in enumerate(b,1):\\n        old=dp[j]; dp[j]=prev if x==y else 1+min(prev,dp[j],dp[j-1]); prev=old\\nprint(dp[-1])'},  {company:'Microsoft',difficulty:'Hard',title:'N-Queens',topic:'Backtracking',asked:'Microsoft-style interview pattern · 2020 public discussion',prompt:'Place n queens so no two queens attack each other, and count valid boards.',pattern:'Backtracking + constraint sets',complexity:'O(n!) time · O(n) space',tip:'Use columns and both diagonal sets for O(1) conflict checks; backtrack after each branch.',java:'void place(int row){if(row==n){count++;return;} for(int col=0;col<n;col++) if(!colUsed[col]&&!diag1[row-col+n]&&!diag2[row+col]){colUsed[col]=diag1[row-col+n]=diag2[row+col]=true; place(row+1); colUsed[col]=diag1[row-col+n]=diag2[row+col]=false;}}',python:'def place(row):\\n    if row==n: return 1\\n    return sum(place(row+1) for col in range(n) if col not in cols)'}];
 const capstones = [
     {project:'Campus Interview Slot Optimizer',pattern:'Activity selection',objective:'Maximize non-overlapping recruiter sessions in one interview room.',contract:'Intervals (id,start,end), start < end. End-to-start equality is allowed. Return selected IDs and count.',evidence:'Show the daily schedule, rejected slots, earliest-finish proof, and empty, touching, equal-finish and nested tests.'},
@@ -289,6 +299,17 @@ const handbookLinks = '<div class="handbook-links"><a class="button secondary" h
 const handbookPanel = '<section class="report-panel handbook-panel"><div class="panel-heading"><div><p class="eyebrow">Imported learning evidence</p><h3>Greedy Algorithms command centre</h3></div><span class="report-chip">PDF handbooks integrated</span></div><div class="kpi-row"><div class="kpi"><strong>SCAN</strong><span>Sort · Compare · Accept · Next</span></div><div class="kpi"><strong>10</strong><span>Placement capstones</span></div><div class="kpi"><strong>100</strong><span>Marks per capstone</span></div><div class="kpi"><strong>6</strong><span>Activity edge cases</span></div></div><div class="handbook-grid"><article><p class="eyebrow">Activity Selection Handbook</p><h4>Seven decisions, one strategy</h4><p>Maximise compatible activities by sorting on finish time, accepting when <code>start ≥ lastEnd</code>, and updating the resource only after acceptance.</p><div class="scan-strip"><span>1 Objective</span><span>2 Sort</span><span>3 Compare</span><span>4 Accept</span><span>5 Update</span></div><p class="where">Includes the A → C → D → F dry run, exchange argument, common traps, Java revision poster and six practice cases.</p></article><article><p class="eyebrow">Placement Capstone Handbook</p><h4>From pattern to portfolio evidence</h4><p>Ten realistic projects cover activity selection, interval partitioning, deadlines, fractional knapsack, MST, shortest paths, Huffman, optimal merge, two pointers and interval covering.</p><div class="capstone-mini-list">'+capstones.slice(0,5).map((item,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b>'+escape(item.project)+'</span>').join('')+'</div><p class="where">Every brief includes an input/output contract, acceptance tests, AI mentor prompts and viva questions.</p></article></div>'+handbookLinks+'</section>';
 
 async function sync() {
+    if (location.hostname === 'sarlayash.github.io' && !read('jiet.apiOrigin')) {
+        try {
+            const probe = await fetch(publishedBackend + '/api/status', {headers:{'X-Lab-Visitor':visitorId}, cache:'no-store', signal:AbortSignal.timeout(4000)});
+            if (probe.ok && probe.headers.get('content-type')?.includes('application/json')) {
+                const probeData = await probe.json();
+                if (Number.isFinite(probeData.now) && 'emailConfigured' in probeData) {
+                    apiOrigin = publishedBackend;
+                }
+            }
+        } catch {}
+    }
     try {
         const response = await fetch(apiUrl('/api/status'), {headers:{'X-Lab-Visitor':visitorId}, cache:'no-store'});
         if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
@@ -379,11 +400,297 @@ function drawVisualLab(){
  main.querySelectorAll('[data-visual]').forEach(input=>input.addEventListener('change',()=>{const i=Number(input.dataset.visual),answers=[...main.querySelectorAll('[data-visual="'+i+'"]')].filter(x=>x.checked);const byQuestion=new Map(answers.map(x=>[x.dataset.question,Number(x.value)]));if(byQuestion.size!==3)return;const correct=visualChallenges[i].questions.every((q,j)=>byQuestion.get(String(j))===q[2]);const status=document.querySelector('#visual-status-'+i);if(correct){const p=visualProgress();if(!p[i]){p[i]=true;write('jiet.visual.progress',JSON.stringify(p));}const count=Object.values(p).filter(Boolean).length;document.querySelector('.visual-xp strong').textContent=count*60+' XP';document.querySelector('.visual-xp span').textContent=count+' / 3 visual challenges complete';status.textContent='Challenge complete · +'+visualChallenges[i].xp+' XP';}else status.textContent='Not yet — revisit the highlighted approach and try again.';}));
 }
 function drawHome() {
-    main.innerHTML = '<section class="landing-hero"><div class="wrap landing-hero-grid"><div class="landing-copy"><p class="landing-kicker">JIET UNIVERSE · JODHPUR · POWERED BY KAPIL</p><h1 class="landing-title">A calmer way to become <em>placement-ready.</em></h1><p class="landing-lede">One practical problem at a time. Learn the idea, see the logic move, write the solution, and leave with evidence you can explain in an interview.</p>'+(profile?'<p class="landing-welcome">'+greet()+', '+escape(name)+'. Your next strong decision starts here.</p>':'')+'<div class="landing-actions"><a class="button" href="#path">Explore the learning path</a><a class="button secondary" href="#wheel">Try today’s wheel</a></div><div class="google-entry">'+googleButton()+'<p id="google-status" class="status" role="status">'+escape(profileError || (authenticating?'Checking your Google account…':''))+'</p></div><button class="secondary install-app" hidden data-install>Install app</button></div><div class="hero-panel"><div class="hero-panel-top"><span>Today at JIET Code Lab</span><span class="live-dot">Live</span></div><div class="hero-panel-title">Greedy Algorithms</div><p>Make the best next choice — and learn when that choice is safe.</p><div class="hero-progress"><div><strong>01</strong><span>Concept</span></div><div><strong>02</strong><span>Walkthrough</span></div><div><strong>03</strong><span>Code</span></div></div><div class="hero-mini-chart"><i style="height:34%"></i><i style="height:54%"></i><i style="height:46%"></i><i style="height:78%"></i><i style="height:63%"></i><i style="height:90%"></i><i style="height:72%"></i></div><div class="hero-panel-footer"><span>12 sessions</span><span>4 languages</span><span>5 hidden cases</span></div></div></div></section><section class="landing-trustbar"><div class="wrap trust-grid"><span>Simple explanations</span><span>HackerRank-style practice</span><span>Placement-ready thinking</span><span>Learn at your own pace</span></div></section><section class="wrap landing-section"><div class="section-intro"><p class="eyebrow">The JIET method</p><h2>Learn the pattern, not the memorised code.</h2><p>Every session moves from what → why → how → test → explain.</p></div><div class="feature-grid"><article class="feature-card"><span class="feature-index">01</span><h3>See the idea clearly</h3><p>Campus-life stories make each algorithm feel familiar before you write a line of code.</p></article><article class="feature-card"><span class="feature-index">02</span><h3>Watch the logic move</h3><p>Visual walkthroughs reveal the exact choice, state change, and output at every step.</p></article><article class="feature-card"><span class="feature-index">03</span><h3>Build interview confidence</h3><p>Compare ordinary, best, and smartest solutions across Java, C, C++ and Python.</p></article></div></section><section class="wrap landing-split"><div class="landing-quote"><p class="eyebrow">Why learners stay consistent</p><blockquote>“The goal is not to finish a chapter. It is to make one strong decision and understand why it works.”</blockquote><span>Kapil · JIET Code Lab</span></div><div class="landing-stat-card"><strong>12</strong><span>practical sessions</span><strong>4</strong><span>languages</span><strong>5</strong><span>hidden-case habits</span></div></section><section class="wrap landing-section landing-bottom">'+(profile?'<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>':'')+'<div class="landing-comments"><p class="eyebrow">Learner notes</p><h2>Today’s learner comments</h2><p class="where">Up to five anonymous reflections from the community.</p><div id="daily-comments" aria-live="polite">Loading comments…</div></div></section>';
+    main.innerHTML =
+        '<section class="landing-hero"><div class="wrap">' +
+            '<div class="landing-hero-grid">' +
+                '<div class="landing-copy">' +
+                    '<p class="landing-kicker">Aptitude To Algorithm · Powered by Kapil · JIET Universe, Jodhpur</p>' +
+                    '<h1 class="landing-title">Turn campus aptitude &amp; communication into <em>algorithmic mastery.</em></h1>' +
+                    '<p class="landing-lede">An all-in-one engineering studio uniting quantitative aptitude, corporate communication soft skills, visual DSA walkthroughs, and multi-language coding verification.</p>' +
+                    (profile ? '<p class="landing-welcome">' + greet() + ', ' + escape(name) + '. Your daily studio session is open.</p>' : '') +
+                    '<div class="landing-actions"><a class="button" href="#aptitude">Explore 10 Aptitude → Code Bridges</a><a class="button secondary" href="#soft-skills">Soft Skills → String Lab</a></div>' +
+                    '<div class="google-entry">' + googleButton() + '<p id="google-status" class="status" role="status">' + escape(profileError || (authenticating ? 'Checking your Google account…' : '')) + '</p></div>' +
+                    '<button class="secondary install-app" hidden data-install>Install app</button>' +
+                '</div>' +
+                '<figure class="hero-visual-frame">' +
+                    '<img src="assets/aptitude-studio.jpg" alt="Mathematical aptitude geometry transforming into binary trees and algorithm code" referrerpolicy="no-referrer">' +
+                    '<figcaption class="hero-visual-caption"><strong>Aptitude To Algorithm Engine</strong><span>10 Solved Bridges · Python, Java, C++, C</span></figcaption>' +
+                '</figure>' +
+            '</div>' +
+            '<div class="kpi-strip">' +
+                '<div class="kpi-cell"><strong>10</strong><span>Aptitude-to-Algorithm solved samples</span></div>' +
+                '<div class="kpi-cell"><strong>08</strong><span>Soft-skill-to-String coding engines</span></div>' +
+                '<div class="kpi-cell"><strong>12</strong><span>Placement DSA &amp; greedy sessions</span></div>' +
+                '<div class="kpi-cell"><strong>04</strong><span>Live languages · Python, Java, C++, C</span></div>' +
+            '</div>' +
+        '</div></section>' +
+        '<section class="wrap landing-section">' +
+            '<div class="bridge-showcase">' +
+                '<div>' +
+                    '<p class="eyebrow">Signature All-in-One Bridge</p>' +
+                    '<h2>Test both bridges live before writing a line of code.</h2>' +
+                    '<p class="where">Switch between quantitative aptitude reasoning and workplace communication parsing.</p>' +
+                    '<div class="filter-bar" role="tablist">' +
+                        '<button type="button" class="filter-tab is-active" data-home-mode="aptitude">Aptitude → Algorithm</button>' +
+                        '<button type="button" class="filter-tab" data-home-mode="soft">Soft Skills → String</button>' +
+                    '</div>' +
+                    '<div id="home-bridge-widget" class="bridge-preview-box"></div>' +
+                '</div>' +
+                '<figure class="bridge-media">' +
+                    '<img src="assets/communication-bridge.jpg" alt="Communication ribbons translating into string nodes and sliding window tokens" referrerpolicy="no-referrer">' +
+                    '<figcaption>Communication Soft Skills mapped directly to string algorithms, state machines, and sliding windows.</figcaption>' +
+                '</figure>' +
+            '</div>' +
+        '</section>' +
+        '<section class="wrap landing-section" style="padding-top:0;">' +
+            '<div class="section-intro"><p class="eyebrow">Studio Architecture</p><h2>Built so every placement round shares one workflow.</h2></div>' +
+            '<div class="feature-grid">' +
+                '<article class="feature-card"><span class="feature-index">01</span><h3>Aptitude → Algorithm</h3><p>Take classic placement problems—Time &amp; Work, Trains, Permutations, Clocks, Remainders—and turn shortcut formulas into O(1) and O(log n) code.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">02</span><h3>Soft Skills → String DSA</h3><p>Map executive writing, active listening, STAR storytelling, and diplomatic tone directly to LCS, sliding windows, stacks, and finite state parsers.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">03</span><h3>DSA Sessions &amp; Daily Wheel</h3><p>Complete 12 interactive greedy &amp; graph lessons, daily MCQ wheel sprints, 14 company patterns, and earn verified PNG badges.</p></article>' +
+            '</div>' +
+        '</section>' +
+        '<section class="wrap landing-split">' +
+            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Aptitude teaches you the mathematical shortcut. Strings teach you clear human communication. Algorithms unify both into engineering power.”</blockquote><span>Kapil Narula · Aptitude To Algorithm · JIET Universe, Jodhpur</span></div>' +
+            '<div class="landing-stat-card"><strong>32</strong><span>Interactive coding problems &amp; modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
+        '</section>' +
+        '<section class="wrap landing-section landing-bottom">' +
+            (profile ? '<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>' : '') +
+            '<div class="landing-comments"><p class="eyebrow">Learner notes</p><h2>Today’s learner reflections</h2><p class="where">Up to five anonymous reflections shared by today’s cohort.</p><div id="daily-comments" aria-live="polite">Loading comments…</div></div>' +
+        '</section>';
+
+    const widget = document.querySelector('#home-bridge-widget');
+    const renderWidget = mode => {
+        if (mode === 'aptitude') {
+            widget.innerHTML =
+                '<strong>Problem 01 · Pipes &amp; Combined Rate</strong>' +
+                '<p class="where tight">Pipe A fills in <input id="hw-a" type="number" min="1" max="100" value="12" style="width:68px;padding:4px 8px"> hrs, Pipe B in <input id="hw-b" type="number" min="1" max="100" value="15" style="width:68px;padding:4px 8px"> hrs, Drain C empties in <input id="hw-c" type="number" min="0" max="100" value="20" style="width:68px;padding:4px 8px"> hrs.</p>' +
+                '<div class="explorer-result" id="hw-apt-res"></div>' +
+                '<pre>net = (1/a) + (1/b) - (1/c if c &gt; 0 else 0)\nprint("-1" if net &lt;= 1e-12 else f"{1/net:.2f}")</pre>' +
+                '<div><a class="button" href="#aptitude">Open all 10 solved Aptitude → Code problems</a></div>';
+            const updateApt = () => {
+                const a = Math.max(1, Number(document.querySelector('#hw-a').value) || 12);
+                const b = Math.max(1, Number(document.querySelector('#hw-b').value) || 15);
+                const c = Math.max(0, Number(document.querySelector('#hw-c').value) || 0);
+                const out = aptitudeBridges[0].explorer.compute({a, b, c});
+                document.querySelector('#hw-apt-res').innerHTML = '<strong>' + escape(out.summary) + '</strong><span>' + escape(out.detail) + '</span>';
+            };
+            ['#hw-a', '#hw-b', '#hw-c'].forEach(sel => document.querySelector(sel).addEventListener('input', updateApt));
+            updateApt();
+        } else {
+            const firstSkill = softSkillBridges[0];
+            widget.innerHTML =
+                '<strong>Skill 01 · Crisp Executive Writing (Filler Stripping)</strong>' +
+                '<input id="hw-soft-in" class="sandbox-input" value="' + escape(firstSkill.sandboxDefault) + '" aria-label="Test communication sentence">' +
+                '<div class="explorer-result" id="hw-soft-res"></div>' +
+                '<div><a class="button" href="#soft-skills">Open all 8 Soft Skills → String labs</a></div>';
+            const inputEl = document.querySelector('#hw-soft-in');
+            const updateSoft = () => {
+                const res = firstSkill.transformSandbox(inputEl.value);
+                document.querySelector('#hw-soft-res').innerHTML = '<strong>' + escape(res.output) + '</strong><span>' + escape(res.metric) + '</span>';
+            };
+            inputEl.addEventListener('input', updateSoft);
+            updateSoft();
+        }
+    };
+    document.querySelectorAll('[data-home-mode]').forEach(btn => btn.onclick = () => {
+        document.querySelectorAll('[data-home-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+        renderWidget(btn.dataset.homeMode);
+    });
+    renderWidget('aptitude');
+
     bindGoogle();
     showDailyComments();
     if (profile) showNotifications();
     bindInstall();
+}
+
+function bindStudioCodeCards(items) {
+    const langKeys = ['Python', 'Java', 'C++', 'C'];
+    items.forEach((item, idx) => {
+        const cardEl = document.querySelector('#studio-item-' + idx);
+        if (!cardEl) return;
+        let activeLang = 'Python';
+        const codePre = cardEl.querySelector('.studio-code-pre');
+        const runBtn = cardEl.querySelector('.studio-run-btn');
+        const copyBtn = cardEl.querySelector('.studio-copy-btn');
+        const outPre = cardEl.querySelector('.studio-run-out');
+
+        cardEl.querySelectorAll('[data-lang]').forEach(tab => tab.onclick = () => {
+            activeLang = tab.dataset.lang;
+            cardEl.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('is-active', b === tab));
+            codePre.textContent = item.solutions[activeLang] || '';
+        });
+
+        copyBtn.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(item.solutions[activeLang] || '');
+                copyBtn.textContent = 'Copied ' + activeLang;
+                setTimeout(() => { copyBtn.textContent = 'Copy code'; }, 1400);
+            } catch {
+                copyBtn.textContent = 'Select & copy above';
+            }
+        };
+
+        runBtn.onclick = async () => {
+            outPre.hidden = false;
+            if (!googleUser || offlineMode || !runner) {
+                outPre.textContent = 'Sample input:\n' + item.sampleInput + '\n\nExpected output:\n' + item.sampleOutput +
+                    (!googleUser ? '\n\n(Sign in with Google to run live against ' + (runnerName || 'the cloud compiler') + '.)' : '');
+                return;
+            }
+            runBtn.disabled = true;
+            outPre.textContent = 'Running ' + activeLang + ' on ' + (runnerName || 'compiler') + '…';
+            try {
+                const res = await apiRequest('/api/run', postJson({
+                    language: activeLang,
+                    code: item.solutions[activeLang],
+                    input: item.sampleInput
+                }));
+                const data = await res.json();
+                outPre.textContent = data.error || [data.status, data.compile_output, data.stderr, data.stdout].filter(Boolean).join('\n') || 'Finished with no output.';
+            } catch {
+                outPre.textContent = 'Compiler request unavailable right now. Expected output:\n' + item.sampleOutput;
+            } finally {
+                runBtn.disabled = false;
+            }
+        };
+    });
+}
+
+function drawAptitudeStudio() {
+    const categories = ['All', ...new Set(aptitudeBridges.map(item => item.category))];
+    let activeCategory = 'All';
+    main.innerHTML =
+        '<section class="wrap section">' + intro +
+            '<h2>Aptitude To Algorithm · 10 Solved Bridges</h2>' +
+            '<p class="lede">Every major campus placement aptitude topic converted into a competitive coding contract with interactive parameter simulation, edge-case traps, and verified Python, Java, C++, and C solutions.</p>' +
+            '<div class="filter-bar" id="apt-filters">' +
+                categories.map(cat => '<button type="button" class="filter-tab' + (cat === 'All' ? ' is-active' : '') + '" data-cat="' + escape(cat) + '">' + escape(cat) + (cat === 'All' ? ' (10)' : '') + '</button>').join('') +
+            '</div>' +
+            '<div id="apt-list" class="studio-stack"></div>' +
+        '</section>';
+
+    const listEl = document.querySelector('#apt-list');
+    const renderList = () => {
+        const filtered = activeCategory === 'All' ? aptitudeBridges : aptitudeBridges.filter(b => b.category === activeCategory);
+        listEl.innerHTML = filtered.map((b, idx) =>
+            '<article class="studio-problem" id="studio-item-' + idx + '">' +
+                '<div class="studio-problem-head">' +
+                    '<div><p class="eyebrow">Bridge ' + escape(b.index) + ' · ' + escape(b.category) + '</p><h3>' + escape(b.aptitudeTopic) + ' → ' + escape(b.algorithmTopic) + '</h3></div>' +
+                    '<div class="studio-problem-meta"><span>' + escape(b.complexity) + '</span></div>' +
+                '</div>' +
+                '<div class="studio-columns">' +
+                    '<div class="studio-box">' +
+                        '<h4>1. Placement Aptitude Question</h4>' +
+                        '<p>' + escape(b.aptitudeQuestion) + '</p>' +
+                        '<p class="where"><strong>Math shortcut:</strong> ' + escape(b.shortcutFormula) + '</p>' +
+                        '<h4>Interactive Formula Explorer</h4>' +
+                        '<div class="explorer-inputs">' +
+                            b.explorer.fields.map(f => '<label>' + escape(f.label) + '<input type="number" data-exp="' + idx + '" data-key="' + escape(f.key) + '" value="' + f.value + '" min="' + f.min + '" max="' + f.max + '"></label>').join('') +
+                        '</div>' +
+                        '<div class="explorer-result" id="exp-out-' + idx + '"></div>' +
+                    '</div>' +
+                    '<div class="studio-box">' +
+                        '<h4>2. Coding Problem &amp; Solved Code</h4>' +
+                        '<p>' + escape(b.codingPrompt) + '</p>' +
+                        '<p class="where"><strong>Edge cases:</strong> ' + escape(b.edgeCases) + '</p>' +
+                        '<div class="practice-io"><div><strong>Sample Input</strong><pre>' + escape(b.sampleInput) + '</pre></div><div><strong>Expected Output</strong><pre>' + escape(b.sampleOutput) + '</pre></div></div>' +
+                        '<div class="code-tabs">' + ['Python', 'Java', 'C++', 'C'].map((lang, li) => '<button type="button" class="code-tab' + (li === 0 ? ' is-active' : '') + '" data-lang="' + lang + '">' + lang + '</button>').join('') + '</div>' +
+                        '<pre class="studio-code-pre">' + escape(b.solutions.Python) + '</pre>' +
+                        '<div class="code-actions"><button type="button" class="studio-run-btn">Run Sample Live</button><button type="button" class="secondary studio-copy-btn">Copy code</button></div>' +
+                        '<pre class="studio-run-out" hidden></pre>' +
+                    '</div>' +
+                '</div>' +
+            '</article>'
+        ).join('');
+
+        filtered.forEach((b, idx) => {
+            const updateExplorer = () => {
+                const values = {};
+                listEl.querySelectorAll('[data-exp="' + idx + '"]').forEach(inp => {
+                    values[inp.dataset.key] = Number(inp.value);
+                });
+                const res = b.explorer.compute(values);
+                const outBox = document.querySelector('#exp-out-' + idx);
+                if (outBox) outBox.innerHTML = '<strong>' + escape(res.summary) + '</strong><span>' + escape(res.detail) + '</span>';
+            };
+            listEl.querySelectorAll('[data-exp="' + idx + '"]').forEach(inp => inp.addEventListener('input', updateExplorer));
+            updateExplorer();
+        });
+        bindStudioCodeCards(filtered);
+    };
+
+    document.querySelectorAll('#apt-filters [data-cat]').forEach(btn => btn.onclick = () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('#apt-filters [data-cat]').forEach(b => b.classList.toggle('is-active', b === btn));
+        renderList();
+    });
+    renderList();
+}
+
+function drawSoftSkillsStudio() {
+    const categories = ['All', ...new Set(softSkillBridges.map(item => item.skillCategory))];
+    let activeCategory = 'All';
+    main.innerHTML =
+        '<section class="wrap section">' + intro +
+            '<h2>Communication Soft Skills → String Coding Problems</h2>' +
+            '<p class="lede">Every workplace communication habit—conciseness, active listening, STAR storytelling, tone control, fluency, email validation—mapped directly to clean O(n) and DP string algorithms with interactive live sandboxes.</p>' +
+            '<div class="filter-bar" id="soft-filters">' +
+                categories.map(cat => '<button type="button" class="filter-tab' + (cat === 'All' ? ' is-active' : '') + '" data-cat="' + escape(cat) + '">' + escape(cat) + (cat === 'All' ? ' (8)' : '') + '</button>').join('') +
+            '</div>' +
+            '<div id="soft-list" class="studio-stack"></div>' +
+        '</section>';
+
+    const listEl = document.querySelector('#soft-list');
+    const renderList = () => {
+        const filtered = activeCategory === 'All' ? softSkillBridges : softSkillBridges.filter(s => s.skillCategory === activeCategory);
+        listEl.innerHTML = filtered.map((s, idx) =>
+            '<article class="studio-problem" id="studio-item-' + idx + '">' +
+                '<div class="studio-problem-head">' +
+                    '<div><p class="eyebrow">Module ' + escape(s.index) + ' · ' + escape(s.skillCategory) + '</p><h3>' + escape(s.softSkillTitle) + '</h3></div>' +
+                    '<div class="studio-problem-meta"><span>' + escape(s.algorithmMapping) + '</span></div>' +
+                '</div>' +
+                '<div class="studio-columns">' +
+                    '<div class="studio-box">' +
+                        '<h4>1. Workplace Communication Skill</h4>' +
+                        '<p>' + escape(s.communicationGoal) + '</p>' +
+                        '<label><strong>' + escape(s.sandboxLabel) + '</strong>' +
+                        '<input class="sandbox-input" data-soft-in="' + idx + '" value="' + escape(s.sandboxDefault) + '"></label>' +
+                        '<div class="explorer-result" id="soft-out-' + idx + '"></div>' +
+                    '</div>' +
+                    '<div class="studio-box">' +
+                        '<h4>2. Mapped String Coding Problem</h4>' +
+                        '<p>' + escape(s.codingPrompt) + '</p>' +
+                        '<div class="practice-io"><div><strong>Sample Input</strong><pre>' + escape(s.sampleInput) + '</pre></div><div><strong>Expected Output</strong><pre>' + escape(s.sampleOutput) + '</pre></div></div>' +
+                        '<div class="code-tabs">' + ['Python', 'Java', 'C++', 'C'].map((lang, li) => '<button type="button" class="code-tab' + (li === 0 ? ' is-active' : '') + '" data-lang="' + lang + '">' + lang + '</button>').join('') + '</div>' +
+                        '<pre class="studio-code-pre">' + escape(s.solutions.Python) + '</pre>' +
+                        '<div class="code-actions"><button type="button" class="studio-run-btn">Run Sample Live</button><button type="button" class="secondary studio-copy-btn">Copy code</button></div>' +
+                        '<pre class="studio-run-out" hidden></pre>' +
+                    '</div>' +
+                '</div>' +
+            '</article>'
+        ).join('');
+
+        filtered.forEach((s, idx) => {
+            const inp = listEl.querySelector('[data-soft-in="' + idx + '"]');
+            const outBox = document.querySelector('#soft-out-' + idx);
+            const updateSandbox = () => {
+                const res = s.transformSandbox(inp.value);
+                if (outBox) outBox.innerHTML = '<strong>' + escape(res.output) + '</strong><span>' + escape(res.metric) + '</span>';
+            };
+            inp.addEventListener('input', updateSandbox);
+            updateSandbox();
+        });
+        bindStudioCodeCards(filtered);
+    };
+
+    document.querySelectorAll('#soft-filters [data-cat]').forEach(btn => btn.onclick = () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('#soft-filters [data-cat]').forEach(b => b.classList.toggle('is-active', b === btn));
+        renderList();
+    });
+    renderList();
 }
 function showNotifications(){
     const box=document.querySelector('#learner-notifications'); if(!box||!googleUser)return;
@@ -583,7 +890,9 @@ function drawAdmin() {
     main.innerHTML='<section class="wrap section" id="admin-panel">'+intro+'<h2>Admin dashboard</h2>'+
         '<p class="where">Learner activity refreshes every 10 seconds while this dashboard is open.</p><div id="admin-stats" class="reward-summary card"></div><section class="card management-reports"><div class="reports-heading"><div><p class="eyebrow">Management reports</p><h3>Five ready-to-share report formats</h3><p class="where">Downloads use the current learner filter. Clear the filter for the full cohort.</p></div></div><div class="report-grid"><button class="report-card" data-report="roster"><strong>01 · Learner roster</strong><span>Sign-ups, status, last activity</span></button><button class="report-card" data-report="progress"><strong>02 · Progress &amp; XP</strong><span>Sessions, completion rate, XP</span></button><button class="report-card" data-report="assessments"><strong>03 · Assessment health</strong><span>Pre, post and wheel performance</span></button><button class="report-card" data-report="sessions"><strong>04 · Session demand</strong><span>Most and least completed topics</span></button><button class="report-card" data-report="feedback"><strong>05 · Feedback &amp; operations</strong><span>Ratings, access and activity snapshot</span></button></div><p id="report-status" class="status" role="status"></p></section>'+
         '<section class="card admin-notify"><h3>Send learner message</h3><p class="where">Choose a canned email/in-app template or write a custom message. Email delivery uses the configured provider.</p><div class="toolbar"><select id="notify-template"><option value="reminder">Task reminder</option><option value="welcome">Welcome</option><option value="appreciation">Appreciation</option><option value="custom">Custom</option></select><input id="notify-title" value="Your JIET learning reminder" placeholder="Subject / notification title" maxlength="120"><input id="notify-body" value="You have pending learning tasks. Complete your notes, two problems, daily wheel and feedback today." placeholder="Message body" maxlength="500"><select id="notify-target"><option value="">All active learners</option></select><button id="send-notify">Send message</button></div>'+
-        '<div class="toolbar admin-tools" style="margin-top:12px"><span id="automation-summary" class="where">Checking daily email &amp; notification automation…</span><button class="secondary" type="button" id="trigger-daily-job">Run daily reminders now</button><button class="secondary" type="button" id="send-test-email">Send test email to me</button></div><p id="automation-status" class="status" role="status"></p></section><div class="toolbar admin-tools"><label for="admin-filter">Find learners</label><input id="admin-filter" type="search" placeholder="Name or email" maxlength="160">'+
+        '<div class="toolbar admin-tools" style="margin-top:12px"><span id="automation-summary" class="where">Checking daily email &amp; notification automation…</span><button class="secondary" type="button" id="trigger-daily-job">Run daily reminders now</button><button class="secondary" type="button" id="send-test-email">Send test email to me</button></div><p id="automation-status" class="status" role="status"></p>' +
+        (location.hostname==='sarlayash.github.io' ? '<div class="toolbar admin-tools" style="margin-top:8px"><label for="custom-api-origin" class="where">Email Backend URL:</label><input id="custom-api-origin" type="url" value="'+escape(apiOrigin)+'" placeholder="'+escape(publishedBackend)+'" style="flex:1 1 260px"><button class="secondary" type="button" id="save-api-origin">Save backend</button></div>' : '') +
+        '</section><div class="toolbar admin-tools"><label for="admin-filter">Find learners</label><input id="admin-filter" type="search" placeholder="Name or email" maxlength="160">'+
         '<button class="secondary" id="admin-refresh">Refresh</button><button id="learners-csv">Download learners CSV</button><button class="secondary" id="sessions-csv">Download session CSV</button></div>'+
         '<p id="admin-status" role="status"></p><div class="card"><h3>Learner accounts</h3><div class="table-scroll"><table><thead><tr><th scope="col">Learner</th><th scope="col">First sign-in</th><th scope="col">Last activity</th><th scope="col">Completion and XP</th><th scope="col">Access</th></tr></thead><tbody id="admin-rows"></tbody></table></div>'+
         '<div class="toolbar admin-tools"><button class="secondary" id="admin-prev">Previous</button><span id="admin-page"></span><button class="secondary" id="admin-next">Next</button></div></div>'+
@@ -666,6 +975,9 @@ function drawAdmin() {
     const fillTemplate=()=>{const preset=messageTemplates[template.value]||messageTemplates.custom;titleField.value=preset.title;bodyField.value=preset.body;titleField.placeholder=preset.title||'Subject / notification title';bodyField.placeholder=preset.body||'Message body';};
     template.addEventListener('change',fillTemplate);fillTemplate();
     find('send-notify').onclick=async()=>{const button=find('send-notify');button.disabled=true;try{const result=await apiData('/api/admin/notify',postJson({template:template.value,title:titleField.value,body:bodyField.value,uid:find('notify-target').value}));const emailNote=result.emailConfigured?(' '+result.emailsSent+'/'+result.sent+' email(s) sent via '+(result.emailProvider||'email provider')+'.'):' In-app only: configure JIET_EMAIL_WEBHOOK, RESEND_API_KEY, or SMTP credentials.';status.textContent=(result.template||'custom')+' message sent to '+result.sent+' learner(s).'+emailNote;titleField.value='';bodyField.value='';refreshAutomation();}catch(error){status.textContent=error.message;}finally{button.disabled=false;}};
+    const explainLegacyError = msg => (msg && /page not found/i.test(msg))
+        ? 'Connected backend ('+(apiOrigin||'local')+') is the legacy worker without email automation routes. Open your published AI Studio app URL or click Publish in AI Studio so Gmail SMTP (kapilnarula27july@gmail.com) triggers emails.'
+        : msg;
     async function refreshAutomation() {
         const box=find('automation-summary');
         if (!box || !panel.isConnected) return;
@@ -678,8 +990,30 @@ function drawAdmin() {
             const todayText='Today ('+info.currentIstDate+'): '+(stats.total||0)+' daily notice(s), '+(stats.emails_sent||0)+' email(s) sent';
             const lastText=info.lastRun?.ranAt?(' · Last run '+reportDate.format(info.lastRun.ranAt)):'';
             box.textContent=senderLabel+' · '+providerText+' · '+triggerText+' · '+todayText+lastText;
-        } catch {}
+        } catch (error) {
+            box.textContent = explainLegacyError(error?.message || 'Automation status unavailable.');
+        }
     }
+    find('save-api-origin')?.addEventListener('click', () => {
+        const raw = find('custom-api-origin').value.trim().replace(/\/+$/, '');
+        const autoStatus = find('automation-status');
+        try {
+            if (raw) {
+                const parsed = new URL(raw);
+                if (parsed.protocol !== 'https:') throw new Error('Use an https:// URL.');
+                apiOrigin = parsed.origin;
+                write('jiet.apiOrigin', apiOrigin);
+            } else {
+                apiOrigin = legacyBackend;
+                write('jiet.apiOrigin', '');
+            }
+            autoStatus.textContent = 'Backend switched to ' + apiOrigin + '. Refreshing…';
+            refreshAutomation();
+            refresh();
+        } catch (error) {
+            autoStatus.textContent = error.message || 'Enter a valid https:// backend URL.';
+        }
+    });
     find('trigger-daily-job').onclick=async()=>{
         const button=find('trigger-daily-job'), autoStatus=find('automation-status');
         button.disabled=true;autoStatus.textContent='Running daily reminders…';
@@ -688,7 +1022,7 @@ function drawAdmin() {
             autoStatus.textContent='Daily job checked '+res.learnersChecked+' learner(s): '+res.notificationsCreated+' new notice(s), '+res.emailsSent+' email(s) sent'+(res.emailFailed?(', '+res.emailFailed+' failed'):'')+'.';
             refreshAutomation();
             refreshHeader();
-        } catch(error) {autoStatus.textContent=error.message;}
+        } catch(error) {autoStatus.textContent=explainLegacyError(error.message);}
         finally {button.disabled=false;}
     };
     find('send-test-email').onclick=async()=>{
@@ -697,7 +1031,7 @@ function drawAdmin() {
         try {
             const res=await apiData('/api/admin/test-email',postJson({}));
             autoStatus.textContent='Test email sent to '+res.to+' via '+(res.provider||'email provider')+'.';
-        } catch(error) {autoStatus.textContent=error.message;}
+        } catch(error) {autoStatus.textContent=explainLegacyError(error.message);}
         finally {button.disabled=false;}
     };
     refreshAutomation();
@@ -970,6 +1304,8 @@ async function render() {
     document.querySelector('#admin-link').hidden=!profile?.admin;
     refreshHeader();
     if (current==='#home') { drawHome(); return; }
+    if (current==='#aptitude') { drawAptitudeStudio(); return; }
+    if (current==='#soft-skills') { drawSoftSkillsStudio(); return; }
     if (current==='#path') { drawPath(); return; }
     if (current==='#placements') { drawPlacements(); return; }
     if (current==='#visual-lab') { drawVisualLab(); return; }
