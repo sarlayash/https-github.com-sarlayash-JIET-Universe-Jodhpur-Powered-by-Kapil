@@ -1,5 +1,5 @@
 
-const cacheName='jiet-learning-shell-2026-12-12-v18';
+const cacheName='jiet-learning-shell-2026-12-12-v19';
 const shell=['index.html','app.js','aptitude-studio.js','schedule.js','style.css','powerbi.css','gmail.css','landing.css','manifest.webmanifest',
     'assets/hero.jpg','assets/jodhpur.jpg','assets/aptitude-studio.jpg','assets/communication-bridge.jpg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png','assets/visual-morning-real.jpg','assets/visual-shopping-real.jpg','assets/visual-campus-real.jpg','assets/visual-campus.png'];
 const root=new URL('./',self.location.href);
