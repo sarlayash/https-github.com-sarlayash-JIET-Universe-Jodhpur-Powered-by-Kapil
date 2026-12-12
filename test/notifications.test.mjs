@@ -214,7 +214,7 @@ test('failed daily email is recorded and automatically retried on next scheduler
 test('worker serves all frontend stylesheets, visual assets, and status/feedback APIs', async () => {
     const {DB} = await createTestDb();
     const env = {DB};
-    for (const path of ['/', '/favicon.ico', '/style.css', '/gmail.css', '/landing.css', '/powerbi.css', '/app.js', '/aptitude-studio.js', '/assets/aptitude-studio.jpg', '/assets/communication-bridge.jpg', '/assets/visual-campus-real.jpg', '/api/status', '/api/feedback']) {
+    for (const path of ['/', '/favicon.ico', '/style.css', '/gmail.css', '/landing.css', '/powerbi.css', '/app.js', '/aptitude-studio.js', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/icon-maskable-512.png', '/assets/apple-touch-icon.png', '/assets/aptitude-studio.jpg', '/assets/communication-bridge.jpg', '/assets/visual-campus-real.jpg', '/api/status', '/api/feedback']) {
         const res = await worker.fetch(new Request('http://localhost:3000' + path), env);
         assert.equal(res.status, 200, `Expected 200 for ${path}, got ${res.status}`);
     }

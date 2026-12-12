@@ -170,13 +170,45 @@ const awards=[
     {title:'Wheel Champion',detail:'Score 4 or higher on five daily wheels',threshold:5,icon:'✦',type:'Achievement badge',wheel:true},
     {title:'Daily Mastery',detail:'Complete two problems, notes, the wheel and feedback today',threshold:1,icon:'◆',type:'Daily certificate',daily:true}
 ];
-function downloadAward(award,earned) {
+function loadBrandLogo() {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = 'assets/icon-192.png';
+    });
+}
+function drawRoundedLogo(g, img, x, y, size, radius) {
+    g.save();
+    g.beginPath();
+    if (typeof g.roundRect === 'function') g.roundRect(x, y, size, size, radius);
+    else {
+        g.moveTo(x + radius, y);
+        g.arcTo(x + size, y, x + size, y + size, radius);
+        g.arcTo(x + size, y + size, x, y + size, radius);
+        g.arcTo(x, y + size, x, y, radius);
+        g.arcTo(x, y, x + size, y, radius);
+    }
+    g.clip();
+    g.drawImage(img, x, y, size, size);
+    g.restore();
+    g.save();
+    g.beginPath();
+    if (typeof g.roundRect === 'function') g.roundRect(x, y, size, size, radius);
+    else g.rect(x, y, size, size);
+    g.strokeStyle = '#d2e3fc';
+    g.lineWidth = 3;
+    g.stroke();
+    g.restore();
+}
+async function downloadAward(award,earned) {
     const certificate=award.type==='Completion certificate';
     const canvas=document.createElement('canvas');
     canvas.width=certificate?1600:1200;
     canvas.height=certificate?1000:1200;
     const g=canvas.getContext('2d');
     const w=canvas.width, h=canvas.height;
+    const logo=await loadBrandLogo();
     function line(content,y,size,color,face='system-ui',weight='600',max=w-180) {
         g.font=weight+' '+size+'px '+face;
         while (g.measureText(content).width>max && size>24) g.font=weight+' '+(--size)+'px '+face;
@@ -185,19 +217,23 @@ function downloadAward(award,earned) {
     g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
     g.strokeStyle='#1a73e8';g.lineWidth=6;g.strokeRect(42,42,w-84,h-84);
     g.strokeStyle='#dadce0';g.lineWidth=2;g.strokeRect(60,60,w-120,h-120);
-    line('APTITUDE TO ALGORITHM',128,40,'#1a73e8');
-    line('Powered by Kapil · Open Engineering Studio',188,30,'#5f6368');
-    if (!certificate) {
-        g.beginPath();g.arc(w/2,396,134,0,Math.PI*2);g.fillStyle='#e8f0fe';g.fill();
-        g.lineWidth=4;g.strokeStyle='#1a73e8';g.stroke();
-        line(award.icon,440,108,'#1967d2','Georgia','700');
+    if (logo) {
+        const logoSize=certificate?96:88;
+        drawRoundedLogo(g,logo,w/2-logoSize/2,certificate?78:80,logoSize,20);
     }
-    line(award.type.toUpperCase(),certificate?330:623,30,'#1967d2');
-    line(profile.student?.awardName || name,certificate?473:845,certificate?94:68,'#202124','Georgia','700');
-    line(award.title,certificate?574:747,certificate?62:82,'#202124','Georgia','700');
-    line(award.detail.replace(/^Complete /,'Completed '),certificate?652:930,36,'#5f6368');
-    line('Earned '+fullDate.format(new Date(earned)),certificate?808:1040,30,'#1967d2');
-    line('APTITUDE TO ALGORITHM · LEARNER PROGRESS',certificate?886:1095,24,'#5f6368');
+    line('APTITUDE TO ALGORITHM',certificate?222:216,certificate?38:34,'#1a73e8');
+    line('Powered by Kapil · Open Engineering Studio',certificate?270:258,certificate?28:24,'#5f6368');
+    if (!certificate) {
+        g.beginPath();g.arc(w/2,426,118,0,Math.PI*2);g.fillStyle='#e8f0fe';g.fill();
+        g.lineWidth=4;g.strokeStyle='#1a73e8';g.stroke();
+        line(award.icon,464,96,'#1967d2','Georgia','700');
+    }
+    line(award.type.toUpperCase(),certificate?354:608,certificate?28:26,'#1967d2');
+    line(profile.student?.awardName || name,certificate?492:798,certificate?88:62,'#202124','Georgia','700');
+    line(award.title,certificate?594:702,certificate?58:74,'#202124','Georgia','700');
+    line(award.detail.replace(/^Complete /,'Completed '),certificate?674:890,certificate?34:32,'#5f6368');
+    line('Earned '+fullDate.format(new Date(earned)),certificate?795:996,certificate?28:26,'#1967d2');
+    line('APTITUDE TO ALGORITHM · VERIFIED CREDENTIAL',certificate?865:1066,22,'#5f6368');
     canvas.toBlob(blob=>{
         if (!blob) return;
         const url=URL.createObjectURL(blob), link=document.createElement('a');
@@ -220,7 +256,7 @@ function drawRewards() {
         '<p class="where reward-copy">Complete every daily requirement to unlock today’s certificate. Download earned awards as PNGs to share on LinkedIn.</p>'+dailyChecklistCard(daily)+'<div class="grid">'+
         awards.map((award,i)=>{
             const unlocked=award.daily?daily.ready:(award.wheel?wheelDates.length:distinct)>=award.threshold;
-            return '<article class="card reward-card"><span class="pill">'+(unlocked?'Earned':'Locked')+'</span><p class="eyebrow">'+award.type+'</p><h3>'+award.title+'</h3><p>'+award.detail+'.</p><button type="button" data-award="'+i+'"'+(unlocked?'':' disabled')+'>Download PNG</button></article>';
+            return '<article class="card reward-card"><div class="reward-card-head"><img class="reward-emblem" src="assets/icon-192.png" width="38" height="38" alt="Aptitude To Algorithm badge seal"><div><p class="eyebrow">'+award.type+'</p><span class="pill">'+(unlocked?'Earned':'Locked')+'</span></div></div><h3>'+award.title+'</h3><p>'+award.detail+'.</p><button type="button" data-award="'+i+'"'+(unlocked?'':' disabled')+'>Download PNG</button></article>';
         }).join('')+'</div></section>';
     main.querySelectorAll('[data-award]:enabled').forEach(button=>button.onclick=()=>{
         const award=awards[Number(button.dataset.award)];
@@ -415,7 +451,7 @@ function drawHome() {
                 '</div>' +
                 '<figure class="hero-visual-frame">' +
                     '<img src="assets/aptitude-studio.jpg" alt="Mathematical aptitude geometry transforming into binary trees and algorithm code" referrerpolicy="no-referrer">' +
-                    '<figcaption class="hero-visual-caption"><strong>Aptitude To Algorithm Engine</strong><span>10 Solved Bridges · Python, Java, C++, C</span></figcaption>' +
+                    '<figcaption class="hero-visual-caption"><span class="caption-brand"><img class="caption-logo" src="assets/icon-192.png" width="26" height="26" alt=""><strong>Aptitude To Algorithm Engine</strong></span><span>10 Solved Bridges · Python, Java, C++, C</span></figcaption>' +
                 '</figure>' +
             '</div>' +
             '<div class="kpi-strip">' +
@@ -1107,12 +1143,27 @@ function disableOffline() {
 function bindInstall() {
     const button=document.querySelector('[data-install]');
     if(!button)return;
-    button.hidden=!installPrompt;
-    button.onclick=async()=>{
-        if(!installPrompt)return;
-        const event=installPrompt;installPrompt=undefined;button.hidden=true;
-        await event.prompt();
-    };
+    const isStandalone=matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isStandalone) {button.hidden=true;return;}
+    if (installPrompt) {
+        button.hidden=false;
+        button.textContent='Install mobile app';
+        button.onclick=async()=>{
+            if(!installPrompt)return;
+            const event=installPrompt;installPrompt=undefined;button.hidden=true;
+            await event.prompt();
+        };
+    } else if (isIOS) {
+        button.hidden=false;
+        button.textContent='Install on iPhone / iPad';
+        button.onclick=()=>{
+            const status=document.querySelector('#google-status');
+            if(status) status.textContent='In Safari, tap Share then Add to Home Screen to install the mobile app.';
+        };
+    } else {
+        button.hidden=true;
+    }
 }
 function initializeOffline() {
     if(!navigator.onLine)enterOffline();

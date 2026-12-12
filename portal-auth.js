@@ -86,11 +86,15 @@ function buildEmailHtml(env,subject,text) {
         ? String(env.APP_URL)
         : 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
     const sender=senderInfo(env);
+    const logoUrl=portalLink.replace(/\/+$/,'')+'/assets/icon-192.png';
     return '<!doctype html><html><body style="margin:0;padding:24px;background:#f8f9fa;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#202124;">'
         +'<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dadce0;border-radius:12px;overflow:hidden;">'
         +'<div style="background:#1a73e8;color:#ffffff;padding:20px 24px;">'
-        +'<div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#e8f0fe;font-weight:700;">Aptitude To Algorithm · Powered by Kapil</div>'
-        +'<h1 style="margin:8px 0 0;font-size:20px;line-height:1.3;color:#ffffff;">'+escapeEmailHtml(subject)+'</h1>'
+        +'<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="width:100%;"><tr>'
+        +'<td style="width:48px;vertical-align:middle;"><img src="'+escapeEmailHtml(logoUrl)+'" width="38" height="38" alt="Aptitude To Algorithm" style="display:block;border-radius:9px;border:1px solid #8ab4f8;"></td>'
+        +'<td style="vertical-align:middle;"><div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#e8f0fe;font-weight:700;">Aptitude To Algorithm · Powered by Kapil</div>'
+        +'<h1 style="margin:4px 0 0;font-size:20px;line-height:1.3;color:#ffffff;">'+escapeEmailHtml(subject)+'</h1></td>'
+        +'</tr></table>'
         +'</div>'
         +'<div style="padding:24px;font-size:15px;line-height:1.6;color:#202124;">'
         +'<p style="margin:0 0 20px;">'+escapeEmailHtml(text).replaceAll('\n','<br>')+'</p>'

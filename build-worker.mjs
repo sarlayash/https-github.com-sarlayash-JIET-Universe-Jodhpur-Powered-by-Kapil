@@ -34,6 +34,8 @@ const entries = [
     ['/manifest.webmanifest','manifest.webmanifest','application/manifest+json; charset=utf-8'],
     ['/assets/icon-192.png','assets/icon-192.png','image/png'],
     ['/assets/icon-512.png','assets/icon-512.png','image/png'],
+    ['/assets/icon-maskable-512.png','assets/icon-maskable-512.png','image/png'],
+    ['/assets/apple-touch-icon.png','assets/apple-touch-icon.png','image/png'],
     ['/assets/hero.jpg','assets/hero.jpg','image/jpeg'],
     ['/assets/jodhpur.jpg','assets/jodhpur.jpg','image/jpeg'],
     ['/assets/aptitude-studio.jpg','assets/aptitude-studio.jpg','image/jpeg'],
