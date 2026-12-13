@@ -1039,12 +1039,12 @@ function drawHome() {
             '<div class="feature-grid">' +
                 '<article class="feature-card"><span class="feature-index">01</span><h3>Aptitude → Algorithm</h3><p>Take classic placement problems—Time &amp; Work, Trains, Permutations, Clocks, Remainders—and turn shortcut formulas into O(1) and O(log n) code.</p></article>' +
                 '<article class="feature-card"><span class="feature-index">02</span><h3>Soft Skills &amp; Cyber Security</h3><p>Map executive writing to string parsers and defend systems with OWASP password entropy, XSS sanitizers, sliding-window rate limiters, and XOR checks.</p></article>' +
-                '<article class="feature-card"><span class="feature-index">03</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 6 visual challenges, 3 Simple Coding episodes, 14 company patterns, and earn verified PNG badges.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">03</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 6 visual challenges, 8 Simple Coding episodes, 14 company patterns, and earn verified PNG badges.</p></article>' +
             '</div>' +
         '</section>' +
         '<section class="wrap landing-split">' +
-            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Episodes 001–003 · Coding Too Simple</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
-            '<div class="landing-stat-card"><strong>51</strong><span>Interactive coding, visual, cyber &amp; DSA modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
+            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Foundation 01–05 &amp; Episodes 001–003</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
+            '<div class="landing-stat-card"><strong>56</strong><span>Interactive coding, visual, cyber &amp; DSA modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
             (profile ? '<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>' : '') +
@@ -2366,6 +2366,541 @@ function showGoogleGate(title) {
 function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptCases, renderTestResultGrid}) {
     const episodes = [
         {
+            id: 'f01',
+            tabLabel: 'Foundation 01 · Vote Eligibility',
+            eyebrow: 'Coding Too Simple With Kapil · Foundation 01',
+            title: 'Eligibility to Vote in India',
+            lede: 'Before loops and greedy sorting, master multi-condition Boolean logic. Combine lower age cutoff, upper sanity check, and Indian citizenship verification cleanly.',
+            analogyEyebrow: '1. Forget the code · Understand the polling booth',
+            analogySub: 'Min age 18 · Max bound 125 · Citizen check',
+            analogyDesc: 'Picture an Election Commission officer at a Jaipur polling booth. Every voter must satisfy three checks in sequence: realistic age (>0 and <=125), minimum voting age (>=18), and Indian citizenship (YES).',
+            fiveWords: [
+                {num: '01', word: 'READ', detail: 'Read integer age and citizenship string.', stepHint: 0},
+                {num: '02', word: 'LOWER', detail: 'Verify applicant has reached 18 (age >= 18).', stepHint: 1},
+                {num: '03', word: 'UPPER', detail: 'Reject invalid negative or >125 ages cleanly.', stepHint: 1},
+                {num: '04', word: 'CITIZEN', detail: 'Match citizenship flag ignoring letter case.', stepHint: 2},
+                {num: '05', word: 'PRINT', detail: 'Output ELIGIBLE if all conditions pass, else NOT ELIGIBLE.', stepHint: 3}
+            ],
+            dryRunTitle: 'Become the polling officer (Verify 4 applicants step-by-step)',
+            metric1Label: 'Last decision',
+            metric2Label: 'Applicant check',
+            items: [
+                {id: 'P1', start: 0, end: 9, rangeLabel: '18 YES', barLabel: 'Age 18 · Indian'},
+                {id: 'P2', start: 0, end: 5, rangeLabel: '17 YES', barLabel: 'Age 17 · Under 18'},
+                {id: 'P3', start: 0, end: 8, rangeLabel: '24 NO', barLabel: 'Age 24 · Non-citizen'},
+                {id: 'P4', start: 0, end: 10, rangeLabel: '35 yes', barLabel: 'Age 35 · lowercase yes'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: 'Ready', metric2: 'Rule: 18..125 & YES', endNumeric: 5, wordIndex: 0, statuses: ['Waiting', 'Waiting', 'Waiting', 'Waiting'], note: 'Condition checklist: age >= 18 AND age <= 125 AND citizen.equalsIgnoreCase("YES"). Step Next to inspect each applicant.'},
+                {idx: 0, metric1: 'ELIGIBLE', metric2: '18>=18 & YES', endNumeric: 9, wordIndex: 1, statuses: ['✓ ELIGIBLE', 'Waiting', 'Waiting', 'Waiting'], note: 'P1 (18, YES): 18 >= 18 (exact boundary passes!), 18 <= 125, and YES matches. Result: ELIGIBLE.'},
+                {idx: 1, metric1: 'NOT ELIGIBLE', metric2: '17 < 18 cutoff', endNumeric: 5, wordIndex: 2, statuses: ['✓ ELIGIBLE', '× Minor (17)', 'Waiting', 'Waiting'], note: 'P2 (17, YES): Even though Indian citizen is YES, age 17 fails age >= 18. Result: NOT ELIGIBLE.'},
+                {idx: 2, metric1: 'NOT ELIGIBLE', metric2: 'citizen == NO', endNumeric: 8, wordIndex: 3, statuses: ['✓ ELIGIBLE', '× Minor (17)', '× Non-citizen', 'Waiting'], note: 'P3 (24, NO): Age 24 passes bounds, but citizenship is NO. Result: NOT ELIGIBLE.'},
+                {idx: 3, metric1: 'ELIGIBLE', metric2: 'equalsIgnoreCase', endNumeric: 10, wordIndex: 4, statuses: ['✓ ELIGIBLE', '× Minor (17)', '× Non-citizen', '✓ ELIGIBLE'], note: 'P4 (35, yes): Case-insensitive check accepts "yes" as Indian citizen. Result: ELIGIBLE.'}
+            ],
+            coreTitle: 'Core Eligibility Gate',
+            coreCaption: 'Core Intelligence (3-part Boolean guard)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'BufferedReader Competitive Java',
+            complexity: 'Complexity: O(1) time · O(1) space',
+            defaultDictIdx: 4,
+            syntaxRows: [
+                {syntax: 'int age = sc.nextInt();', human: 'Read integer applicant age', coreMatch: 'age'},
+                {syntax: 'String citizen = sc.next().trim();', human: 'Read YES or NO citizenship token', coreMatch: 'citizen'},
+                {syntax: 'age >= 18', human: 'Reached Indian minimum voting age', coreMatch: 'age >= 18'},
+                {syntax: 'age <= 125', human: 'Guard against unrealistic age values', coreMatch: 'age <= 125'},
+                {syntax: 'citizen.equalsIgnoreCase("YES")', human: 'Accept YES, yes, or Yes safely', coreMatch: 'equalsIgnoreCase'},
+                {syntax: '? "ELIGIBLE" : "NOT ELIGIBLE"', human: 'Print final voting eligibility status', coreMatch: 'ELIGIBLE'}
+            ],
+            coreJavaLines: [
+                'boolean isEligible = age >= 18',
+                '    && age <= 125',
+                '    && citizen.equalsIgnoreCase("YES");',
+                'System.out.println(isEligible ? "ELIGIBLE" : "NOT ELIGIBLE");'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        int age = sc.nextInt();',
+                '        String citizen = sc.next().trim();',
+                '        boolean isEligible = age >= 18 && age <= 125 && citizen.equalsIgnoreCase("YES");',
+                '        System.out.println(isEligible ? "ELIGIBLE" : "NOT ELIGIBLE");',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: [
+                'import java.io.*;',
+                '',
+                'public class Solution {',
+                '    public static void main(String[] args) throws IOException {',
+                '        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));',
+                '        String[] parts = br.readLine().trim().split("\\\\s+");',
+                '        int age = Integer.parseInt(parts[0]);',
+                '        String citizen = parts[1].trim();',
+                '        boolean ok = age >= 18 && age <= 125 && citizen.equalsIgnoreCase("YES");',
+                '        System.out.println(ok ? "ELIGIBLE" : "NOT ELIGIBLE");',
+                '    }',
+                '}'
+            ],
+            accuracyChecklist: [
+                'I used >= 18 instead of > 18 so 18-year-olds can vote.',
+                'I rejected negative ages and unrealistic ages (> 125).',
+                'I trimmed whitespace around the citizenship token.',
+                'I compared strings using equalsIgnoreCase("YES") rather than ==.',
+                'I joined all conditions with logical AND (&&), not OR (||).',
+                'I printed exact uppercase strings ELIGIBLE / NOT ELIGIBLE.',
+                'I tested both boundary 17 and boundary 18.'
+            ],
+            testScenarios: [
+                {scenario: 'Exact 18th birthday with YES', expectedText: 'ELIGIBLE', label: 'Age 18 + Indian citizen (YES)', input: '18 YES', expected: 'ELIGIBLE'},
+                {scenario: 'Just underage (17 + YES)', expectedText: 'NOT ELIGIBLE', label: 'Age 17 + Indian citizen', input: '17 YES', expected: 'NOT ELIGIBLE'},
+                {scenario: 'Adult foreign citizen (24 + NO)', expectedText: 'NOT ELIGIBLE', label: 'Age 24 + non-citizen (NO)', input: '24 NO', expected: 'NOT ELIGIBLE'},
+                {scenario: 'Lowercase citizen flag (yes)', expectedText: 'ELIGIBLE', label: 'Age 35 + lowercase yes', input: '35 yes', expected: 'ELIGIBLE'},
+                {scenario: 'Senior citizen (82 + YES)', expectedText: 'ELIGIBLE', label: 'Senior voter age 82 + YES', input: '82 YES', expected: 'ELIGIBLE'},
+                {scenario: 'Negative invalid age (-5)', expectedText: 'NOT ELIGIBLE', label: 'Negative age guard (-5 YES)', input: '-5 YES', expected: 'NOT ELIGIBLE'},
+                {scenario: 'Unrealistic age > 125 (140)', expectedText: 'NOT ELIGIBLE', label: 'Unrealistic age guard (140 YES)', input: '140 YES', expected: 'NOT ELIGIBLE'}
+            ],
+            reconstructHint: 'Input format: "<age> <YES|NO>". Return "ELIGIBLE" if 18 <= age <= 125 and citizenship is "YES" (case-insensitive), otherwise "NOT ELIGIBLE".',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Vote Eligibility: READ · LOWER (>=18) · UPPER (<=125) · CITIZEN (YES) · PRINT\n  const [ageRaw, citizen = ""] = input.trim().split(/\\s+/);\n  const age = Number(ageRaw);\n  // Return "ELIGIBLE" or "NOT ELIGIBLE":\n  return "NOT ELIGIBLE";\n}'
+        },
+        {
+            id: 'f02',
+            tabLabel: 'Foundation 02 · Valid IP Address',
+            eyebrow: 'Coding Too Simple With Kapil · Foundation 02',
+            title: 'Valid IPv4 Address Validator',
+            lede: 'Never trust simple regex alone when learning string parsing. Split carefully with -1, guard leading zeros, check ASCII digits, and bound each octet between 0 and 255.',
+            analogyEyebrow: '1. Forget the code · Understand the 4 house numbers',
+            analogySub: '4 parts · Digits only · No leading zero · 0–255',
+            analogyDesc: 'An IPv4 address is like a 4-part digital street address separated by dots. Every part must be clean digits (no "01", no signs, no empty ends like "10.0.0.") and sit between 0 and 255.',
+            fiveWords: [
+                {num: '01', word: 'SPLIT', detail: 'Split by "\\\\." with limit -1 to catch trailing dots.', stepHint: 0},
+                {num: '02', word: 'COUNT', detail: 'Ensure exactly 4 segments exist (parts.length == 4).', stepHint: 1},
+                {num: '03', word: 'DIGITS', detail: 'Reject empty parts, signs, letters, or leading zeros.', stepHint: 2},
+                {num: '04', word: 'RANGE', detail: 'Parse number and verify 0 <= val && val <= 255.', stepHint: 3},
+                {num: '05', word: 'PRINT', detail: 'Print VALID only when all 4 segments succeed.', stepHint: 4}
+            ],
+            dryRunTitle: 'Become the network router (Inspect each octet token)',
+            metric1Label: 'Verdict',
+            metric2Label: 'Inspecting segment',
+            items: [
+                {id: 'O1', start: 0, end: 8, rangeLabel: '192', barLabel: '192 (0..255)'},
+                {id: 'O2', start: 0, end: 7, rangeLabel: '168', barLabel: '168 (0..255)'},
+                {id: 'O3', start: 0, end: 4, rangeLabel: '01', barLabel: '01 -> leading 0'},
+                {id: 'O4', start: 0, end: 10, rangeLabel: '256', barLabel: '256 (> 255)'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: 'Ready', metric2: 'split("\\\\.", -1)', endNumeric: null, wordIndex: 0, statuses: ['Check digits', 'Check digits', 'Check leading 0', 'Check <= 255'], note: 'Before inspecting numbers, split with -1 so "1.2.3.4." becomes 5 parts instead of silently dropping empty ends.'},
+                {idx: 0, metric1: 'OK so far', metric2: 'Octet "192"', endNumeric: 8, wordIndex: 3, statuses: ['✓ 192 valid', 'Pending', 'Pending', 'Pending'], note: 'Segment "192": length 3, starts with 1 (no leading zero), numeric 192 <= 255. Safe!'},
+                {idx: 1, metric1: 'OK so far', metric2: 'Octet "168"', endNumeric: 7, wordIndex: 3, statuses: ['✓ 192 valid', '✓ 168 valid', 'Pending', 'Pending'], note: 'Segment "168": all digits, numeric 168 in [0, 255]. Safe!'},
+                {idx: 2, metric1: 'INVALID', metric2: 'Octet "01"', endNumeric: 4, wordIndex: 2, statuses: ['✓ 192 valid', '✓ 168 valid', '× Leading zero!', 'Pending'], note: 'Trap! "01" has length > 1 and starts with \'0\'. IPv4 forbids leading zeros ("0" alone is OK; "01" or "00" is INVALID).'},
+                {idx: 3, metric1: 'INVALID', metric2: 'Octet "256"', endNumeric: 10, wordIndex: 4, statuses: ['✓ 192 valid', '✓ 168 valid', '× Leading zero!', '× > 255 limit'], note: 'And "256" overflows 8-bit unsigned limit 255. Fails range check -> INVALID.'}
+            ],
+            coreTitle: 'Core Octet Validator',
+            coreCaption: 'Core Intelligence (Leading-zero & 0..255 guard)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'BufferedReader Competitive Java',
+            complexity: 'Complexity: O(L) time · O(1) extra space',
+            defaultDictIdx: 3,
+            syntaxRows: [
+                {syntax: 'ip.split("\\\\.", -1)', human: 'Split on dot & keep empty trailing parts', coreMatch: 'split("\\\\.", -1)'},
+                {syntax: 'parts.length != 4', human: 'IPv4 must have exact 4 octets', coreMatch: 'parts.length != 4'},
+                {syntax: 'p.length() > 1 && p.charAt(0) == \'0\'', human: 'Reject leading zeros like 01 or 00', coreMatch: "p.charAt(0) == '0'"},
+                {syntax: 'Character.isDigit(ch)', human: 'Block signs (+ / -) and letters', coreMatch: 'Character.isDigit'},
+                {syntax: 'Integer.parseInt(p)', human: 'Convert clean digit token to int', coreMatch: 'parseInt'},
+                {syntax: 'val < 0 || val > 255', human: 'Enforce 8-bit unsigned byte limit', coreMatch: 'val > 255'}
+            ],
+            coreJavaLines: [
+                'String[] parts = ip.split("\\\\.", -1);',
+                'if (parts.length != 4) return false;',
+                'for (String p : parts) {',
+                '    if (p.isEmpty() || p.length() > 3) return false;',
+                '    if (p.length() > 1 && p.charAt(0) == \'0\') return false;',
+                '    for (char ch : p.toCharArray()) if (!Character.isDigit(ch)) return false;',
+                '    int val = Integer.parseInt(p);',
+                '    if (val < 0 || val > 255) return false;',
+                '}',
+                'return true;'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    static boolean isValidIP(String ip) {',
+                '        String[] parts = ip.split("\\\\.", -1);',
+                '        if (parts.length != 4) return false;',
+                '        for (String p : parts) {',
+                '            if (p.isEmpty() || p.length() > 3) return false;',
+                '            if (p.length() > 1 && p.charAt(0) == \'0\') return false;',
+                '            for (char ch : p.toCharArray()) if (!Character.isDigit(ch)) return false;',
+                '            int val = Integer.parseInt(p);',
+                '            if (val < 0 || val > 255) return false;',
+                '        }',
+                '        return true;',
+                '    }',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        String ip = sc.hasNext() ? sc.next().trim() : "";',
+                '        System.out.println(isValidIP(ip) ? "VALID" : "INVALID");',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: [
+                'import java.io.*;',
+                '',
+                'public class Solution {',
+                '    static boolean isValidIP(String ip) {',
+                '        String[] parts = ip.split("\\\\.", -1);',
+                '        if (parts.length != 4) return false;',
+                '        for (String p : parts) {',
+                '            if (p.isEmpty() || p.length() > 3) return false;',
+                '            if (p.length() > 1 && p.charAt(0) == \'0\') return false;',
+                '            for (int i = 0; i < p.length(); i++) {',
+                '                if (!Character.isDigit(p.charAt(i))) return false;',
+                '            }',
+                '            if (Integer.parseInt(p) > 255) return false;',
+                '        }',
+                '        return true;',
+                '    }',
+                '    public static void main(String[] args) throws IOException {',
+                '        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));',
+                '        String line = br.readLine();',
+                '        String ip = line == null ? "" : line.trim();',
+                '        System.out.println(isValidIP(ip) ? "VALID" : "INVALID");',
+                '    }',
+                '}'
+            ],
+            accuracyChecklist: [
+                'I escaped the dot in Java split("\\\\.", -1) instead of split(".").',
+                'I passed -1 as second argument to keep trailing empty tokens.',
+                'I checked parts.length == 4 before inspecting octets.',
+                'I blocked leading zeros while still allowing single digit "0".',
+                'I checked every character is a digit so "-1" or "+5" fails.',
+                'I guarded p.length() <= 3 so huge digit strings never overflow int.',
+                'I verified upper limit val <= 255 cleanly.'
+            ],
+            testScenarios: [
+                {scenario: 'Standard private IPv4', expectedText: 'VALID', label: 'Private LAN (192.168.1.1)', input: '192.168.1.1', expected: 'VALID'},
+                {scenario: 'All zeros default route', expectedText: 'VALID', label: 'Lower boundary (0.0.0.0)', input: '0.0.0.0', expected: 'VALID'},
+                {scenario: 'All 255 broadcast mask', expectedText: 'VALID', label: 'Upper boundary (255.255.255.255)', input: '255.255.255.255', expected: 'VALID'},
+                {scenario: 'Octet exceeds 255', expectedText: 'INVALID', label: 'Out of range (192.168.256.1)', input: '192.168.256.1', expected: 'INVALID'},
+                {scenario: 'Leading zero trap (01)', expectedText: 'INVALID', label: 'Leading zero octet (192.168.01.1)', input: '192.168.01.1', expected: 'INVALID'},
+                {scenario: 'Trailing dot / empty segment', expectedText: 'INVALID', label: 'Trailing dot (10.0.0.)', input: '10.0.0.', expected: 'INVALID'},
+                {scenario: 'Negative / non-digit token', expectedText: 'INVALID', label: 'Negative octet (10.-1.0.5)', input: '10.-1.0.5', expected: 'INVALID'}
+            ],
+            reconstructHint: 'Input format: one string token representing a candidate IPv4 address. Print "VALID" if valid IPv4 (no leading zeros, 4 octets in 0..255), otherwise "INVALID".',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Valid IPv4: SPLIT (keep trailing) · COUNT (4) · DIGITS (no leading 0) · RANGE (0..255) · PRINT\n  const ip = input.trim();\n  const parts = ip.split(".");\n  // Validate length, digits-only, no leading zero, and 0..255 range:\n  return "INVALID";\n}'
+        },
+        {
+            id: 'f03',
+            tabLabel: 'Foundation 03 · Valid Email ID',
+            eyebrow: 'Coding Too Simple With Kapil · Foundation 03',
+            title: 'Valid Email ID Structural Check',
+            lede: 'Break email verification into clean, readable structural rules instead of memorizing brittle regexes: single @ divider, clean local name, valid domain dots, and a real top-level domain.',
+            analogyEyebrow: '1. Forget the code · Understand the postal envelope',
+            analogySub: '1 @ divider · Clean username · Domain + TLD',
+            analogyDesc: 'Think of an email as Username @ PostOffice.Domain. You cannot have zero or two @ signs, spaces in the address, double dots (".."), or a town name missing its extension (like "localhost").',
+            fiveWords: [
+                {num: '01', word: 'TRIM', detail: 'Ensure non-empty string with zero spaces anywhere.', stepHint: 0},
+                {num: '02', word: 'AT', detail: 'Split by "@" (-1) and require exact 2 non-empty halves.', stepHint: 1},
+                {num: '03', word: 'LOCAL', detail: 'Verify valid username chars & no leading/trailing/double dots.', stepHint: 2},
+                {num: '04', word: 'DOMAIN', detail: 'Require dot inside domain, no "..", and 2+ letter TLD.', stepHint: 3},
+                {num: '05', word: 'PRINT', detail: 'Print VALID when every zone passes, else INVALID.', stepHint: 4}
+            ],
+            dryRunTitle: 'Become the mail parser (Inspect structural zones)',
+            metric1Label: 'Zone status',
+            metric2Label: 'Checking part',
+            items: [
+                {id: 'Z1', start: 0, end: 8, rangeLabel: 'local', barLabel: 'kapil.narula (clean)'},
+                {id: 'Z2', start: 4, end: 6, rangeLabel: '1 @', barLabel: 'Single @ split'},
+                {id: 'Z3', start: 0, end: 9, rangeLabel: 'domain', barLabel: 'jiet.ac.in (dots OK)'},
+                {id: 'Z4', start: 7, end: 10, rangeLabel: 'TLD .in', barLabel: 'TLD length >= 2 letters'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: 'Ready', metric2: 'Zone check', endNumeric: null, wordIndex: 0, statuses: ['Waiting', 'Waiting', 'Waiting', 'Waiting'], note: 'Test candidate "kapil.narula@jiet.ac.in" step by step without any hidden regex magic.'},
+                {idx: 0, metric1: 'PASS', metric2: 'Username part', endNumeric: 8, wordIndex: 2, statuses: ['✓ Local valid', 'Waiting', 'Waiting', 'Waiting'], note: 'Local "kapil.narula": only letters/digits/._%+- allowed, no leading/trailing ".", and no ".." consecutive dots.'},
+                {idx: 1, metric1: 'PASS', metric2: 'Exact 1 @ sign', endNumeric: 6, wordIndex: 1, statuses: ['✓ Local valid', '✓ Single @ OK', 'Waiting', 'Waiting'], note: 'Split on "@": produces exact length 2 ("kapil.narula" & "jiet.ac.in"). Strings like "a@b@c.com" fail here cleanly.'},
+                {idx: 2, metric1: 'PASS', metric2: 'Domain jiet.ac.in', endNumeric: 9, wordIndex: 3, statuses: ['✓ Local valid', '✓ Single @ OK', '✓ Domain OK', 'Waiting'], note: 'Domain "jiet.ac.in": contains ".", no leading/trailing "." or "-", no "..", and valid host labels.'},
+                {idx: 3, metric1: 'VALID', metric2: 'TLD "in" (len 2)', endNumeric: 10, wordIndex: 4, statuses: ['✓ Local valid', '✓ Single @ OK', '✓ Domain OK', '✓ TLD valid'], note: 'Final label after last dot is "in": length >= 2 and all letters! Prints VALID.'}
+            ],
+            coreTitle: 'Core Structural Rules',
+            coreCaption: 'Core Intelligence (Local + @ + Domain + TLD)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'BufferedReader Competitive Java',
+            complexity: 'Complexity: O(n) time · O(n) space',
+            defaultDictIdx: 2,
+            syntaxRows: [
+                {syntax: 'email.split("@", -1)', human: 'Verify exactly one @ separates local & domain', coreMatch: 'split("@", -1)'},
+                {syntax: 'local.contains("..")', human: 'Reject consecutive dots anywhere', coreMatch: '..'},
+                {syntax: 'local.startsWith(".")', human: 'Disallow leading or trailing dot', coreMatch: 'startsWith(".")'},
+                {syntax: 'domain.lastIndexOf(\'.\')', human: 'Locate TLD segment after final dot', coreMatch: 'lastIndexOf'},
+                {syntax: 'tld.length() < 2', human: 'Require 2+ alphabetic letters in TLD', coreMatch: 'tld.length() < 2'},
+                {syntax: 'Character.isLetter(c)', human: 'TLD must contain letters only', coreMatch: 'isLetter'}
+            ],
+            coreJavaLines: [
+                'String[] parts = email.split("@", -1);',
+                'if (parts.length != 2 || parts[0].isEmpty() || parts[1].isEmpty()) return false;',
+                'String local = parts[0], domain = parts[1];',
+                'if (local.startsWith(".") || local.endsWith(".") || local.contains("..")) return false;',
+                'int lastDot = domain.lastIndexOf(\'.\');',
+                'if (lastDot <= 0 || domain.contains("..")) return false;',
+                'String tld = domain.substring(lastDot + 1);',
+                'if (tld.length() < 2) return false;'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    static boolean isValidEmail(String s) {',
+                '        if (s.isEmpty() || s.contains(" ")) return false;',
+                '        String[] parts = s.split("@", -1);',
+                '        if (parts.length != 2 || parts[0].isEmpty() || parts[1].isEmpty()) return false;',
+                '        String local = parts[0], domain = parts[1];',
+                '        if (local.startsWith(".") || local.endsWith(".") || local.contains("..")) return false;',
+                '        for (char c : local.toCharArray()) {',
+                '            if (!Character.isLetterOrDigit(c) && "._%+-".indexOf(c) < 0) return false;',
+                '        }',
+                '        int lastDot = domain.lastIndexOf(\'.\');',
+                '        if (lastDot <= 0 || domain.startsWith("-") || domain.endsWith("-") || domain.contains("..")) return false;',
+                '        for (char c : domain.toCharArray()) {',
+                '            if (!Character.isLetterOrDigit(c) && c != \'.\' && c != \'-\') return false;',
+                '        }',
+                '        String tld = domain.substring(lastDot + 1);',
+                '        if (tld.length() < 2) return false;',
+                '        for (char c : tld.toCharArray()) if (!Character.isLetter(c)) return false;',
+                '        return true;',
+                '    }',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        String email = sc.hasNextLine() ? sc.nextLine().trim() : "";',
+                '        System.out.println(isValidEmail(email) ? "VALID" : "INVALID");',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: null,
+            accuracyChecklist: [
+                'I rejected empty strings and whitespace inside the email.',
+                'I verified exact count == 1 for the @ separator.',
+                'I ensured neither local nor domain segment is empty.',
+                'I blocked leading/trailing dots and consecutive dots (..).',
+                'I verified domain contains at least one dot after a non-empty host.',
+                'I rejected invalid symbols in local and domain segments.',
+                'I enforced at least 2 alphabetic letters in the final TLD.'
+            ],
+            testScenarios: [
+                {scenario: 'Standard academic email', expectedText: 'VALID', label: 'Academic domain (kapil.narula@jiet.ac.in)', input: 'kapil.narula@jiet.ac.in', expected: 'VALID'},
+                {scenario: 'Plus tag & underscore', expectedText: 'VALID', label: 'Tagged alias (student_2026+dsa@example.org)', input: 'student_2026+dsa@example.org', expected: 'VALID'},
+                {scenario: 'Missing @ character', expectedText: 'INVALID', label: 'Missing @ sign (kapil.jiet.ac.in)', input: 'kapil.jiet.ac.in', expected: 'INVALID'},
+                {scenario: 'Multiple @ characters', expectedText: 'INVALID', label: 'Duplicate @ sign (a@b@c.com)', input: 'a@b@c.com', expected: 'INVALID'},
+                {scenario: 'Consecutive dots (..)', expectedText: 'INVALID', label: 'Consecutive dots (user..name@domain.com)', input: 'user..name@domain.com', expected: 'INVALID'},
+                {scenario: 'Domain lacks TLD dot', expectedText: 'INVALID', label: 'Missing domain dot (admin@localhost)', input: 'admin@localhost', expected: 'INVALID'},
+                {scenario: 'Leading dot / 1-char TLD', expectedText: 'INVALID', label: 'Leading dot & 1-char TLD (.hello@site.c)', input: '.hello@site.c', expected: 'INVALID'}
+            ],
+            reconstructHint: 'Input format: single line email string. Validate structural email rules (one @, valid local & domain, no "..", TLD >= 2 letters) and return "VALID" or "INVALID".',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Valid Email: TRIM · AT (1x @) · LOCAL (valid chars, no ..) · DOMAIN (dot + 2+ letter TLD) · PRINT\n  const email = input.trim();\n  // Check structural validity and return "VALID" or "INVALID":\n  return "INVALID";\n}'
+        },
+        {
+            id: 'f04',
+            tabLabel: 'Foundation 04 · Encrypt Password',
+            eyebrow: 'Coding Too Simple With Kapil · Foundation 04',
+            title: 'Encrypt a Password (Shift Cipher)',
+            lede: 'Understand ASCII character arithmetic instead of memorizing magic formulas. Subtract base (\'A\', \'a\', or \'0\'), rotate safely with modulo normalization, and leave symbols untouched.',
+            analogyEyebrow: '1. Forget the code · Understand the alphabet dial',
+            analogySub: '0..25 letters · 0..9 digits · Symbols fixed',
+            analogyDesc: 'Imagine three dials glued together: Uppercase A–Z (26 ticks), Lowercase a–z (26 ticks), and Digits 0–9 (10 ticks). Shifting forward +k or backward -k wraps around smoothly via modulo, while @ or # stays untouched.',
+            fiveWords: [
+                {num: '01', word: 'READ', detail: 'Read plaintext password string and integer shift key k.', stepHint: 0},
+                {num: '02', word: 'NORMALIZE', detail: 'Wrap key into [0..25] and [0..9] handling negatives cleanly.', stepHint: 0},
+                {num: '03', word: 'CLASSIFY', detail: 'Detect Uppercase, Lowercase, Digit, or Symbol per char.', stepHint: 1},
+                {num: '04', word: 'SHIFT', detail: 'Convert char -> offset, add shift mod 26/10, convert back.', stepHint: 3},
+                {num: '05', word: 'PRINT', detail: 'Append transformed character and output encrypted password.', stepHint: 4}
+            ],
+            dryRunTitle: 'Become the cipher wheel (Encrypt "Kapil@2026" with key = +3)',
+            metric1Label: 'Encrypted output',
+            metric2Label: 'Current token shift',
+            items: [
+                {id: 'K', start: 1, end: 4, rangeLabel: '+3 -> N', barLabel: 'Upper (K+3=N)'},
+                {id: 'ap', start: 0, end: 4, rangeLabel: '+3 -> ds', barLabel: 'Lower wrap mod 26'},
+                {id: '@', start: 4, end: 6, rangeLabel: 'fixed', barLabel: 'Symbol preserved'},
+                {id: '20', start: 2, end: 5, rangeLabel: '+3 -> 53', barLabel: 'Digits mod 10'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: 'Ready', metric2: 'shiftAlpha=3, Dig=3', endNumeric: null, wordIndex: 1, statuses: ['Waiting', 'Waiting', 'Waiting', 'Waiting'], note: 'Normalize key +3: letterShift = ((3 % 26) + 26) % 26 = 3, digitShift = ((3 % 10) + 10) % 10 = 3.'},
+                {idx: 0, metric1: 'N', metric2: "'K' -> 'N'", endNumeric: 4, wordIndex: 2, statuses: ['✓ N (75->78)', 'Waiting', 'Waiting', 'Waiting'], note: "Char 'K' is uppercase: base='A', ('K'-'A'+3)%26 = (10+3)%26 = 13 -> 'A'+13 = 'N'."},
+                {idx: 1, metric1: 'Ndslo', metric2: "apil -> dslo", endNumeric: 4, wordIndex: 3, statuses: ['✓ N', '✓ dslo', 'Waiting', 'Waiting'], note: "Lowercase 'a','p','i','l' shift on the a..z wheel (mod 26) -> 'd','s','l','o'."},
+                {idx: 2, metric1: 'Ndslo@', metric2: "'@' unchanged", endNumeric: 6, wordIndex: 2, statuses: ['✓ N', '✓ dslo', '✓ Kept @', 'Waiting'], note: "Char '@' is neither letter nor digit -> keep '@' untouched so password special-symbol policy remains intact."},
+                {idx: 3, metric1: 'Ndslo@5359', metric2: "2026 -> 5359", endNumeric: 5, wordIndex: 4, statuses: ['✓ N', '✓ dslo', '✓ Kept @', '✓ 5359 (Done)'], note: "Digits '2','0','2','6' rotate mod 10 (+3) -> '5','3','5','9'. Final encrypted result: Ndslo@5359!"}
+            ],
+            coreTitle: 'Core ASCII Shift Loop',
+            coreCaption: 'Core Intelligence (Safe Modulo Dial Rotation)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'BufferedReader Competitive Java',
+            complexity: 'Complexity: O(n) time · O(n) space',
+            defaultDictIdx: 3,
+            syntaxRows: [
+                {syntax: '((k % 26) + 26) % 26', human: 'Normalize positive & negative shifts cleanly', coreMatch: '% 26'},
+                {syntax: '((k % 10) + 10) % 10', human: 'Normalize 0–9 decimal dial shift', coreMatch: '% 10'},
+                {syntax: 'ch >= \'A\' && ch <= \'Z\'', human: 'Detect uppercase letter wheel', coreMatch: "'A'"},
+                {syntax: "(char) ('A' + (ch - 'A' + sa) % 26)", human: 'Rotate & wrap Z back into A', coreMatch: "(ch - 'A'"},
+                {syntax: "(char) ('0' + (ch - '0' + sd) % 10)", human: 'Rotate & wrap 9 back into 0', coreMatch: "(ch - '0'"},
+                {syntax: 'out.append(ch)', human: 'Keep special symbols untouched', coreMatch: 'out.append(ch)'}
+            ],
+            coreJavaLines: [
+                'int sa = ((k % 26) + 26) % 26, sd = ((k % 10) + 10) % 10;',
+                'StringBuilder out = new StringBuilder();',
+                'for (char ch : pwd.toCharArray()) {',
+                '    if (ch >= \'A\' && ch <= \'Z\') out.append((char) (\'A\' + (ch - \'A\' + sa) % 26));',
+                '    else if (ch >= \'a\' && ch <= \'z\') out.append((char) (\'a\' + (ch - \'a\' + sa) % 26));',
+                '    else if (ch >= \'0\' && ch <= \'9\') out.append((char) (\'0\' + (ch - \'0\' + sd) % 10));',
+                '    else out.append(ch);',
+                '}'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        String pwd = sc.nextLine();',
+                '        int k = sc.nextInt();',
+                '        int sa = ((k % 26) + 26) % 26, sd = ((k % 10) + 10) % 10;',
+                '        StringBuilder out = new StringBuilder();',
+                '        for (char ch : pwd.toCharArray()) {',
+                '            if (ch >= \'A\' && ch <= \'Z\') out.append((char) (\'A\' + (ch - \'A\' + sa) % 26));',
+                '            else if (ch >= \'a\' && ch <= \'z\') out.append((char) (\'a\' + (ch - \'a\' + sa) % 26));',
+                '            else if (ch >= \'0\' && ch <= \'9\') out.append((char) (\'0\' + (ch - \'0\' + sd) % 10));',
+                '            else out.append(ch);',
+                '        }',
+                '        System.out.println(out.toString());',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: null,
+            accuracyChecklist: [
+                'I handled shifts larger than 26 or 10 via modulo before shifting.',
+                'I normalized negative keys via ((k % m) + m) % m so decryption works too.',
+                'I kept uppercase letters uppercase and lowercase letters lowercase.',
+                'I rotated digits 0–9 modulo 10 rather than mod 26.',
+                'I preserved special symbols like @, #, $, % unchanged.',
+                'I used StringBuilder instead of repeated string concatenation in loops.',
+                'I tested wrap-around cases like Z -> B and 9 -> 1.'
+            ],
+            testScenarios: [
+                {scenario: 'Mixed case + symbol + digits (+3)', expectedText: 'Ndslo@5359', label: 'Mixed password (Kapil@2026 shift 3)', input: 'Kapil@2026\n3', expected: 'Ndslo@5359'},
+                {scenario: 'Alphabet & digit wrap-around (+2)', expectedText: 'Bgdtc1', label: 'Wrap Z->B and 9->1 (Zebra9 shift 2)', input: 'Zebra9\n2', expected: 'Bgdtc1'},
+                {scenario: 'Key larger than 26 (29)', expectedText: 'Def7', label: 'Modulo key reduction (Abc8 shift 29)', input: 'Abc8\n29', expected: 'Def7'},
+                {scenario: 'Zero shift identity', expectedText: 'Pass#123', label: 'Zero shift (Pass#123 shift 0)', input: 'Pass#123\n0', expected: 'Pass#123'},
+                {scenario: 'Negative reverse shift (-3)', expectedText: 'Kapil@2026', label: 'Decrypt shift (Ndslo@5359 shift -3)', input: 'Ndslo@5359\n-3', expected: 'Kapil@2026'},
+                {scenario: 'Symbols preserved unchanged', expectedText: '!@#$%', label: 'Symbols untouched (!@#$% shift 5)', input: '!@#$%\n5', expected: '!@#$%'},
+                {scenario: 'Wrap both lowercase y and digit 8', expectedText: 'c2', label: 'Dual wrap (y8 shift 4)', input: 'y8\n4', expected: 'c2'}
+            ],
+            reconstructHint: 'Input format: line 1 is plaintext password, line 2 is integer shift k. Rotate A-Z & a-z mod 26, digits 0-9 mod 10, keep symbols fixed.',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Password Cipher: READ · NORMALIZE (mod 26 & 10) · CLASSIFY · SHIFT · PRINT\n  const lines = input.split(/\\r?\\n/);\n  const pwd = lines[0] ?? "", k = Number((lines[1] ?? "0").trim());\n  const sa = ((k % 26) + 26) % 26, sd = ((k % 10) + 10) % 10;\n  // Transform each character and return encrypted password:\n  return pwd;\n}'
+        },
+        {
+            id: 'f05',
+            tabLabel: 'Foundation 05 · Decimal Base Converter',
+            eyebrow: 'Coding Too Simple With Kapil · Foundation 05',
+            title: 'Decimal to Hexa, Octa and Binary',
+            lede: 'Instead of calling three separate library shortcuts, see the universal remainder-division pattern: one 6-line function handles base 16, base 8, and base 2 cleanly—even for zero.',
+            analogyEyebrow: '1. Forget the code · Understand repeated division',
+            analogySub: 'Divide by base · Collect remainder · Reverse order',
+            analogyDesc: 'Converting decimal 42 into Hex (base 16), Octal (base 8), or Binary (base 2) follows one exact loop: repeatedly divide by base, grab the remainder from "0123456789ABCDEF", and read your remainders bottom-to-top.',
+            fiveWords: [
+                {num: '01', word: 'GUARD', detail: 'Return "0" for zero and "INVALID" for negatives.', stepHint: 0},
+                {num: '02', word: 'MODULO', detail: 'Grab remainder rem = n % base before dividing.', stepHint: 1},
+                {num: '03', word: 'LOOKUP', detail: 'Pick digit character via "0123456789ABCDEF"[rem].', stepHint: 2},
+                {num: '04', word: 'DIVIDE', detail: 'Shrink n = n / base until quotient hits zero.', stepHint: 3},
+                {num: '05', word: 'REVERSE', detail: 'Reverse collected digits & print HEX | OCT | BIN.', stepHint: 4}
+            ],
+            dryRunTitle: 'Become the number converter (Convert decimal 42 across all 3 bases)',
+            metric1Label: 'Formatted output',
+            metric2Label: 'Active base conversion',
+            items: [
+                {id: '00', start: 0, end: 2, rangeLabel: 'Guard 0', barLabel: 'n == 0 -> "0"'},
+                {id: '16', start: 0, end: 6, rangeLabel: 'Base 16', barLabel: '42 -> 2A (Hex)'},
+                {id: '08', start: 0, end: 7, rangeLabel: 'Base 8', barLabel: '42 -> 52 (Octal)'},
+                {id: '02', start: 0, end: 10, rangeLabel: 'Base 2', barLabel: '42 -> 101010 (Bin)'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: 'Ready', metric2: 'n = 42 decimal', endNumeric: null, wordIndex: 0, statuses: ['Check >= 0', 'Base 16', 'Base 8', 'Base 2'], note: 'Input n = 42. Check non-negative guard first, then call the exact same toBase(42, base) helper for 16, 8, and 2.'},
+                {idx: 0, metric1: 'Valid (>0)', metric2: '42 >= 0 safe', endNumeric: 2, wordIndex: 0, statuses: ['✓ n >= 0', 'Pending', 'Pending', 'Pending'], note: 'Guard passes (42 >= 0). Remember: if n were 0, our loop wouldn\'t execute unless we explicitly return "0".'},
+                {idx: 1, metric1: '2A | ? | ?', metric2: 'Hex: 42%16=10(A), 2', endNumeric: 6, wordIndex: 2, statuses: ['✓ n >= 0', '✓ 2A (Hex)', 'Pending', 'Pending'], note: 'Base 16: 42 % 16 = 10 -> DIGITS[10]=\'A\', n=2; 2 % 16 = 2 -> \'2\', n=0. Reversed remainders: "2A".'},
+                {idx: 2, metric1: '2A | 52 | ?', metric2: 'Oct: 42%8=2, 5%8=5', endNumeric: 7, wordIndex: 3, statuses: ['✓ n >= 0', '✓ 2A (Hex)', '✓ 52 (Oct)', 'Pending'], note: 'Base 8: 42 % 8 = 2, n=5; 5 % 8 = 5, n=0. Reversed remainders: "52".'},
+                {idx: 3, metric1: '2A | 52 | 101010', metric2: 'Bin: 6 divisions', endNumeric: 10, wordIndex: 4, statuses: ['✓ n >= 0', '✓ 2A (Hex)', '✓ 52 (Oct)', '✓ 101010 (Bin)'], note: 'Base 2: remainders 0,1,0,1,0,1 reversed -> "101010". Combined output: "2A | 52 | 101010".'}
+            ],
+            coreTitle: 'Universal toBase(n, base)',
+            coreCaption: 'Core Intelligence (Single loop for Hex, Oct, Bin)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'BufferedReader Competitive Java',
+            complexity: 'Complexity: O(log n) time · O(log n) space',
+            defaultDictIdx: 2,
+            syntaxRows: [
+                {syntax: 'if (n == 0) return "0";', human: 'Handle zero explicitly before loop', coreMatch: 'n == 0'},
+                {syntax: '"0123456789ABCDEF"', human: 'Map remainder 10..15 to A..F', coreMatch: '0123456789ABCDEF'},
+                {syntax: 'sb.append(DIGITS.charAt((int) (n % base)))', human: 'Append current remainder digit', coreMatch: 'n % base'},
+                {syntax: 'n /= base;', human: 'Reduce number by integer division', coreMatch: 'n /= base'},
+                {syntax: 'sb.reverse().toString()', human: 'Flip bottom-to-top remainder order', coreMatch: 'reverse()'},
+                {syntax: 'toBase(n, 16) + " | " + ...', human: 'Format HEX | OCT | BIN cleanly', coreMatch: 'toBase(n, 16)'}
+            ],
+            coreJavaLines: [
+                'static String toBase(long n, int base) {',
+                '    if (n == 0) return "0";',
+                '    final String DIGITS = "0123456789ABCDEF";',
+                '    StringBuilder sb = new StringBuilder();',
+                '    while (n > 0) {',
+                '        sb.append(DIGITS.charAt((int) (n % base)));',
+                '        n /= base;',
+                '    }',
+                '    return sb.reverse().toString();',
+                '}'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    static String toBase(long n, int base) {',
+                '        if (n == 0) return "0";',
+                '        final String DIGITS = "0123456789ABCDEF";',
+                '        StringBuilder sb = new StringBuilder();',
+                '        while (n > 0) {',
+                '            sb.append(DIGITS.charAt((int) (n % base)));',
+                '            n /= base;',
+                '        }',
+                '        return sb.reverse().toString();',
+                '    }',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        long n = sc.nextLong();',
+                '        if (n < 0) { System.out.println("INVALID"); return; }',
+                '        System.out.println(toBase(n, 16) + " | " + toBase(n, 8) + " | " + toBase(n, 2));',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: null,
+            accuracyChecklist: [
+                'I handled n == 0 explicitly so it outputs "0 | 0 | 0" instead of empty.',
+                'I guarded negative inputs (n < 0) to print INVALID.',
+                'I used uppercase A–F for hexadecimal remainders 10–15.',
+                'I used integer division (Math.floor in JS / long div in Java).',
+                'I reversed the collected remainder digits before returning.',
+                'I formatted output strictly as "HEX | OCT | BIN".',
+                'I tested both 0 and 16 / 255 / 4095 boundaries.'
+            ],
+            testScenarios: [
+                {scenario: 'Zero boundary (0)', expectedText: '0 | 0 | 0', label: 'Zero input (0)', input: '0', expected: '0 | 0 | 0'},
+                {scenario: 'Byte max (255)', expectedText: 'FF | 377 | 11111111', label: 'Full byte (255)', input: '255', expected: 'FF | 377 | 11111111'},
+                {scenario: 'Dry-run sample (42)', expectedText: '2A | 52 | 101010', label: 'Standard trace (42)', input: '42', expected: '2A | 52 | 101010'},
+                {scenario: 'Power of 16 boundary (16)', expectedText: '10 | 20 | 10000', label: 'Base carry (16)', input: '16', expected: '10 | 20 | 10000'},
+                {scenario: 'Hex letter start (10)', expectedText: 'A | 12 | 1010', label: 'First hex letter (10)', input: '10', expected: 'A | 12 | 1010'},
+                {scenario: 'Triple F (4095)', expectedText: 'FFF | 7777 | 111111111111', label: '12-bit max (4095)', input: '4095', expected: 'FFF | 7777 | 111111111111'},
+                {scenario: 'Negative guard (-7)', expectedText: 'INVALID', label: 'Negative number (-7)', input: '-7', expected: 'INVALID'}
+            ],
+            reconstructHint: 'Input format: single integer n. Return "INVALID" if n < 0, otherwise return "<HEX> | <OCT> | <BIN>" with uppercase A–F.',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Base Converter: GUARD (>=0) · MODULO (% base) · LOOKUP · DIVIDE · REVERSE\n  const n = Number(input.trim());\n  if (!Number.isInteger(n) || n < 0) return "INVALID";\n  const DIGITS = "0123456789ABCDEF";\n  // Write toBase(val, base) using repeated division and return HEX | OCT | BIN:\n  return "0 | 0 | 0";\n}'
+        },
+        {
             id: 'ep001',
             tabLabel: 'Episode 001 · Activity Selection',
             eyebrow: 'Coding Too Simple With Kapil · Episode 001',
@@ -2806,7 +3341,7 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
     ];
 
     const epPrefKey = 'jiet.cts.episode';
-    let activeEpisodeId = episodes.some(e => e.id === read(epPrefKey)) ? read(epPrefKey) : 'ep001';
+    let activeEpisodeId = episodes.some(e => e.id === read(epPrefKey)) ? read(epPrefKey) : 'f01';
 
     const drawEpisode = () => {
         const ep = episodes.find(e => e.id === activeEpisodeId) || episodes[0];

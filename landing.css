@@ -811,7 +811,8 @@
 @media (max-width: 680px) {
   .cts-words-grid, .cts-stages-grid, .cts-metrics-pair { grid-template-columns: 1fr; }
   .cts-timeline-axis { display: none; }
-  .cts-act-row { grid-template-columns: 24px 52px minmax(0, 1fr) 76px; gap: 6px; padding: 8px; }
+  .cts-act-row { grid-template-columns: 30px 60px minmax(0, 1fr) 82px; gap: 6px; padding: 8px; }
+  .cts-act-id, .cts-act-range { overflow-wrap: anywhere; font-size: .78rem; }
 }
 
 
