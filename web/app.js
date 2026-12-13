@@ -1038,7 +1038,7 @@ function drawHome() {
             '</div>' +
         '</section>' +
         '<section class="wrap landing-split">' +
-            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Episodes 001–002 · Coding Too Simple</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
+            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Episodes 001–003 · Coding Too Simple</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
             '<div class="landing-stat-card"><strong>42</strong><span>Interactive coding, cyber &amp; DSA modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
@@ -2628,6 +2628,155 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
             ],
             reconstructHint: 'Input format: integer n followed by n pairs (arrival, stoppageDuration). Compute departure = arrival + stoppage, sort both arrays, and return maxPlatforms as a string.',
             reconstructionStarter: 'function solve(input) {\n  // Reconstruct Minimum Platforms: READ (dep = a + b) · SORT · COMPARE (arr <= dep) · UPDATE · PRINT\n  const nums = input.trim().split(/\\s+/).map(Number);\n  if (!nums.length || nums[0] <= 0) return "0";\n  const n = nums[0];\n  const arrival = [], departure = [];\n  for (let k = 0; k < n; k++) {\n    const a = nums[1 + 2 * k], b = nums[2 + 2 * k];\n    arrival.push(a);\n    departure.push(a + b);\n  }\n  // Complete sorting & the two-pointer sweep below:\n  return "0";\n}'
+        },
+        {
+            id: 'ep003',
+            tabLabel: 'Episode 003 · Max Digit Swap',
+            eyebrow: 'Coding Too Simple With Kapil · Episode 003',
+            title: 'Maximize Number by Swapping Two Digits Once',
+            lede: 'With only one swap allowed, greedily upgrade the leftmost possible digit using the largest digit located strictly to its right—always choosing its rightmost occurrence.',
+            analogyEyebrow: '1. Forget the code · Understand the digit upgrade',
+            analogySub: 'Last occurrence · Leftmost upgrade · Single swap',
+            analogyDesc: 'Read a number from left to right. Every position wants the biggest digit (9 down to d+1) that still sits farther right—and picking the rightmost copy ensures the smaller digit lands as far right as possible.',
+            fiveWords: [
+                {num: '01', word: 'RECORD', detail: 'Save the last index last[d] where each digit 0–9 appears.', stepHint: 0},
+                {num: '02', word: 'SCAN', detail: 'Walk digits left-to-right from i = 0 to length - 1.', stepHint: 1},
+                {num: '03', word: 'SEARCH', detail: 'Try candidate digits d from 9 down to currentDigit + 1.', stepHint: 2},
+                {num: '04', word: 'SWAP', detail: 'When last[d] > i, swap digits[i] with digits[last[d]] and exit.', stepHint: 3},
+                {num: '05', word: 'PRINT', detail: 'Print the swapped number—or original num if already optimal.', stepHint: 4}
+            ],
+            dryRunTitle: 'Become the digit optimizer (Trace 98368 with one swap)',
+            metric1Label: 'Number state',
+            metric2Label: 'Cursor & target digit',
+            items: [
+                {id: 'i=0', start: 0, end: 9, rangeLabel: 'digit 9', barLabel: '9 (last=0)'},
+                {id: 'i=1', start: 0, end: 8, rangeLabel: 'digit 8', barLabel: '8'},
+                {id: 'i=2', start: 0, end: 3, rangeLabel: 'digit 3', barLabel: '3 (last=2)'},
+                {id: 'i=3', start: 0, end: 6, rangeLabel: 'digit 6', barLabel: '6 (last=3)'},
+                {id: 'i=4', start: 0, end: 8, rangeLabel: 'digit 8', barLabel: '8 (last=4)'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: '98368', metric2: 'Build last[10]', endNumeric: null, wordIndex: 0, statuses: ['last[9]=0', 'Wait', 'last[3]=2', 'last[6]=3', 'last[8]=4'], note: 'Record the last index of each digit: last[9]=0, last[3]=2, last[6]=3, last[8]=4. Now scan from the leftmost index i = 0.'},
+                {idx: 0, metric1: '98368', metric2: 'i=0 · digit 9', endNumeric: 9, wordIndex: 1, statuses: ['✓ Already max', 'Waiting', 'Waiting', 'Waiting', 'Waiting'], note: 'Inspect i=0 (digit 9): loop for d = 9; d > 9 stops immediately—9 cannot be improved. Move to i = 1.'},
+                {idx: 1, metric1: '98368', metric2: 'i=1 · try d=9', endNumeric: 8, wordIndex: 2, statuses: ['× last[9]=0<=1', '✓ Keep 8', 'Waiting', 'Waiting', 'Waiting'], note: 'Inspect i=1 (digit 8): only d = 9 > 8, but last[9] = 0 is NOT > 1 (lies to the left!). Skip swap and move to i = 2.'},
+                {idx: 2, metric1: '98368', metric2: 'i=2 · d=8 (>3)', endNumeric: 3, wordIndex: 3, statuses: ['× last[9]=0<=2', 'Keep 8', '✓ Swap i=2', '6', '✓ j=last[8]=4'], note: 'Inspect i=2 (digit 3): d=9 skips (last[9]=0<=2), d=8 matches because last[8]=4 > 2! Rightmost 8 wins over index 1.'},
+                {idx: 4, metric1: '98863', metric2: 'Swapped & Return', endNumeric: 8, wordIndex: 4, statuses: ['9', '8', '✓ Now 8', '6', '✓ Now 3'], note: 'Swap digits[2] (3) and digits[4] (8) -> print 98863 and return immediately! Only 1 swap performed.'}
+            ],
+            coreTitle: 'Greedy Swap Core',
+            coreCaption: 'Core Intelligence (Earliest Upgrade + Last Occurrence)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'Original BufferedReader Java Solution',
+            complexity: 'Complexity: O(n) time · O(1) space (10 digits)',
+            defaultDictIdx: 5,
+            syntaxRows: [
+                {syntax: 'num.toCharArray()', human: 'Split number string into editable digits', coreMatch: 'toCharArray'},
+                {syntax: 'int[] last = new int[10];', human: 'Track last position of digits 0–9', coreMatch: 'int[] last'},
+                {syntax: "last[digits[i] - '0'] = i;", human: 'Save rightmost occurrence index', coreMatch: "last[digits[i] - '0']"},
+                {syntax: "int currentDigit = digits[i] - '0';", human: 'Read left-to-right digit value', coreMatch: 'currentDigit'},
+                {syntax: 'for (int d = 9; d > currentDigit; d--)', human: 'Check largest upgrade digit first', coreMatch: 'int d = 9'},
+                {syntax: 'if (last[d] > i)', human: 'Ensure larger digit sits to the right', coreMatch: 'last[d] > i'},
+                {syntax: 'int j = last[d];', human: 'Pick rightmost copy to push small digit far right', coreMatch: 'int j = last[d]'},
+                {syntax: 'digits[i] = digits[j]; ... return;', human: 'Perform exactly one swap and stop', coreMatch: 'digits[i] = digits[j]'},
+                {syntax: 'System.out.println(num);', human: 'Already optimal; return original number', coreMatch: 'System.out.println(num)'}
+            ],
+            coreJavaLines: [
+                'for (int i = 0; i < digits.length; i++) {',
+                "    int currentDigit = digits[i] - '0';",
+                '    for (int d = 9; d > currentDigit; d--) {',
+                '        if (last[d] > i) {',
+                '            int j = last[d];',
+                '            char temp = digits[i];',
+                '            digits[i] = digits[j];',
+                '            digits[j] = temp;',
+                '            System.out.println(new String(digits));',
+                '            return;',
+                '        }',
+                '    }',
+                '}'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        String num = sc.next().trim();',
+                '        char[] digits = num.toCharArray();',
+                '        int[] last = new int[10];',
+                '        Arrays.fill(last, -1);',
+                '        for (int i = 0; i < digits.length; i++) {',
+                "            last[digits[i] - '0'] = i;",
+                '        }',
+                '        for (int i = 0; i < digits.length; i++) {',
+                "            int currentDigit = digits[i] - '0';",
+                '            for (int d = 9; d > currentDigit; d--) {',
+                '                if (last[d] > i) {',
+                '                    int j = last[d];',
+                '                    char temp = digits[i];',
+                '                    digits[i] = digits[j];',
+                '                    digits[j] = temp;',
+                '                    System.out.println(new String(digits));',
+                '                    return;',
+                '                }',
+                '            }',
+                '        }',
+                '        System.out.println(num);',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: [
+                'import java.io.*;',
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    public static void main(String[] args) throws IOException {',
+                '        BufferedReader br = new BufferedReader(',
+                '            new InputStreamReader(System.in)',
+                '        );',
+                '        String num = br.readLine().trim();',
+                '        char[] digits = num.toCharArray();',
+                '        int[] last = new int[10];',
+                '        Arrays.fill(last, -1);',
+                '        for (int i = 0; i < digits.length; i++) {',
+                "            last[digits[i] - '0'] = i;",
+                '        }',
+                '        for (int i = 0; i < digits.length; i++) {',
+                "            int currentDigit = digits[i] - '0';",
+                '            for (int d = 9; d > currentDigit; d--) {',
+                '                if (last[d] > i) {',
+                '                    int j = last[d];',
+                '                    char temp = digits[i];',
+                '                    digits[i] = digits[j];',
+                '                    digits[j] = temp;',
+                '                    System.out.println(new String(digits));',
+                '                    return;',
+                '                }',
+                '            }',
+                '        }',
+                '        System.out.println(num);',
+                '    }',
+                '}'
+            ],
+            accuracyChecklist: [
+                'I read the number as a String/char[] instead of overflow-prone int.',
+                'I initialized last[0..9] to -1 before recording digit indices.',
+                'I recorded the LAST (rightmost) index of each digit, never the first.',
+                'I scanned position i from 0 onward so the earliest place upgrades first.',
+                'I tested candidate digits d downward from 9 down to currentDigit + 1.',
+                'I checked last[d] > i strictly before performing the swap.',
+                'I returned immediately after one swap and handled no-swap optimal numbers.'
+            ],
+            testScenarios: [
+                {scenario: 'Already descending (9876)', expectedText: '9876 (no swap needed)', label: 'Optimal descending digits (9876)', input: '9876', expected: '9876'},
+                {scenario: 'Duplicate max digit trap (1993)', expectedText: '9913 (not 9193)', label: 'Duplicate best digit trap (1993)', input: '1993', expected: '9913'},
+                {scenario: 'Standard upgrade at index 0 (2736)', expectedText: '7236', label: 'Simple swap (2736)', input: '2736', expected: '7236'},
+                {scenario: 'Episode 003 dry-run trace (98368)', expectedText: '98863', label: 'Mid-string swap (98368)', input: '98368', expected: '98863'},
+                {scenario: 'Single digit (7)', expectedText: '7', label: 'Single digit (7)', input: '7', expected: '7'},
+                {scenario: 'All identical digits (5555)', expectedText: '5555', label: 'Repeated identical digits (5555)', input: '5555', expected: '5555'},
+                {scenario: 'Trailing peak across zeros (100009)', expectedText: '900001', label: 'Large span swap across zeros (100009)', input: '100009', expected: '900001'}
+            ],
+            reconstructHint: 'Input format: a non-negative integer string num. Perform at most one digit swap to maximize the value and return the resulting numeric string.',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Max Digit Swap: RECORD (last[0..9]) · SCAN (left->right) · SEARCH (9->d+1) · SWAP · PRINT\n  const num = input.trim();\n  const digits = num.split("");\n  const last = Array(10).fill(-1);\n  for (let i = 0; i < digits.length; i++) last[Number(digits[i])] = i;\n  // Scan earliest position i and swap with largest rightmost digit d > digits[i]:\n  return num;\n}'
         }
     ];
 
@@ -2813,12 +2962,14 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
             document.querySelector('#cts-activity-rows').innerHTML = ep.items.map((act, i) => {
                 const status = st.statuses[i], isCur = st.idx === i;
                 const cls = status.startsWith('✓') ? 'is-selected' : status.startsWith('×') ? 'is-conflict' : '';
+                const rangeText = act.rangeLabel || ('[' + act.start + ', ' + act.end + ']');
+                const barText = act.barLabel || (act.start + '–' + act.end);
                 return '<div class="cts-act-row ' + cls + (isCur ? ' is-current' : '') + '">' +
                     '<span class="cts-act-id">' + act.id + '</span>' +
-                    '<span class="cts-act-range">[' + act.start + ', ' + act.end + ']</span>' +
+                    '<span class="cts-act-range">' + escape(rangeText) + '</span>' +
                     '<div class="cts-act-track">' +
                         (st.endNumeric !== null ? '<div class="cts-avail-line" style="left:' + (st.endNumeric / 10) * 100 + '%"></div>' : '') +
-                        '<div class="cts-act-bar" style="left:' + (act.start / 10) * 100 + '%;width:' + ((act.end - act.start) / 10) * 100 + '%">' + act.start + '–' + act.end + '</div>' +
+                        '<div class="cts-act-bar" style="left:' + (act.start / 10) * 100 + '%;width:' + ((act.end - act.start) / 10) * 100 + '%">' + escape(barText) + '</div>' +
                     '</div>' +
                     '<span class="cts-act-decision">' + escape(status) + '</span>' +
                 '</div>';
