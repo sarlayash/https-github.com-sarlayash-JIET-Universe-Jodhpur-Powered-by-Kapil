@@ -1,6 +1,7 @@
 
 import {istDate, titles, topics, dayCurriculum, upcomingDayPacks} from './schedule.js';
 import {aptitudeBridges, softSkillBridges, cyberSecurityBridges} from './aptitude-studio.js';
+import {renderCodingTooSimple, CTS_PDF_PATH} from './coding-simple.js';
 
 const main = document.querySelector('#main');
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -24,7 +25,7 @@ const now = () => new Date(Date.now()+serverOffset);
 const istHourNow = () => Number(istHourClock.format(now()));
 const isPortalOpen = () => { const h = istHourNow(); return h >= 8 && h < 20; };
 const padDay = n => String(n).padStart(2, '0');
-const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#roadmap','#aptitude','#soft-skills','#cyber','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
+const route = () => /^#lesson(?:\/\d+)?$/.test(location.hash) || /^#quiz\/(?:pre|post)\/\d+$/.test(location.hash) || ['#roadmap','#simple-coding','#aptitude','#soft-skills','#cyber','#path','#placements','#visual-lab','#rewards','#admin','#profile','#wheel','#notifications'].includes(location.hash) ? location.hash : '#home';
 
 
 const googlePortal = 'https://sarlayash.github.io/https-github.com-sarlayash-JIET-Universe-Jodhpur-Powered-by-Kapil/';
@@ -579,7 +580,7 @@ const capstones = [
     {project:'Consolidating Meeting Time Slots',pattern:'Interval merging',objective:'Produce a clean calendar with overlapping slots consolidated.',contract:'Start/end pairs. Touching intervals are merged.',evidence:'Show the merged timeline and test empty, nested, touching, unsorted and disjoint slots.'},
     {project:'Equal Stack Sum Game',pattern:'Greedy tallest-stack reduction',objective:'Make three stacks equal by removing from the top.',contract:'Three stacks of positive heights. Return the greatest equal sum.',evidence:'Show each reduction and test already-equal, one empty stack, repeated heights, ties and long stacks.'}
 ];
-const handbookLinks = '<div class="handbook-links"><button type="button" class="secondary" data-handbook="activity">Download activity handbook</button><button type="button" class="secondary" data-handbook="capstone">Download capstone handbook</button></div>';
+const handbookLinks = '<div class="handbook-links"><button type="button" class="secondary" data-handbook="activity">Download activity handbook</button><button type="button" class="secondary" data-handbook="capstone">Download capstone handbook</button><a class="button" href="#simple-coding">Open Episode 001 Interactive Guide</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div>';
 const handbookPanel = '<section class="report-panel handbook-panel"><div class="panel-heading"><div><p class="eyebrow">Imported learning evidence</p><h3>Greedy Algorithms command centre</h3></div><span class="report-chip">Study guides ready</span></div><div class="kpi-row"><div class="kpi"><strong>SCAN</strong><span>Sort · Compare · Accept · Next</span></div><div class="kpi"><strong>12</strong><span>Placement capstones</span></div><div class="kpi"><strong>100</strong><span>Marks per capstone</span></div><div class="kpi"><strong>6</strong><span>Activity edge cases</span></div></div><div class="handbook-grid"><article><p class="eyebrow">Activity Selection Handbook</p><h4>Seven decisions, one strategy</h4><p>Maximise compatible activities by sorting on finish time, accepting when <code>start ≥ lastEnd</code>, and updating the resource only after acceptance.</p><div class="scan-strip"><span>1 Objective</span><span>2 Sort</span><span>3 Compare</span><span>4 Accept</span><span>5 Update</span></div><p class="where">Includes the A → C → D → F dry run, exchange argument, common traps, Java revision poster and six practice cases.</p></article><article><p class="eyebrow">Placement Capstone Handbook</p><h4>From pattern to portfolio evidence</h4><p>Twelve realistic projects cover activity selection, interval partitioning, deadlines, fractional knapsack, MST, shortest paths, Huffman, optimal merge, two pointers and interval covering.</p><div class="capstone-mini-list">'+capstones.slice(0,5).map((item,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b>'+escape(item.project)+'</span>').join('')+'</div><p class="where">Every brief includes an input/output contract, acceptance tests, AI mentor prompts and viva questions.</p></article></div>'+handbookLinks+'</section>';
 
 async function sync() {
@@ -1037,7 +1038,7 @@ function drawHome() {
             '</div>' +
         '</section>' +
         '<section class="wrap landing-split">' +
-            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Aptitude teaches you the mathematical shortcut. Strings teach you clear human communication. Cyber Security teaches defensive rigor. Algorithms unify all three.”</blockquote><span>Kapil Narula · Aptitude To Algorithm</span></div>' +
+            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Episode 001 · Coding Too Simple</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
             '<div class="landing-stat-card"><strong>42</strong><span>Interactive coding, cyber &amp; DSA modules</span><strong>Daily</strong><span>Automated IST notifications &amp; emails</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
@@ -2374,6 +2375,7 @@ async function render() {
     }
     if (current==='#home') { drawHome(); return; }
     if (current==='#roadmap') { drawRoadmap(); return; }
+    if (current==='#simple-coding') { renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptCases, renderTestResultGrid}); return; }
     if (current==='#aptitude') { drawAptitudeStudio(); return; }
     if (current==='#soft-skills') { drawSoftSkillsStudio(); return; }
     if (current==='#cyber') { drawCyberStudio(); return; }

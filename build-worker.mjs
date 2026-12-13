@@ -5,7 +5,7 @@ const webDir = new URL('./web/',import.meta.url);
 const path = new URL('./dist/',import.meta.url);
 const staticPublicFiles = [
     'index.html','style.css','powerbi.css','gmail.css','landing.css',
-    'app.js','aptitude-studio.js','schedule.js','js-runner.html','sw.js','manifest.webmanifest'
+    'app.js','aptitude-studio.js','coding-simple.js','schedule.js','js-runner.html','sw.js','manifest.webmanifest'
 ];
 try {
     await access(webDir);
@@ -16,6 +16,11 @@ try {
     }
     await cp(new URL('assets/',webDir),new URL('assets/',rootDir),{recursive:true,force:true});
     await cp(new URL('handbooks/',webDir),new URL('handbooks/',rootDir),{recursive:true,force:true});
+    try {
+        const aistudioSrc = new URL('./public/assets/aistudio/', import.meta.url);
+        await cp(aistudioSrc, new URL('assets/aistudio/', path), {recursive:true, force:true});
+        await cp(aistudioSrc, new URL('assets/aistudio/', rootDir), {recursive:true, force:true});
+    } catch {}
     await writeFile(new URL('.nojekyll',rootDir),'');
 } catch {}
 
@@ -29,6 +34,7 @@ const entries = [
     ['/landing.css','landing.css','text/css; charset=utf-8'],
     ['/app.js','app.js','text/javascript; charset=utf-8'],
     ['/aptitude-studio.js','aptitude-studio.js','text/javascript; charset=utf-8'],
+    ['/coding-simple.js','coding-simple.js','text/javascript; charset=utf-8'],
     ['/schedule.js','schedule.js','text/javascript; charset=utf-8'],
     ['/js-runner.html','js-runner.html','text/html; charset=utf-8'],
     ['/sw.js','sw.js','text/javascript; charset=utf-8'],
@@ -44,7 +50,8 @@ const entries = [
     ['/assets/visual-morning-real.jpg','assets/visual-morning-real.jpg','image/jpeg'],
     ['/assets/visual-shopping-real.jpg','assets/visual-shopping-real.jpg','image/jpeg'],
     ['/assets/visual-campus-real.jpg','assets/visual-campus-real.jpg','image/jpeg'],
-    ['/assets/visual-campus.png','assets/visual-campus.png','image/png']
+    ['/assets/visual-campus.png','assets/visual-campus.png','image/png'],
+    ['/assets/aistudio/Coding_Too_Simple_With_Kapil_a3b768cc.pdf','assets/aistudio/Coding_Too_Simple_With_Kapil_a3b768cc.pdf','application/pdf']
 ];
 const assets = {};
 for (const [route,file,type] of entries) {
