@@ -1,7 +1,7 @@
 
-const cacheName='jiet-learning-shell-2026-12-12-v31';
+const cacheName='jiet-learning-shell-2026-12-13-v32';
 const shell=['index.html','app.js','aptitude-studio.js','schedule.js','js-runner.html','style.css','powerbi.css','gmail.css','landing.css','manifest.webmanifest',
-    'assets/hero.jpg','assets/jodhpur.jpg','assets/aptitude-studio.jpg','assets/communication-bridge.jpg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png','assets/visual-morning-real.jpg','assets/visual-shopping-real.jpg','assets/visual-campus-real.jpg','assets/visual-campus.png','assets/aistudio/Coding_Too_Simple_With_Kapil_a3b768cc.pdf'];
+    'assets/hero.jpg','assets/jodhpur.jpg','assets/aptitude-studio.jpg','assets/communication-bridge.jpg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png','assets/visual-morning-real.jpg','assets/visual-shopping-real.jpg','assets/visual-campus-real.jpg','assets/visual-deadlines-real.jpg','assets/visual-platforms-real.jpg','assets/visual-network-real.jpg','assets/visual-campus.png','assets/aistudio/Coding_Too_Simple_With_Kapil_a3b768cc.pdf'];
 const root=new URL('./',self.location.href);
 const address=file=>new URL(file,root).href;
 const allowed=new Set(shell.map(address));

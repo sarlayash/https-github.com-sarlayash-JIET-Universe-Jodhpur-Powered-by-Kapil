@@ -49,6 +49,9 @@ const entries = [
     ['/assets/visual-morning-real.jpg','assets/visual-morning-real.jpg','image/jpeg'],
     ['/assets/visual-shopping-real.jpg','assets/visual-shopping-real.jpg','image/jpeg'],
     ['/assets/visual-campus-real.jpg','assets/visual-campus-real.jpg','image/jpeg'],
+    ['/assets/visual-deadlines-real.jpg','assets/visual-deadlines-real.jpg','image/jpeg'],
+    ['/assets/visual-platforms-real.jpg','assets/visual-platforms-real.jpg','image/jpeg'],
+    ['/assets/visual-network-real.jpg','assets/visual-network-real.jpg','image/jpeg'],
     ['/assets/visual-campus.png','assets/visual-campus.png','image/png'],
     ['/assets/aistudio/Coding_Too_Simple_With_Kapil_a3b768cc.pdf','assets/aistudio/Coding_Too_Simple_With_Kapil_a3b768cc.pdf','application/pdf']
 ];
