@@ -2479,23 +2479,7 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
                     '<p class="lede">Understand More. Memorize Less. Code With Confidence. Develop the ability to write logically correct, syntactically correct, and test-case-ready programs independently.</p>' +
                     '<blockquote class="cts-philosophy">“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote>' +
                 '</div>' +
-                '<div class="cts-pdf-actions">' +
-                    '<p class="eyebrow">Official Series Guide (8 Pages)</p>' +
-                    '<p class="where">Keep the full Episode 001 visual handbook open beside your workspace or download a local copy.</p>' +
-                    '<div class="toolbar">' +
-                        '<a class="button" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a>' +
-                        '<a class="button secondary" href="' + CTS_PDF_PATH + '" target="_blank" rel="noopener">Open PDF in New Tab</a>' +
-                        '<button type="button" class="secondary" id="cts-toggle-pdf">View PDF Inline</button>' +
-                    '</div>' +
-                '</div>' +
             '</div>' +
-            '<section class="card cts-pdf-viewer" id="cts-pdf-viewer" hidden>' +
-                '<div class="studio-box-head">' +
-                    '<h3>Coding Too Simple With Kapil · Embedded PDF Guide</h3>' +
-                    '<button type="button" class="secondary" id="cts-close-pdf">Hide PDF Viewer</button>' +
-                '</div>' +
-                '<div id="cts-pdf-mount"></div>' +
-            '</section>' +
             '<section class="card cts-section">' +
                 '<div class="studio-box-head">' +
                     '<div><p class="eyebrow">1. Forget the code · Understand the situation</p><h3>Remember just five English words</h3></div>' +
@@ -2608,20 +2592,6 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
                 '</tbody></table></div>' +
             '</section>' +
         '</section>';
-
-    const pdfViewer = document.querySelector('#cts-pdf-viewer');
-    const pdfMount = document.querySelector('#cts-pdf-mount');
-    const togglePdfBtn = document.querySelector('#cts-toggle-pdf');
-    const openPdfViewer = show => {
-        if (!pdfViewer || !pdfMount) return;
-        pdfViewer.hidden = !show;
-        if (show && !pdfMount.firstElementChild) {
-            pdfMount.innerHTML = '<iframe class="cts-pdf-frame" src="' + CTS_PDF_PATH + '" title="Coding Too Simple With Kapil Episode 001 PDF"></iframe>';
-        }
-        if (togglePdfBtn) togglePdfBtn.textContent = show ? 'Hide Inline PDF' : 'View PDF Inline';
-    };
-    togglePdfBtn?.addEventListener('click', () => openPdfViewer(pdfViewer.hidden));
-    document.querySelector('#cts-close-pdf')?.addEventListener('click', () => openPdfViewer(false));
 
     let stepIdx = 0, activeWord = 0;
     const renderWords = () => document.querySelectorAll('[data-cts-word]').forEach((btn, i) => btn.classList.toggle('is-active', i === activeWord));
