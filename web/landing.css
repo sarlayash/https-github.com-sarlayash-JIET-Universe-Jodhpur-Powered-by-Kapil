@@ -532,9 +532,18 @@
   .review-card, .review-card:nth-child(1), .review-card:nth-child(2) { grid-column: auto; }
   .review-card:last-child { grid-column: 1 / -1; }
 }
+.landing-hero-grid > *, .bridge-showcase > *, .landing-split > *, .studio-columns > *,
+.studio-problem, .studio-box, .studio-problem-head > *, .studio-box-head > *,
+.roadmap-grid > *, .visual-grid > *, .reward-summary > *, .daily-flow-grid > *,
+.upcoming-grid > *, .feature-grid > *, .placement-grid > * {
+  min-width: 0;
+}
+.filter-bar, .code-tabs, .toolbar { max-width: 100%; }
+.filter-tab, .roadmap-state-label { white-space: normal; text-align: left; }
+
 @media (max-width: 680px) {
   .landing-hero { padding: 32px 0; }
-  .bridge-showcase, .studio-problem { padding: 18px; }
+  .bridge-showcase, .studio-problem, .roadmap-day-card { padding: 16px; }
   .placement-grid, .kpi-strip, .reviews-grid { grid-template-columns: 1fr; }
   .review-card, .review-card:last-child { grid-column: auto; }
   .landing-actions .button { width: 100%; }

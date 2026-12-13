@@ -426,4 +426,62 @@ test('claimDayReward awards daily XP & badge, enforces sequential progression, a
     assert.equal(stats.dayClaims.length, 2);
 });
 
+test('js-runner.html serves isolated sandbox CSP while main portal preserves strict CSP without unsafe-eval', async () => {
+    const {DB} = await createTestDb();
+    const env = {DB};
+    const [homeRes, runnerRes] = await Promise.all([
+        worker.fetch(new Request('http://localhost:3000/'), env),
+        worker.fetch(new Request('http://localhost:3000/js-runner.html'), env)
+    ]);
+    assert.equal(homeRes.status, 200);
+    assert.equal(runnerRes.status, 200);
+    const homeCsp = homeRes.headers.get('Content-Security-Policy') || '';
+    const runnerCsp = runnerRes.headers.get('Content-Security-Policy') || '';
+    assert.equal(homeCsp.includes("'unsafe-eval'"), false);
+    assert.equal(homeCsp.includes("script-src 'self'"), true);
+    assert.equal(homeCsp.includes("frame-src 'self'"), true);
+    assert.equal(runnerCsp.includes("default-src 'none'"), true);
+    assert.equal(runnerCsp.includes("'unsafe-eval'"), true);
+    const runnerHtml = await runnerRes.text();
+    assert.match(runnerHtml, /addEventListener\('message'/);
+});
 
+test('claimDayReward awards +300 XP capstone bonus on Day 21 and totals 3300 XP across 21 consecutive IST days', async () => {
+    const {db, DB} = await createTestDb();
+    const startUtc = Date.UTC(2026, 11, 1, 4, 0, 0); // 09:30 IST Day 1
+    const learner = {uid: 'u-grad', email: 'grad@example.com', name: 'Grad Learner'};
+    db.prepare('INSERT INTO portal_learners (uid, name, email, joined_at, last_seen, locked) VALUES (?, ?, ?, ?, ?, 0)')
+        .run(learner.uid, learner.name, learner.email, startUtc, startUtc);
+
+    let lastRes = null;
+    for (let day = 1; day <= 21; day++) {
+        const ts = startUtc + (day - 1) * 86400000;
+        lastRes = await claimDayReward(DB, learner, day, ts);
+        assert.equal(lastRes.status, 201, `Expected Day ${day} to succeed`);
+        assert.equal(lastRes.payload.xpEarned, day === 21 ? 300 : 150);
+    }
+    assert.equal(lastRes.payload.awards.dayClaims.length, 21);
+    assert.equal(lastRes.payload.awards.dayXp, 3300); // 20 * 150 + 300
+    assert.match(lastRes.payload.badgeTitle, /^Day 21/);
+
+    const overflow = await claimDayReward(DB, learner, 22, startUtc + 21 * 86400000);
+    assert.equal(overflow.status, 400);
+});
+
+test('unauthenticated mutations return 401 cleanly without leaking data', async () => {
+    const {DB} = await createTestDb();
+    const env = {DB};
+    const feedbackRes = await worker.fetch(new Request('http://localhost:3000/api/feedback', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content: 5, delivery: 5, share: true, comment: 'Test'})
+    }), env);
+    assert.equal(feedbackRes.status, 401);
+
+    const dayRes = await worker.fetch(new Request('http://localhost:3000/api/day-complete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({day: 1})
+    }), env);
+    assert.equal(dayRes.status, 401);
+});

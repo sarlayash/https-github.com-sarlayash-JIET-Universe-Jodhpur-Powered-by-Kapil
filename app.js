@@ -181,7 +181,7 @@ const awards=[
     {title:'First Step',detail:'Complete 1 different DSA session',threshold:1,icon:'01',type:'Achievement badge'},
     {title:'Problem Solver',detail:'Complete 6 different DSA sessions',threshold:6,icon:'06',type:'Achievement badge'},
     {title:'Aptitude To Algorithm Completion',detail:'Complete all 12 DSA sessions',threshold:12,icon:'12',type:'Completion certificate'},
-    {title:'21-Day Mastery Graduate',detail:'Complete and claim all 21 guided days (1 day per IST day)',threshold:dayCurriculum.length,icon:'21',type:'Completion certificate',roadmapComplete:true},
+    {title:'21-Day Mastery Graduate',detail:'Complete all 21 guided days sequentially (1 day per IST day)',threshold:dayCurriculum.length,icon:'21',type:'Completion certificate',roadmapComplete:true},
     {title:'Wheel Starter',detail:'Score 4 or higher on one daily wheel',threshold:1,icon:'★',type:'Achievement badge',wheel:true},
     {title:'Wheel Champion',detail:'Score 4 or higher on five daily wheels',threshold:5,icon:'✦',type:'Achievement badge',wheel:true},
     {title:'Daily Mastery',detail:'Complete two problems, notes, the wheel and feedback today',threshold:1,icon:'◆',type:'Daily certificate',daily:true}
@@ -190,7 +190,7 @@ function evaluateDayCurriculum() {
     const solvedMap = studioSolvedMap();
     const manualMap = roadmapManualMap();
     const visualMap = visualSimMap();
-    const hasWheelDone = (() => { try { return Object.keys(localStorage).some(k => k.includes('.daily.') && Boolean(read(k))); } catch { return false; } })();
+    const hasWheelDone = (() => { try { return Object.keys(localStorage).some(k => k.includes('.daily.') && Boolean(read(k))) || (profile?.awards?.dailyMedals?.length || 0) > 0; } catch { return (profile?.awards?.dailyMedals?.length || 0) > 0; } })();
     const dayClaims = Array.isArray(profile?.awards?.dayClaims) ? profile.awards.dayClaims : [];
     const claimMap = new Map(dayClaims.map(c => [Number(c.day_num), c]));
     const today = todayKey();
@@ -579,8 +579,8 @@ const capstones = [
     {project:'Consolidating Meeting Time Slots',pattern:'Interval merging',objective:'Produce a clean calendar with overlapping slots consolidated.',contract:'Start/end pairs. Touching intervals are merged.',evidence:'Show the merged timeline and test empty, nested, touching, unsorted and disjoint slots.'},
     {project:'Equal Stack Sum Game',pattern:'Greedy tallest-stack reduction',objective:'Make three stacks equal by removing from the top.',contract:'Three stacks of positive heights. Return the greatest equal sum.',evidence:'Show each reduction and test already-equal, one empty stack, repeated heights, ties and long stacks.'}
 ];
-const handbookLinks = '<div class="handbook-links"><a class="button secondary" href="handbooks/Greedy_Activity_Selection_Handbook.pdf" download>Download activity handbook</a><a class="button secondary" href="handbooks/Greedy_Placement_Capstone_Handbook.pdf" download>Download capstone handbook</a></div>';
-const handbookPanel = '<section class="report-panel handbook-panel"><div class="panel-heading"><div><p class="eyebrow">Imported learning evidence</p><h3>Greedy Algorithms command centre</h3></div><span class="report-chip">PDF handbooks integrated</span></div><div class="kpi-row"><div class="kpi"><strong>SCAN</strong><span>Sort · Compare · Accept · Next</span></div><div class="kpi"><strong>10</strong><span>Placement capstones</span></div><div class="kpi"><strong>100</strong><span>Marks per capstone</span></div><div class="kpi"><strong>6</strong><span>Activity edge cases</span></div></div><div class="handbook-grid"><article><p class="eyebrow">Activity Selection Handbook</p><h4>Seven decisions, one strategy</h4><p>Maximise compatible activities by sorting on finish time, accepting when <code>start ≥ lastEnd</code>, and updating the resource only after acceptance.</p><div class="scan-strip"><span>1 Objective</span><span>2 Sort</span><span>3 Compare</span><span>4 Accept</span><span>5 Update</span></div><p class="where">Includes the A → C → D → F dry run, exchange argument, common traps, Java revision poster and six practice cases.</p></article><article><p class="eyebrow">Placement Capstone Handbook</p><h4>From pattern to portfolio evidence</h4><p>Ten realistic projects cover activity selection, interval partitioning, deadlines, fractional knapsack, MST, shortest paths, Huffman, optimal merge, two pointers and interval covering.</p><div class="capstone-mini-list">'+capstones.slice(0,5).map((item,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b>'+escape(item.project)+'</span>').join('')+'</div><p class="where">Every brief includes an input/output contract, acceptance tests, AI mentor prompts and viva questions.</p></article></div>'+handbookLinks+'</section>';
+const handbookLinks = '<div class="handbook-links"><button type="button" class="secondary" data-handbook="activity">Download activity handbook</button><button type="button" class="secondary" data-handbook="capstone">Download capstone handbook</button></div>';
+const handbookPanel = '<section class="report-panel handbook-panel"><div class="panel-heading"><div><p class="eyebrow">Imported learning evidence</p><h3>Greedy Algorithms command centre</h3></div><span class="report-chip">Study guides ready</span></div><div class="kpi-row"><div class="kpi"><strong>SCAN</strong><span>Sort · Compare · Accept · Next</span></div><div class="kpi"><strong>12</strong><span>Placement capstones</span></div><div class="kpi"><strong>100</strong><span>Marks per capstone</span></div><div class="kpi"><strong>6</strong><span>Activity edge cases</span></div></div><div class="handbook-grid"><article><p class="eyebrow">Activity Selection Handbook</p><h4>Seven decisions, one strategy</h4><p>Maximise compatible activities by sorting on finish time, accepting when <code>start ≥ lastEnd</code>, and updating the resource only after acceptance.</p><div class="scan-strip"><span>1 Objective</span><span>2 Sort</span><span>3 Compare</span><span>4 Accept</span><span>5 Update</span></div><p class="where">Includes the A → C → D → F dry run, exchange argument, common traps, Java revision poster and six practice cases.</p></article><article><p class="eyebrow">Placement Capstone Handbook</p><h4>From pattern to portfolio evidence</h4><p>Twelve realistic projects cover activity selection, interval partitioning, deadlines, fractional knapsack, MST, shortest paths, Huffman, optimal merge, two pointers and interval covering.</p><div class="capstone-mini-list">'+capstones.slice(0,5).map((item,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b>'+escape(item.project)+'</span>').join('')+'</div><p class="where">Every brief includes an input/output contract, acceptance tests, AI mentor prompts and viva questions.</p></article></div>'+handbookLinks+'</section>';
 
 async function sync() {
     if (location.hostname === 'sarlayash.github.io' && !read('jiet.apiOrigin')) {
@@ -1125,6 +1125,48 @@ function renderTestResultGrid(cases, results = []) {
     }).join('');
 }
 
+function runJavaScriptCases(code, cases) {
+    return new Promise((resolve, reject) => {
+        const frame = document.createElement('iframe');
+        frame.sandbox = 'allow-scripts';
+        frame.hidden = true;
+        frame.src = 'js-runner.html';
+        const runId = 'js-' + Math.random().toString(36).slice(2);
+        let settled = false;
+        const cleanup = () => {
+            removeEventListener('message', onMsg);
+            clearTimeout(timer);
+            frame.remove();
+        };
+        const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('JavaScript execution timed out after 2 seconds. Check for infinite loops.'));
+        }, 2400);
+        const onMsg = event => {
+            if (event.source !== frame.contentWindow || event.data?.id !== runId || event.data?.type !== 'run-js-result') return;
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (event.data.ok) resolve(event.data.results);
+            else reject(new Error(event.data.error || 'JavaScript execution failed.'));
+        };
+        addEventListener('message', onMsg);
+        frame.onload = () => {
+            try {
+                frame.contentWindow.postMessage({ type: 'run-js', id: runId, code, cases }, '*');
+            } catch (err) {
+                if (!settled) { settled = true; cleanup(); reject(err); }
+            }
+        };
+        frame.onerror = () => {
+            if (!settled) { settled = true; cleanup(); reject(new Error('JavaScript sandbox failed to load.')); }
+        };
+        document.body.appendChild(frame);
+    });
+}
+
 function bindStudioCodeCards(items) {
     const solvedState = studioSolvedMap();
     items.forEach((item, idx) => {
@@ -1176,16 +1218,10 @@ function bindStudioCodeCards(items) {
                 if (!code.trim()) { pStatus.textContent = 'Write your solution before grading.'; return; }
 
                 if (lang === 'JavaScript (Instant)') {
+                    pGradeBtn.disabled = true;
+                    pStatus.textContent = 'Running JavaScript tests in isolated sandbox…';
                     try {
-                        const solveFn = new Function('"use strict";\n' + code + '\nif (typeof solve !== "function") throw new Error("Define function solve(input) { ... }"); return solve;')();
-                        const results = cases.map(tc => {
-                            try {
-                                const actual = String(solveFn(tc.input) ?? '').trim();
-                                return {pass: actual === tc.expected.trim(), actual};
-                            } catch (err) {
-                                return {pass: false, actual: 'Runtime error: ' + (err?.message || err)};
-                            }
-                        });
+                        const results = await runJavaScriptCases(code, cases);
                         pResultsBox.innerHTML = renderTestResultGrid(cases, results);
                         const passedCount = results.filter(r => r.pass).length;
                         if (passedCount === cases.length) {
@@ -1197,6 +1233,8 @@ function bindStudioCodeCards(items) {
                         }
                     } catch (err) {
                         pStatus.textContent = 'Syntax issue: ' + (err?.message || err);
+                    } finally {
+                        pGradeBtn.disabled = false;
                     }
                     return;
                 }
@@ -1220,6 +1258,8 @@ function bindStudioCodeCards(items) {
                         '    sys.stdin, sys.stdout = io.StringIO(_inp), _buf\n' +
                         '    try:\n' +
                         '        exec(compile(_code, "<solution>", "exec"), {"__name__": "__main__"})\n' +
+                        '    except SystemExit:\n' +
+                        '        pass\n' +
                         '    except Exception as _e:\n' +
                         '        _buf.write("ERROR: " + str(_e))\n' +
                         '    finally:\n' +
@@ -1613,8 +1653,9 @@ function drawRoadmap() {
                             '<ul class="roadmap-task-list">' +
                                 d.tasks.map(task => {
                                     const checked = isTaskDoneForDay(d.day, task);
+                                    const canCheck = isTodayTarget;
                                     return '<li class="' + (checked ? 'is-done' : '') + '">' +
-                                        '<label class="roadmap-check"><input type="checkbox" data-rm-check="' + escape(task.id) + '"' + (checked ? ' checked' : '') + (isInteractive ? '' : ' disabled') + '><span>' + escape(task.label) + '</span></label>' +
+                                        '<label class="roadmap-check"><input type="checkbox" data-rm-check="' + escape(task.id) + '"' + (checked ? ' checked' : '') + (canCheck ? '' : ' disabled') + '><span>' + escape(task.label) + '</span></label>' +
                                         (isInteractive ? '<a class="roadmap-go" href="' + escape(task.href) + '"' + (task.targetId ? ' data-focus-studio="' + escape(task.targetId) + '"' : '') + '>Open →</a>' : '<span class="flow-locked">' + (isWaitingTomorrow ? 'Tomorrow 8 AM' : 'Locked') + '</span>') +
                                     '</li>';
                                 }).join('') +
@@ -1679,19 +1720,32 @@ function dailyFlowPanel() {
     const anyKey=(prefix,match)=>{try{return Object.keys(localStorage).some(key=>key.startsWith(prefix)&&(!match||match(key,read(key))));}catch{return false;}};
     const flowDone=i=>{
         if(!profile)return false;
-        const quiz=(kind)=>anyKey('jiet.quiz.'+uid+'.'+kind+'.',value=>value&&value!=='[]');
-        const wheel=anyKey('jiet.quiz.'+uid+'.daily.',value=>Boolean(value));
+        const quiz=(kind)=>anyKey('jiet.quiz.'+uid+'.'+kind+'.'+i,value=>value&&value!=='[]');
+        const wheel=anyKey('jiet.quiz.'+uid+'.daily.',value=>Boolean(value)) || (profile?.awards?.dailyMedals?.length || 0) > 0;
         const feedback=anyKey('jiet.feedback.'+uid+'.',value=>value==='yes');
         return completed(i)&&quiz('pre')&&quiz('post')&&wheel&&feedback&&Boolean(read(noteKey(i))?.trim());
     };
     const link=(href,label,locked)=>locked?'<span class="flow-locked" aria-label="'+label+' locked">🔒 '+label+'</span>':'<a href="'+href+'">'+label+'</a>';
     return '<section class="card daily-flow"><p class="eyebrow">Six-day mastery flow</p><h3>One focused Greedy problem every day</h3><p class="lede">Each day unlocks after the previous day’s lesson, assessments, wheel, notes and feedback are complete.</p><div class="daily-flow-legend"><span class="pill">Required path</span><span class="pill bonus">Visual Lab + company challenges = bonus XP</span></div><div class="daily-flow-grid">'+days.map((day,i)=>{const unlocked=i===0||flowDone(i-1);const done=flowDone(i);return '<article class="daily-flow-day '+(unlocked?'is-unlocked':'is-locked')+'"><div class="flow-day-head"><span class="flow-day-number">'+(i+1)+'</span><div><p class="eyebrow">'+day+(done?' · Complete':unlocked?' · Open':' · Locked')+'</p><h4>'+focus[i]+'</h4></div></div><ol><li>'+link('#quiz/pre/'+(i+1),'Pre-assessment',!unlocked)+'<span>25 fresh, shuffled MCQs</span></li><li>'+link('#lesson/'+(i+1),'Notes + problem',!unlocked)+'<span>What · why · how · one Greedy challenge</span></li><li>'+link('#quiz/post/'+(i+1),'Post-assessment',!unlocked)+'<span>25 fresh, shuffled MCQs</span></li><li>'+link('#wheel','Spinning wheel',!unlocked)+'<span>5 daily MCQs for XP</span></li><li>'+link('#rewards','Notes + feedback',!unlocked)+'<span>Complete both to unlock the daily award</span></li></ol><p class="flow-bonus"><a href="#visual-lab">Visual Lab</a> · <a href="#placements">Company challenges</a> <span>bonus XP</span></p></article>';}).join('')+'</div><p class="where">Assessments remain learner-specific and answer choices are shuffled. Existing sessions, handbooks, visual challenges, placement problems, rewards and admin tracking remain available.</p></section>';
 }
+function downloadGeneratedHandbook(kind) {
+    const isActivity = kind === 'activity';
+    const content = isActivity
+        ? '# Greedy Activity Selection Handbook (SCAN Method)\n\n## Strategy: Sort · Compare · Accept · Next\n1. Objective: Maximize non-overlapping intervals in one room.\n2. Sort: Sort all intervals ascending by finish time.\n3. Compare: Check `start >= lastEnd`.\n4. Accept: Increment selected count and include activity.\n5. Update: Set `lastEnd = end` only when accepted.\n\n## Exchange Argument\nReplacing the earliest activity in any optimal schedule with the earliest finisher leaves at least as much remaining room, guaranteeing an optimal solution of the same size in O(n log n) time.\n'
+        : '# Placement Capstone Handbook (12 Briefs)\n\n' + capstones.map((c, i) => `## ${String(i + 1).padStart(2, '0')}. ${c.project}\n- **Pattern:** ${c.pattern}\n- **Objective:** ${c.objective}\n- **Contract:** ${c.contract}\n- **Evidence:** ${c.evidence}\n`).join('\n');
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = isActivity ? 'Greedy-Activity-Selection-Handbook.md' : 'Greedy-Placement-Capstone-Handbook.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function drawPath() {
     main.innerHTML = '<section class="wrap section">'+intro+'<h2>Coding syllabus</h2><p class="lede">All twelve sessions are available at any time. Start with any problem and return whenever you like.</p>'+
         handbookPanel+dailyFlowPanel()+'<section class="card concept-notes"><p class="eyebrow">Before you begin</p><h3>Understanding Greedy Algorithms</h3><div class="notes-grid"><div><h4>What</h4><p>A greedy algorithm makes the best-looking choice available right now.</p></div><div><h4>Why</h4><p>Some problems let each safe local choice build an optimal final answer.</p></div><div><h4>How</h4><p>Identify the choice rule, prove why it is safe, then repeat it on the remaining work.</p></div><div><h4>Approach</h4><p>Sort or prioritize candidates, choose one, update the state, and test the next candidate.</p></div><div><h4>Limitations</h4><p>Greedy is not universal. It can fail when an early choice blocks a better combination later.</p></div><div><h4>Placement habit</h4><p>State the rule, give an exchange argument or counterexample, then give time and space complexity.</p></div></div></section><details class="offline-guide"><summary>Study offline on your phone</summary><p>While online, sign in and choose <strong>Save this lesson offline</strong> in each session you want to keep. Use your browser’s install or Add to Home Screen option to launch Aptitude To Algorithm later.</p></details><div class="grid">'+
         titles.map((title,i)=>'<article class="card"><p class="eyebrow">Session '+(i+1)+' · '+topics[i]+'</p><h3>'+escape(title)+'</h3><a class="button secondary" href="#lesson/'+(i+1)+'" aria-label="Open session '+(i+1)+'">'+(completed(i)?'Revisit session':'Open session')+'</a>'+
         (completed(i)?' <span class="pill">Complete</span>':'')+(hasOfflineLesson(i)?' <span class="pill">Saved offline</span>':'')+'</article>').join('')+'</div></section>';
+    main.querySelectorAll('[data-handbook]').forEach(btn => btn.onclick = () => downloadGeneratedHandbook(btn.dataset.handbook));
 }
 const card = (title,body) => '<section class="card"><h3>'+title+'</h3>'+body+'</section>';
 const paragraph = value => '<p>'+escape(value)+'</p>';

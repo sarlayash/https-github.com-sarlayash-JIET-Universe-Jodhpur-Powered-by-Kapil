@@ -112,6 +112,10 @@ async function awardStats(db,uid,now=Date.now()) {
     };
 }
 async function claimDayReward(db,user,dayNum,now=Date.now()) {
+    const maxDays=Array.isArray(dayCurriculum)?dayCurriculum.length:21;
+    if (!Number.isInteger(dayNum) || dayNum<1 || dayNum>maxDays) {
+        return {status:400,payload:{error:'Invalid roadmap day.'}};
+    }
     await ensureDayProgressTable(db);
     const existing=await db.prepare('SELECT day_num,ist_date,xp,badge_title,completed_at FROM portal_day_claims WHERE uid=? AND day_num=?')
         .bind(user.uid,dayNum).first();

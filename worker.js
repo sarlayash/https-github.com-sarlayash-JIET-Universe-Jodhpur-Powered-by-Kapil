@@ -1,6 +1,6 @@
 
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
-    'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://picture-connect-with-kapil.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://*.googleusercontent.com data:; object-src 'none'; base-uri 'none'",
+    'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://picture-connect-with-kapil.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://*.googleusercontent.com data:; object-src 'none'; base-uri 'none'",
     'Referrer-Policy':'no-referrer'};
 const ids = {C:50,'C++':54,Java:62,Python:71};
 const pagesOrigin = 'https://sarlayash.github.io';
@@ -185,7 +185,10 @@ const portal = {
         if (request.method==='GET' && Object.hasOwn(assets,path)) {
             const asset=assets[path];
             const bytes=Uint8Array.from(atob(asset.base64),ch=>ch.charCodeAt(0));
-            return new Response(bytes,{headers:{...headers,'Content-Type':asset.type}});
+            const assetHeaders=path==='/js-runner.html'
+                ? {...headers,'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:;",'Content-Type':asset.type}
+                : {...headers,'Content-Type':asset.type};
+            return new Response(bytes,{headers:assetHeaders});
         }
         return json({error:'Page not found.'},404);
     }

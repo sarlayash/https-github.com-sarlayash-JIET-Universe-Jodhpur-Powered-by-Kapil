@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:;">
+<title>JS Practice Sandbox</title>
+</head>
+<body>
+<script>
+const workerCode = `
+self.onmessage = function(e) {
+    const { id, code, cases } = e.data;
+    try {
+        const solveFn = new Function('"use strict";\\n' + code + '\\nif (typeof solve !== "function") throw new Error("Define function solve(input) { ... }"); return solve;')();
+        const results = (cases || []).map(tc => {
+            try {
+                const actual = String(solveFn(tc.input) ?? '').trim();
+                return { pass: actual === String(tc.expected ?? '').trim(), actual };
+            } catch (err) {
+                return { pass: false, actual: 'Runtime error: ' + (err && err.message ? err.message : String(err)) };
+            }
+        });
+        self.postMessage({ type: 'run-js-result', id, ok: true, results });
+    } catch (err) {
+        self.postMessage({ type: 'run-js-result', id, ok: false, error: err && err.message ? err.message : String(err) });
+    }
+};
+`;
+
+window.addEventListener('message', event => {
+    const data = event.data;
+    if (!data || data.type !== 'run-js') return;
+    const { id, code, cases } = data;
+    const reply = payload => event.source.postMessage({ type: 'run-js-result', id, ...payload }, '*');
+    try {
+        const blobUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+        const worker = new Worker(blobUrl);
+        let done = false;
+        const finish = payload => {
+            if (done) return;
+            done = true;
+            clearTimeout(guard);
+            try { worker.terminate(); } catch {}
+            try { URL.revokeObjectURL(blobUrl); } catch {}
+            reply(payload);
+        };
+        const guard = setTimeout(() => {
+            finish({ ok: false, error: 'JavaScript execution timed out after 2 seconds. Check for infinite loops.' });
+        }, 1800);
+        worker.onmessage = msg => finish(msg.data?.ok ? { ok: true, results: msg.data.results } : { ok: false, error: msg.data?.error || 'JavaScript execution failed.' });
+        worker.onerror = err => finish({ ok: false, error: err?.message || 'Syntax error in JavaScript code.' });
+        worker.postMessage({ id, code, cases });
+    } catch {
+        // Fallback if Web Worker cannot initialize in host context
+        try {
+            const solveFn = new Function('"use strict";\n' + code + '\nif (typeof solve !== "function") throw new Error("Define function solve(input) { ... }"); return solve;')();
+            const results = (cases || []).map(tc => {
+                try {
+                    const actual = String(solveFn(tc.input) ?? '').trim();
+                    return { pass: actual === String(tc.expected ?? '').trim(), actual };
+                } catch (err) {
+                    return { pass: false, actual: 'Runtime error: ' + (err?.message || err) };
+                }
+            });
+            reply({ ok: true, results });
+        } catch (err) {
+            reply({ ok: false, error: err?.message || String(err) });
+        }
+    }
+});
+</script>
+</body>
+</html>

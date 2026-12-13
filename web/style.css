@@ -49,8 +49,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--canvas); color: var(--ink); }
-button, input, textarea, select { font: inherit; }
+html, body { margin: 0; padding: 0; background: var(--canvas); color: var(--ink); overflow-x: clip; }
+button, input, textarea, select { font: inherit; max-width: 100%; }
 a { color: inherit; }
 button, a, input, textarea, select { outline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--accent); }
@@ -60,7 +60,7 @@ button {
 }
 button:disabled { cursor: default; opacity: .55; }
 
-.wrap { width: min(1240px, 92vw); margin: 0 auto; }
+.wrap { width: min(1240px, 92%); margin: 0 auto; }
 h1, h2, h3, h4, p { margin-top: 0; }
 h1, h2, h3 { font-family: var(--display); letter-spacing: -.025em; text-wrap: balance; color: var(--ink); }
 h1 { font-size: clamp(2.25rem, 4.1vw, 3.75rem); line-height: 1.08; margin-bottom: 18px; font-weight: 700; }
@@ -278,11 +278,13 @@ pre {
 
 .section { padding: 44px 0 60px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid > * { min-width: 0; }
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 24px;
+  min-width: 0;
   box-shadow: 0 1px 2px rgba(60, 64, 67, .06);
 }
 .card p:last-child { margin-bottom: 0; }
