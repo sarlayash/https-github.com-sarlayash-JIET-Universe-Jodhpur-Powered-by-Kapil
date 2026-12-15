@@ -521,7 +521,7 @@ async function accountPortal(request,env,url,now) {
         let body;
         try {body=JSON.parse(await request.text());} catch {return json({error:'Invalid day completion request.'},400);}
         const dayNum=Number(body?.day);
-        const maxDays=Array.isArray(dayCurriculum)?dayCurriculum.length:21;
+        const maxDays=Array.isArray(dayCurriculum)?dayCurriculum.length:30;
         if (!Number.isInteger(dayNum) || dayNum<1 || dayNum>maxDays)
             return json({error:'Invalid roadmap day.'},400);
         const outcome=await claimDayReward(env.DB,user,dayNum,now);

@@ -266,32 +266,140 @@ export const dayCurriculum = [
     {
         day: 21,
         phase: 'Phase 7 · Placement Sprint',
-        title: '21-Day Mastery Audit · Multi-Track Capstone Gate',
-        focus: 'Synthesize quantitative number theory, technical resume storytelling, and tamper-evident cryptography into full cohort readiness.',
+        title: 'Multi-Track Gate · Number Theory, Impact Verbs & Cryptography',
+        focus: 'Synthesize quantitative number theory, technical resume storytelling, and tamper-evident cryptography before entering AI & Data Science.',
         tasks: [
-            {id: 'd21-apt12', type: 'aptitude', targetId: 'gcd-lcm-traffic-bells', label: 'Capstone Check · Number Theory LCM Fold (3/3)', href: '#aptitude'},
-            {id: 'd21-soft10', type: 'soft', targetId: 'action-verb-impact-score', label: 'Capstone Check · STAR Resume Impact Scorer (3/3)', href: '#soft-skills'},
-            {id: 'd21-cyb8', type: 'cyber', targetId: 'merkle-audit-verifier', label: 'Capstone Check · Cryptographic Audit Chain (3/3)', href: '#cyber'}
+            {id: 'd21-apt12', type: 'aptitude', targetId: 'gcd-lcm-traffic-bells', label: 'Verify Aptitude 12 · Number Theory LCM Fold (3/3)', href: '#aptitude'},
+            {id: 'd21-soft10', type: 'soft', targetId: 'action-verb-impact-score', label: 'Verify Soft Skill 10 · STAR Resume Impact Scorer (3/3)', href: '#soft-skills'},
+            {id: 'd21-cyb8', type: 'cyber', targetId: 'merkle-audit-verifier', label: 'Verify Cyber 08 · Cryptographic Audit Chain (3/3)', href: '#cyber'}
         ],
-        checkpoint: 'Graduate the 21-Day Mastery Track with 30/30 Studio Labs & 12/12 DSA Sessions!'
+        checkpoint: 'Clear Phase 7 with 30/30 Studio Labs and unlock the AI & Data Science Track.'
+    },
+    {
+        day: 22,
+        phase: 'Phase 8 · AI & Data Science',
+        title: 'Statistical Feature Cleaning & Z-Score Outlier Guards',
+        focus: 'Standardize raw datasets before model training using population mean, standard deviation, and division-free Z-score guards.',
+        tasks: [
+            {id: 'd22-ai1', type: 'ai-ds', targetId: 'zscore-outlier-detector', label: 'Solve AI & DS 01 · Z-Score Outlier Detector', href: '#ai-ds'},
+            {id: 'd22-simple1', type: 'simple', label: 'Master Foundation 01–02 · Eligibility & IP Checker in Simple Coding', href: '#simple-coding'},
+            {id: 'd22-vis4', type: 'visual-step', label: 'Trace Challenge 04 · Studio Deadlines in Visual Lab', href: '#visual-lab'}
+        ],
+        checkpoint: 'Pass zero-variance sensor edge cases in Z-Score lab and trace Visual Challenge 04.'
+    },
+    {
+        day: 23,
+        phase: 'Phase 8 · AI & Data Science',
+        title: 'Vector Embeddings, Cosine Similarity & Email Validation',
+        focus: 'Measure semantic similarity between high-dimensional LLM embeddings with L2 norms alongside deterministic email parsing.',
+        tasks: [
+            {id: 'd23-ai2', type: 'ai-ds', targetId: 'cosine-similarity-embeddings', label: 'Solve AI & DS 02 · Cosine Similarity Embeddings', href: '#ai-ds'},
+            {id: 'd23-simple3', type: 'simple', label: 'Master Foundation 03 · Email Validator in Simple Coding', href: '#simple-coding'},
+            {id: 'd23-soft6', type: 'soft', targetId: 'email-format-dfa', label: 'Verify Soft Skill 06 · Finite-State Email Checker', href: '#soft-skills'}
+        ],
+        checkpoint: 'Pass orthogonal and zero-vector guard tests in Cosine Similarity.'
+    },
+    {
+        day: 24,
+        phase: 'Phase 8 · AI & Data Science',
+        title: 'Confusion Matrices, F1-Score & NLP Term Frequency',
+        focus: 'Audit imbalanced classifiers via precision-recall F1 harmonic means and extract top TF-IDF vocabulary frequencies cleanly.',
+        tasks: [
+            {id: 'd24-ai3', type: 'ai-ds', targetId: 'f1-confusion-matrix', label: 'Solve AI & DS 03 · Confusion Matrix & F1-Score', href: '#ai-ds'},
+            {id: 'd24-ai7', type: 'ai-ds', targetId: 'tfidf-keyword-frequency', label: 'Solve AI & DS 07 · NLP Tokenization & Term Frequency', href: '#ai-ds'},
+            {id: 'd24-simple4', type: 'simple', label: 'Master Foundation 04 · Password Encryption in Simple Coding', href: '#simple-coding'}
+        ],
+        checkpoint: 'Handle zero-positive F1 division guards and tie-broken NLP vocabulary frequencies.'
+    },
+    {
+        day: 25,
+        phase: 'Phase 9 · Predictive ML & Neural Math',
+        title: 'Neural Log-Sum-Exp Softmax & Radix Conversions',
+        focus: 'Convert raw neural network logits into overflow-safe temperature probabilities and convert decimals cleanly across binary, octal, and hex.',
+        tasks: [
+            {id: 'd25-ai4', type: 'ai-ds', targetId: 'softmax-temperature-probs', label: 'Solve AI & DS 04 · LLM Temperature Softmax Normalizer', href: '#ai-ds'},
+            {id: 'd25-simple5', type: 'simple', label: 'Master Foundation 05 · Decimal to Binary/Octal/Hex Converter', href: '#simple-coding'},
+            {id: 'd25-apt9', type: 'aptitude', targetId: 'remainder-power-cyclicity', label: 'Re-verify Aptitude 09 · Fast Binary Modular Power', href: '#aptitude'}
+        ],
+        checkpoint: 'Confirm Softmax remains NaN-free even at logits [1000, 1000] and cold temperature T=0.5.'
+    },
+    {
+        day: 26,
+        phase: 'Phase 9 · Predictive ML & Neural Math',
+        title: 'K-Nearest Neighbors (KNN) & Greedy Platform Scheduling',
+        focus: 'Classify query vectors by squared Euclidean neighbor distances and tie-break deterministic votes alongside railway platform sweeps.',
+        tasks: [
+            {id: 'd26-ai5', type: 'ai-ds', targetId: 'knn-euclidean-classifier', label: 'Solve AI & DS 05 · KNN 2D Classifier', href: '#ai-ds'},
+            {id: 'd26-ep2', type: 'simple', label: 'Reconstruct Episode 002 · Minimum Railway Platforms', href: '#simple-coding'},
+            {id: 'd26-vis5', type: 'visual-step', label: 'Trace Challenge 05 · Railway Junction in Visual Lab', href: '#visual-lab'}
+        ],
+        checkpoint: 'Verify deterministic smaller-label vote tie-breaks in KNN and Episode 002 two-pointer sweeps.'
+    },
+    {
+        day: 27,
+        phase: 'Phase 9 · Predictive ML & Neural Math',
+        title: 'Closed-Form OLS Regression & Time-Series Anomaly Bursts',
+        focus: 'Compute analytic slope/intercept lines with vertical-variance guards and scan telemetry latencies using O(n) sliding windows.',
+        tasks: [
+            {id: 'd27-ai6', type: 'ai-ds', targetId: 'linear-regression-ols', label: 'Solve AI & DS 06 · Ordinary Least Squares Linear Predictor', href: '#ai-ds'},
+            {id: 'd27-ai8', type: 'ai-ds', targetId: 'moving-average-anomaly', label: 'Solve AI & DS 08 · Time-Series Sliding Window Average', href: '#ai-ds'},
+            {id: 'd27-ep3', type: 'simple', label: 'Reconstruct Episode 003 · Maximum Number by Single Swap', href: '#simple-coding'}
+        ],
+        checkpoint: 'Pass identical-x vertical variance guards in OLS and negative-series sliding windows.'
+    },
+    {
+        day: 28,
+        phase: 'Phase 10 · 30-Day Capstone Sprint',
+        title: 'Vector Retrieval, SQLi Firewall & Fiber Campus Routing',
+        focus: 'Pair semantic vector embeddings with web application firewalls and minimum spanning graph fiber networks under interview pacing.',
+        tasks: [
+            {id: 'd28-ai2', type: 'ai-ds', targetId: 'cosine-similarity-embeddings', label: 'Re-verify AI & DS 02 · Vector Cosine Similarity (3/3)', href: '#ai-ds'},
+            {id: 'd28-cyb7', type: 'cyber', targetId: 'sql-injection-guard', label: 'Re-verify Cyber 07 · SQL Injection Pattern Firewall', href: '#cyber'},
+            {id: 'd28-vis6', type: 'visual-step', label: 'Complete Challenge 06 · Campus Fiber Ring in Visual Lab', href: '#visual-lab'}
+        ],
+        checkpoint: 'Complete all 6 Visual Lab challenges and verify SQLi + Cosine edge cases cleanly.'
+    },
+    {
+        day: 29,
+        phase: 'Phase 10 · 30-Day Capstone Sprint',
+        title: 'End-to-End Mock Round · ML Evaluation, Hard Patterns & Wheel',
+        focus: 'Simulate a full engineering screening combining confusion-matrix evaluation, hard public company patterns, and a timed Daily Wheel sprint.',
+        tasks: [
+            {id: 'd29-ai4', type: 'ai-ds', targetId: 'softmax-temperature-probs', label: 'Audit AI & DS 04 · Softmax Numerical Stability', href: '#ai-ds'},
+            {id: 'd29-place', type: 'placements', label: 'Audit Hard Dynamic Programming & Graph Company Patterns', href: '#placements'},
+            {id: 'd29-wheel', type: 'wheel', label: 'Spin & Submit 5/5 Questions on the Daily Wheel', href: '#wheel'}
+        ],
+        checkpoint: 'Submit today’s Daily Wheel sprint and explain Edit Distance + Course Schedule II invariants.'
+    },
+    {
+        day: 30,
+        phase: 'Phase 10 · 30-Day Capstone Sprint',
+        title: '30-Day Mastery Graduate · Full Engineering Capstone Gate',
+        focus: 'Prove complete cross-domain mastery across Quantitative Math, Statistical ML, Cryptographic Defense, and Simple Coding logic reconstruction.',
+        tasks: [
+            {id: 'd30-ai3', type: 'ai-ds', targetId: 'f1-confusion-matrix', label: 'Final Gate · Model Evaluation F1-Score (3/3)', href: '#ai-ds'},
+            {id: 'd30-cyb8', type: 'cyber', targetId: 'merkle-audit-verifier', label: 'Final Gate · Tamper-Evident Audit Hash Chain (3/3)', href: '#cyber'},
+            {id: 'd30-apt12', type: 'aptitude', targetId: 'gcd-lcm-traffic-bells', label: 'Final Gate · Synchronized Bells Number Theory (3/3)', href: '#aptitude'}
+        ],
+        checkpoint: 'Graduate the 30-Day Mastery Track with +300 Capstone XP, 38/38 Studio Labs, 6/6 Visual Labs & 8 Simple Coding Episodes!'
     }
 ];
 
 export const upcomingDayPacks = [
     {
-        day: 22,
+        day: 31,
         status: 'Next Cohort Drop',
         title: 'JWT Signature Decoding & Trie Command Autocomplete',
         note: 'Validate header/payload claims in zero-trust APIs alongside prefix Trie command completion.'
     },
     {
-        day: 23,
+        day: 32,
         status: 'Scheduled Expansion',
-        title: 'Bitmask Subset DP & Behavioral STAR Mock Evaluator',
-        note: 'Optimize combinatorial role assignments via bitmask states while scoring conflict-resolution clarity.'
+        title: 'K-Means 2D Centroid Clustering & Attention Masking',
+        note: 'Iterate Voronoi centroid assignments until convergence alongside causal LLM matrix masks.'
     },
     {
-        day: 24,
+        day: 33,
         status: 'Scheduled Expansion',
         title: 'CSRF Nonce Guard & Bi-Directional Graph Shortest Path',
         note: 'Pair stateless request nonce verification with bidirectional BFS latency optimization.'

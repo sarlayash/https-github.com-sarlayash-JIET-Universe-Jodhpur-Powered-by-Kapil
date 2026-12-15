@@ -112,7 +112,7 @@ async function awardStats(db,uid,now=Date.now()) {
     };
 }
 async function claimDayReward(db,user,dayNum,now=Date.now()) {
-    const maxDays=Array.isArray(dayCurriculum)?dayCurriculum.length:21;
+    const maxDays=Array.isArray(dayCurriculum)?dayCurriculum.length:30;
     if (!Number.isInteger(dayNum) || dayNum<1 || dayNum>maxDays) {
         return {status:400,payload:{error:'Invalid roadmap day.'}};
     }
@@ -144,7 +144,7 @@ async function claimDayReward(db,user,dayNum,now=Date.now()) {
         };
     }
     const dayMeta=Array.isArray(dayCurriculum)?dayCurriculum.find(d=>d.day===dayNum):null;
-    const xp=dayNum===(Array.isArray(dayCurriculum)?dayCurriculum.length:21)?300:150;
+    const xp=dayNum===(Array.isArray(dayCurriculum)?dayCurriculum.length:30)?300:150;
     const badgeTitle='Day '+String(dayNum).padStart(2,'0')+' · '+(dayMeta?.title||'Daily Mastery');
     const insert=await db.prepare('INSERT OR IGNORE INTO portal_day_claims (uid,day_num,ist_date,xp,badge_title,completed_at) VALUES (?,?,?,?,?,?)')
         .bind(user.uid,dayNum,today,xp,badgeTitle,now).run();

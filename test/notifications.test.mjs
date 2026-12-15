@@ -448,7 +448,7 @@ test('js-runner.html serves isolated sandbox CSP while main portal preserves str
     assert.match(runnerHtml, /addEventListener\('message'/);
 });
 
-test('claimDayReward awards +300 XP capstone bonus on Day 21 and totals 3300 XP across 21 consecutive IST days', async () => {
+test('claimDayReward awards +300 XP capstone bonus on Day 30 and totals 4650 XP across 30 consecutive IST days', async () => {
     const {db, DB} = await createTestDb();
     const startUtc = Date.UTC(2026, 11, 1, 4, 0, 0); // 09:30 IST Day 1
     const learner = {uid: 'u-grad', email: 'grad@example.com', name: 'Grad Learner'};
@@ -456,17 +456,17 @@ test('claimDayReward awards +300 XP capstone bonus on Day 21 and totals 3300 XP 
         .run(learner.uid, learner.name, learner.email, startUtc, startUtc);
 
     let lastRes = null;
-    for (let day = 1; day <= 21; day++) {
+    for (let day = 1; day <= 30; day++) {
         const ts = startUtc + (day - 1) * 86400000;
         lastRes = await claimDayReward(DB, learner, day, ts);
         assert.equal(lastRes.status, 201, `Expected Day ${day} to succeed`);
-        assert.equal(lastRes.payload.xpEarned, day === 21 ? 300 : 150);
+        assert.equal(lastRes.payload.xpEarned, day === 30 ? 300 : 150);
     }
-    assert.equal(lastRes.payload.awards.dayClaims.length, 21);
-    assert.equal(lastRes.payload.awards.dayXp, 3300); // 20 * 150 + 300
-    assert.match(lastRes.payload.badgeTitle, /^Day 21/);
+    assert.equal(lastRes.payload.awards.dayClaims.length, 30);
+    assert.equal(lastRes.payload.awards.dayXp, 4650); // 29 * 150 + 300
+    assert.match(lastRes.payload.badgeTitle, /^Day 30/);
 
-    const overflow = await claimDayReward(DB, learner, 22, startUtc + 21 * 86400000);
+    const overflow = await claimDayReward(DB, learner, 31, startUtc + 30 * 86400000);
     assert.equal(overflow.status, 400);
 });
 

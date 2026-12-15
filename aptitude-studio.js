@@ -2479,3 +2479,745 @@ int main(void) {
         }
     }
 ];
+
+export const aiDataScienceBridges = [
+    {
+        id: 'zscore-outlier-detector',
+        index: '01',
+        aiCategory: 'Data Science Statistics',
+        aiTitle: 'Z-Score Data Cleaning & Outlier Detector',
+        conceptGoal: 'Standardize raw datasets before training models by computing population mean μ, standard deviation σ, and counting anomalous readings where |x - μ| >= T · σ.',
+        algorithmMapping: 'Two-Pass Statistics & Division-Free Z-Score Guard · O(n)',
+        codingPrompt: 'Given integer N and float threshold T, followed by N numbers X_i, compute population mean μ and population std dev σ = sqrt(sum((x - μ)^2) / N). Count how many values satisfy |x - μ| >= T * σ - 1e-9 (print 0 if σ == 0).',
+        edgeCases: 'Zero variance (all identical values -> σ = 0), negative sensor values, floating threshold ties.',
+        sampleInput: '5 1.5\n10 12 11 13 50',
+        sampleOutput: '1',
+        testCases: [
+            {label: 'Sample · Single outlier spike (50)', input: '5 1.5\n10 12 11 13 50', expected: '1'},
+            {label: 'Edge · Zero-variance constant feature', input: '4 2.0\n7 7 7 7', expected: '0'},
+            {label: 'Edge · Symmetric negative & positive spikes', input: '6 1.5\n-100 10 10 10 10 120', expected: '2'}
+        ],
+        sandboxDefault: '1.5 | 10 12 11 13 50',
+        sandboxLabel: 'Enter "<T> | <space-separated feature values>"',
+        transformSandbox: text => {
+            const [tRaw, valsRaw = ''] = String(text || '').split('|');
+            const T = Number.isFinite(Number(tRaw?.trim())) ? Number(tRaw.trim()) : 1.5;
+            const nums = valsRaw.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+            if (!nums.length) return {output: 'Outliers: 0', metric: 'Provide numeric values after |'};
+            const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+            const std = Math.sqrt(nums.reduce((s, x) => s + (x - mean) ** 2, 0) / nums.length);
+            const outliers = std <= 1e-12 ? [] : nums.filter(x => Math.abs(x - mean) + 1e-9 >= T * std);
+            return {
+                output: `Outliers: ${outliers.length}${outliers.length ? ' [' + outliers.join(', ') + ']' : ''}`,
+                metric: `Mean μ = ${mean.toFixed(2)} · Std σ = ${std.toFixed(2)} · Threshold |z| >= ${T}`
+            };
+        },
+        solutions: {
+            Python: `import math, sys
+toks = sys.stdin.read().split()
+n, T = int(toks[0]), float(toks[1])
+xs = [float(v) for v in toks[2:2+n]]
+mean = sum(xs) / n
+std = math.sqrt(sum((x - mean) ** 2 for x in xs) / n)
+print(0 if std <= 1e-12 else sum(1 for x in xs if abs(x - mean) + 1e-9 >= T * std))`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        double T = sc.nextDouble();
+        double[] xs = new double[n];
+        double sum = 0;
+        for (int i = 0; i < n; i++) { xs[i] = sc.nextDouble(); sum += xs[i]; }
+        double mean = sum / n, var = 0;
+        for (double x : xs) var += (x - mean) * (x - mean);
+        double std = Math.sqrt(var / n);
+        int count = 0;
+        if (std > 1e-12) for (double x : xs) if (Math.abs(x - mean) + 1e-9 >= T * std) count++;
+        System.out.println(count);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n; double T; cin >> n >> T;
+    vector<double> xs(n); double sum = 0;
+    for (int i = 0; i < n; i++) { cin >> xs[i]; sum += xs[i]; }
+    double mean = sum / n, var = 0;
+    for (double x : xs) var += (x - mean) * (x - mean);
+    double std = sqrt(var / n);
+    int ans = 0;
+    if (std > 1e-12) for (double x : xs) if (fabs(x - mean) + 1e-9 >= T * std) ans++;
+    cout << ans << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <math.h>
+int main(void) {
+    int n; double T, xs[2048], sum = 0, var = 0;
+    if (scanf("%d %lf", &n, &T) != 2 || n <= 0) return 0;
+    for (int i = 0; i < n; i++) { scanf("%lf", &xs[i]); sum += xs[i]; }
+    double mean = sum / n;
+    for (int i = 0; i < n; i++) var += (xs[i] - mean) * (xs[i] - mean);
+    double std = sqrt(var / n);
+    int ans = 0;
+    if (std > 1e-12) for (int i = 0; i < n; i++) if (fabs(xs[i] - mean) + 1e-9 >= T * std) ans++;
+    printf("%d\\n", ans);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'cosine-similarity-embeddings',
+        index: '02',
+        aiCategory: 'Linear Algebra & Embeddings',
+        aiTitle: 'Vector Embeddings & Cosine Similarity',
+        conceptGoal: 'Measure semantic closeness between LLM embedding vectors independent of vector length using dot product divided by Euclidean norms.',
+        algorithmMapping: 'Single-Pass Dot Product & L2 Norms · O(d)',
+        codingPrompt: 'Given integer dimension D, vector A (D floats), and vector B (D floats), print cosine similarity (A · B) / (||A|| * ||B||) formatted to 4 decimal places. Print 0.0000 if either norm is zero.',
+        edgeCases: 'Zero vector norm (0.0000 guard), orthogonal vectors (0.0000), negative embedding components.',
+        sampleInput: '3\n1 2 3\n4 5 6',
+        sampleOutput: '0.9746',
+        testCases: [
+            {label: 'Sample · Aligned positive embeddings', input: '3\n1 2 3\n4 5 6', expected: '0.9746'},
+            {label: 'Edge · Orthogonal feature vectors', input: '2\n1 0\n0 5', expected: '0.0000'},
+            {label: 'Edge · Zero norm embedding vector', input: '3\n0 0 0\n2 4 6', expected: '0.0000'}
+        ],
+        sandboxDefault: '1 2 3 | 4 5 6',
+        sandboxLabel: 'Enter "<Vector A> | <Vector B>"',
+        transformSandbox: text => {
+            const [aRaw, bRaw = ''] = String(text || '').split('|');
+            const a = aRaw.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+            const b = bRaw.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+            const d = Math.min(a.length, b.length);
+            if (!d) return {output: 'Cosine: 0.0000', metric: 'Separate two equal-length vectors using |'};
+            let dot = 0, na = 0, nb = 0;
+            for (let i = 0; i < d; i++) { dot += a[i] * b[i]; na += a[i] ** 2; nb += b[i] ** 2; }
+            const denom = Math.sqrt(na) * Math.sqrt(nb);
+            let sim = denom <= 1e-12 ? 0 : dot / denom;
+            if (Math.abs(sim) < 1e-12) sim = 0;
+            return {output: `Cosine Similarity: ${sim.toFixed(4)}`, metric: `Dot = ${dot.toFixed(2)} · ||A||=${Math.sqrt(na).toFixed(2)} · ||B||=${Math.sqrt(nb).toFixed(2)}`};
+        },
+        solutions: {
+            Python: `import math, sys
+toks = list(map(float, sys.stdin.read().split()))
+d = int(toks[0])
+a, b = toks[1:1+d], toks[1+d:1+2*d]
+dot = sum(x * y for x, y in zip(a, b))
+denom = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
+sim = 0.0 if denom <= 1e-12 else dot / denom
+if abs(sim) < 1e-12: sim = 0.0
+print(f"{sim:.4f}")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int d = sc.nextInt();
+        double[] a = new double[d], b = new double[d];
+        for (int i = 0; i < d; i++) a[i] = sc.nextDouble();
+        for (int i = 0; i < d; i++) b[i] = sc.nextDouble();
+        double dot = 0, na = 0, nb = 0;
+        for (int i = 0; i < d; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+        double denom = Math.sqrt(na) * Math.sqrt(nb);
+        double sim = denom <= 1e-12 ? 0.0 : dot / denom;
+        if (Math.abs(sim) < 1e-12) sim = 0.0;
+        System.out.printf("%.4f%n", sim);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int d; cin >> d;
+    vector<double> a(d), b(d);
+    for (int i = 0; i < d; i++) cin >> a[i];
+    for (int i = 0; i < d; i++) cin >> b[i];
+    double dot = 0, na = 0, nb = 0;
+    for (int i = 0; i < d; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+    double denom = sqrt(na) * sqrt(nb);
+    double sim = denom <= 1e-12 ? 0.0 : dot / denom;
+    if (fabs(sim) < 1e-12) sim = 0.0;
+    cout << fixed << setprecision(4) << sim << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <math.h>
+int main(void) {
+    int d; double a[1024], b[1024], dot = 0, na = 0, nb = 0;
+    if (scanf("%d", &d) != 1 || d <= 0) return 0;
+    for (int i = 0; i < d; i++) scanf("%lf", &a[i]);
+    for (int i = 0; i < d; i++) scanf("%lf", &b[i]);
+    for (int i = 0; i < d; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+    double denom = sqrt(na) * sqrt(nb);
+    double sim = denom <= 1e-12 ? 0.0 : dot / denom;
+    if (fabs(sim) < 1e-12) sim = 0.0;
+    printf("%.4f\\n", sim);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'f1-confusion-matrix',
+        index: '03',
+        aiCategory: 'Model Evaluation',
+        aiTitle: 'Binary Classifier Confusion Matrix & F1-Score',
+        conceptGoal: 'Accuracy misleads on imbalanced fraud or disease datasets. Count True/False Positives and Negatives directly and compute Precision-Recall F1 score.',
+        algorithmMapping: 'Linear Classification Audit Scan · O(n)',
+        codingPrompt: 'Given N followed by N pairs (y_true y_pred) in {0, 1}, compute TP, FP, FN, TN and F1 = 2*TP / (2*TP + FP + FN) rounded to 2 decimal places (0.00 when denominator is 0). Print "TP FP FN TN F1".',
+        edgeCases: 'All-zero denominator (0 positive predictions & 0 positive ground truths -> F1 0.00), imbalanced high-FP cases.',
+        sampleInput: '6\n1 1\n1 1\n1 0\n0 1\n0 0\n0 0',
+        sampleOutput: '2 1 1 2 0.67',
+        testCases: [
+            {label: 'Sample · Balanced 6 predictions', input: '6\n1 1\n1 1\n1 0\n0 1\n0 0\n0 0', expected: '2 1 1 2 0.67'},
+            {label: 'Edge · Zero-positive division guard', input: '3\n0 0\n0 0\n0 0', expected: '0 0 0 3 0.00'},
+            {label: 'Edge · Heavy false positives (low precision)', input: '4\n1 1\n0 1\n0 1\n0 1', expected: '1 3 0 0 0.40'}
+        ],
+        sandboxDefault: '1 1, 1 1, 1 0, 0 1, 0 0, 0 0',
+        sandboxLabel: 'Enter comma-separated (actual predicted) label pairs',
+        transformSandbox: text => {
+            const pairs = String(text || '').split(',').map(p => p.trim().split(/\s+/).map(Number)).filter(x => x.length >= 2);
+            let tp = 0, fp = 0, fn = 0, tn = 0;
+            for (const [y, yhat] of pairs) {
+                if (y === 1 && yhat === 1) tp++;
+                else if (y === 0 && yhat === 1) fp++;
+                else if (y === 1 && yhat === 0) fn++;
+                else if (y === 0 && yhat === 0) tn++;
+            }
+            const d = 2 * tp + fp + fn;
+            const f1 = d === 0 ? 0 : (2 * tp) / d;
+            return {output: `TP=${tp} FP=${fp} FN=${fn} TN=${tn} · F1=${f1.toFixed(2)}`, metric: `Precision=${tp + fp ? (tp / (tp + fp)).toFixed(2) : '0.00'} · Recall=${tp + fn ? (tp / (tp + fn)).toFixed(2) : '0.00'}`};
+        },
+        solutions: {
+            Python: `n = int(input())
+tp = fp = fn = tn = 0
+for _ in range(n):
+    y, yp = map(int, input().split())
+    if y == 1 and yp == 1: tp += 1
+    elif y == 0 and yp == 1: fp += 1
+    elif y == 1 and yp == 0: fn += 1
+    else: tn += 1
+den = 2 * tp + fp + fn
+f1 = 0.0 if den == 0 else (2.0 * tp) / den
+print(f"{tp} {fp} {fn} {tn} {f1:.2f}")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(), tp = 0, fp = 0, fn = 0, tn = 0;
+        for (int i = 0; i < n; i++) {
+            int y = sc.nextInt(), yp = sc.nextInt();
+            if (y == 1 && yp == 1) tp++;
+            else if (y == 0 && yp == 1) fp++;
+            else if (y == 1 && yp == 0) fn++;
+            else tn++;
+        }
+        int den = 2 * tp + fp + fn;
+        double f1 = den == 0 ? 0.0 : (2.0 * tp) / den;
+        System.out.printf("%d %d %d %d %.2f%n", tp, fp, fn, tn, f1);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n, tp=0, fp=0, fn=0, tn=0; cin >> n;
+    while (n--) {
+        int y, yp; cin >> y >> yp;
+        if (y==1 && yp==1) tp++;
+        else if (y==0 && yp==1) fp++;
+        else if (y==1 && yp==0) fn++;
+        else tn++;
+    }
+    int den = 2 * tp + fp + fn;
+    double f1 = den == 0 ? 0.0 : (2.0 * tp) / den;
+    cout << tp << ' ' << fp << ' ' << fn << ' ' << tn << ' ' << fixed << setprecision(2) << f1 << "\\n";
+}`,
+            C: `#include <stdio.h>
+int main(void) {
+    int n, tp=0, fp=0, fn=0, tn=0;
+    if (scanf("%d", &n) != 1) return 0;
+    for (int i = 0; i < n; i++) {
+        int y, yp; scanf("%d %d", &y, &yp);
+        if (y==1 && yp==1) tp++;
+        else if (y==0 && yp==1) fp++;
+        else if (y==1 && yp==0) fn++;
+        else tn++;
+    }
+    int den = 2 * tp + fp + fn;
+    double f1 = den == 0 ? 0.0 : (2.0 * tp) / den;
+    printf("%d %d %d %d %.2f\\n", tp, fp, fn, tn, f1);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'softmax-temperature-probs',
+        index: '04',
+        aiCategory: 'Neural Networks & LLMs',
+        aiTitle: 'LLM Temperature Softmax Normalizer',
+        conceptGoal: 'Turn raw neural logits into valid token sampling probabilities while avoiding IEEE-754 exp() overflow via max-logit subtraction and temperature scaling T.',
+        algorithmMapping: 'Log-Sum-Exp Max-Shift Trick · O(n)',
+        codingPrompt: 'Given N and float temperature T > 0, followed by N logits z_i, compute p_i = exp((z_i - max(z)) / T) / sum(exp((z_j - max(z)) / T)). Print all probabilities rounded to 4 decimal places separated by spaces.',
+        edgeCases: 'Huge logits (1000 1000) without exp() overflow, cold temperature sharpening (T < 1).',
+        sampleInput: '3 1.0\n2.0 1.0 0.1',
+        sampleOutput: '0.6590 0.2424 0.0986',
+        testCases: [
+            {label: 'Sample · 3 token logits at T=1.0', input: '3 1.0\n2.0 1.0 0.1', expected: '0.6590 0.2424 0.0986'},
+            {label: 'Edge · Huge logit overflow stability', input: '2 1.0\n1000 1000', expected: '0.5000 0.5000'},
+            {label: 'Edge · Cold temperature sharpening (T=0.5)', input: '3 0.5\n3 1 1', expected: '0.9647 0.0177 0.0177'}
+        ],
+        sandboxDefault: '1.0 | 2.0 1.0 0.1',
+        sandboxLabel: 'Enter "<T> | <space-separated logits>"',
+        transformSandbox: text => {
+            const [tRaw, zRaw = ''] = String(text || '').split('|');
+            const T = Math.max(0.05, Number(tRaw?.trim()) || 1.0);
+            const z = zRaw.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+            if (!z.length) return {output: 'Provide logits after |', metric: 'Waiting for logits'};
+            const mx = Math.max(...z);
+            const exps = z.map(v => Math.exp((v - mx) / T));
+            const sum = exps.reduce((a, b) => a + b, 0);
+            const probs = exps.map(e => (e / sum).toFixed(4));
+            return {output: `Probs: [${probs.join(', ')}]`, metric: `Max-shift=${mx} · Temperature T=${T}`};
+        },
+        solutions: {
+            Python: `import math, sys
+toks = sys.stdin.read().split()
+n, T = int(toks[0]), float(toks[1])
+z = [float(x) for x in toks[2:2+n]]
+mx = max(z)
+exps = [math.exp((v - mx) / T) for v in z]
+s = sum(exps)
+print(" ".join(f"{e / s:.4f}" for e in exps))`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(); double T = sc.nextDouble(), mx = -1e18;
+        double[] z = new double[n];
+        for (int i = 0; i < n; i++) { z[i] = sc.nextDouble(); if (z[i] > mx) mx = z[i]; }
+        double[] e = new double[n]; double sum = 0;
+        for (int i = 0; i < n; i++) { e[i] = Math.exp((z[i] - mx) / T); sum += e[i]; }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(String.format("%.4f", e[i] / sum));
+        System.out.println(out.toString());
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n; double T; cin >> n >> T;
+    vector<double> z(n); double mx = -1e18;
+    for (int i = 0; i < n; i++) { cin >> z[i]; mx = max(mx, z[i]); }
+    vector<double> e(n); double sum = 0;
+    for (int i = 0; i < n; i++) { e[i] = exp((z[i] - mx) / T); sum += e[i]; }
+    cout << fixed << setprecision(4);
+    for (int i = 0; i < n; i++) cout << (i ? " " : "") << (e[i] / sum);
+    cout << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <math.h>
+int main(void) {
+    int n; double T, z[1024], e[1024], mx = -1e18, sum = 0;
+    if (scanf("%d %lf", &n, &T) != 2 || n <= 0) return 0;
+    for (int i = 0; i < n; i++) { scanf("%lf", &z[i]); if (z[i] > mx) mx = z[i]; }
+    for (int i = 0; i < n; i++) { e[i] = exp((z[i] - mx) / T); sum += e[i]; }
+    for (int i = 0; i < n; i++) printf("%s%.4f", i ? " " : "", e[i] / sum);
+    putchar('\\n');
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'knn-euclidean-classifier',
+        index: '05',
+        aiCategory: 'Supervised Machine Learning',
+        aiTitle: 'K-Nearest Neighbors (KNN) 2D Classifier',
+        conceptGoal: 'Classify unseen feature vectors by majority vote of the K nearest labeled samples using squared Euclidean distance without expensive square roots.',
+        algorithmMapping: 'Distance Sort + Deterministic Vote Tie-Break · O(n log n)',
+        codingPrompt: 'Given N, K, qx, qy, followed by N training samples (x y label), sort training points by squared distance (x-qx)^2 + (y-qy)^2 ascending (tie-break: smaller label). Output the majority class label among the top K (tie-break: smallest label).',
+        edgeCases: 'Distance ties, majority vote ties favoring smaller label, K = 1 exact coordinate match.',
+        sampleInput: '5 3 2 2\n0 0 0\n1 1 0\n2 3 1\n3 2 1\n10 10 1',
+        sampleOutput: '1',
+        testCases: [
+            {label: 'Sample · 3-NN neighborhood around (2,2)', input: '5 3 2 2\n0 0 0\n1 1 0\n2 3 1\n3 2 1\n10 10 1', expected: '1'},
+            {label: 'Edge · Vote tie favors smaller label', input: '4 2 0 0\n1 0 2\n0 1 1\n5 5 2\n6 6 1', expected: '1'},
+            {label: 'Edge · 1-NN exact coordinate hit', input: '3 1 -4 5\n0 0 9\n-4 5 7\n-3 5 9', expected: '7'}
+        ],
+        sandboxDefault: '3 | 2 2 | 0,0,0; 1,1,0; 2,3,1; 3,2,1; 10,10,1',
+        sandboxLabel: 'Enter "<K> | <qx qy> | <x,y,label; ...>"',
+        transformSandbox: text => {
+            const [kRaw, qRaw = '0 0', ptsRaw = ''] = String(text || '').split('|');
+            const K = Math.max(1, Number(kRaw?.trim()) || 3);
+            const [qx = 0, qy = 0] = qRaw.trim().split(/[\s,]+/).map(Number);
+            const pts = ptsRaw.split(';').map(s => s.trim().split(/[\s,]+/).map(Number)).filter(p => p.length >= 3);
+            if (!pts.length) return {output: 'Predicted Class: —', metric: 'Add labeled points'};
+            const sorted = pts.map(([x, y, lbl]) => ({d2: (x - qx) ** 2 + (y - qy) ** 2, lbl}))
+                .sort((a, b) => a.d2 !== b.d2 ? a.d2 - b.d2 : a.lbl - b.lbl)
+                .slice(0, Math.min(K, pts.length));
+            const votes = new Map();
+            for (const p of sorted) votes.set(p.lbl, (votes.get(p.lbl) || 0) + 1);
+            let bestLbl = sorted[0].lbl, bestCnt = -1;
+            for (const [lbl, cnt] of votes) if (cnt > bestCnt || (cnt === bestCnt && lbl < bestLbl)) { bestCnt = cnt; bestLbl = lbl; }
+            return {output: `Predicted Class: ${bestLbl}`, metric: `Top ${sorted.length} squared distances: [${sorted.map(p => p.d2).join(', ')}]`};
+        },
+        solutions: {
+            Python: `import sys
+from collections import Counter
+d = list(map(int, sys.stdin.read().split()))
+n, k, qx, qy = d[:4]
+pts = [((d[4+3*i]-qx)**2 + (d[5+3*i]-qy)**2, d[6+3*i]) for i in range(n)]
+pts.sort()
+cnt = Counter(lbl for _, lbl in pts[:k])
+best = min(cnt.items(), key=lambda item: (-item[1], item[0]))[0]
+print(best)`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(), k = sc.nextInt();
+        long qx = sc.nextLong(), qy = sc.nextLong();
+        long[][] pts = new long[n][2];
+        for (int i = 0; i < n; i++) {
+            long x = sc.nextLong(), y = sc.nextLong(), lbl = sc.nextLong();
+            pts[i][0] = (x - qx) * (x - qx) + (y - qy) * (y - qy);
+            pts[i][1] = lbl;
+        }
+        Arrays.sort(pts, (a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));
+        Map<Long, Integer> votes = new HashMap<>();
+        for (int i = 0; i < Math.min(k, n); i++) votes.merge(pts[i][1], 1, Integer::sum);
+        long bestLbl = 0; int bestCnt = -1;
+        for (var e : votes.entrySet()) {
+            if (e.getValue() > bestCnt || (e.getValue() == bestCnt && e.getKey() < bestLbl)) {
+                bestCnt = e.getValue(); bestLbl = e.getKey();
+            }
+        }
+        System.out.println(bestLbl);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n, k; long long qx, qy; cin >> n >> k >> qx >> qy;
+    vector<pair<long long, long long>> pts(n);
+    for (int i = 0; i < n; i++) {
+        long long x, y, lbl; cin >> x >> y >> lbl;
+        pts[i] = {(x - qx) * (x - qx) + (y - qy) * (y - qy), lbl};
+    }
+    sort(pts.begin(), pts.end());
+    map<long long, int> votes;
+    for (int i = 0; i < min(k, n); i++) votes[pts[i].second]++;
+    long long bestLbl = 0; int bestCnt = -1;
+    for (auto &[lbl, cnt] : votes) if (cnt > bestCnt) { bestCnt = cnt; bestLbl = lbl; }
+    cout << bestLbl << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <stdlib.h>
+typedef struct { long long d2, lbl; } Pt;
+int cmp_pt(const void *a, const void *b) {
+    const Pt *x = a, *y = b;
+    if (x->d2 != y->d2) return x->d2 < y->d2 ? -1 : 1;
+    return x->lbl < y->lbl ? -1 : (x->lbl > y->lbl ? 1 : 0);
+}
+int main(void) {
+    int n, k; long long qx, qy; Pt pts[1024];
+    if (scanf("%d %d %lld %lld", &n, &k, &qx, &qy) != 4) return 0;
+    for (int i = 0; i < n; i++) {
+        long long x, y, lbl; scanf("%lld %lld %lld", &x, &y, &lbl);
+        pts[i].d2 = (x - qx) * (x - qx) + (y - qy) * (y - qy);
+        pts[i].lbl = lbl;
+    }
+    qsort(pts, n, sizeof(Pt), cmp_pt);
+    long long bestLbl = pts[0].lbl; int bestCnt = 0;
+    int lim = k < n ? k : n;
+    for (int i = 0; i < lim; i++) {
+        int c = 0;
+        for (int j = 0; j < lim; j++) if (pts[j].lbl == pts[i].lbl) c++;
+        if (c > bestCnt || (c == bestCnt && pts[i].lbl < bestLbl)) { bestCnt = c; bestLbl = pts[i].lbl; }
+    }
+    printf("%lld\\n", bestLbl);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'linear-regression-ols',
+        index: '06',
+        aiCategory: 'Supervised Machine Learning',
+        aiTitle: 'Ordinary Least Squares (OLS) Linear Predictor',
+        conceptGoal: 'Fit an optimal line y = m·x + b analytically without gradient descent iterations by centering covariance over variance.',
+        algorithmMapping: 'Closed-Form OLS Regression · O(n)',
+        codingPrompt: 'Given N and query float x_q, followed by N pairs (x_i y_i), fit m = sum((x-mx)*(y-my)) / sum((x-mx)^2) and b = my - m*mx (if denominator <= 1e-12, set m = 0, b = my). Output predicted m*x_q + b rounded to 2 decimal places.',
+        edgeCases: 'Identical x coordinates (vertical variance 0 guard), negative slopes, negative query points.',
+        sampleInput: '4 5\n1 2\n2 4\n3 6\n4 8',
+        sampleOutput: '10.00',
+        testCases: [
+            {label: 'Sample · Exact linear growth y = 2x', input: '4 5\n1 2\n2 4\n3 6\n4 8', expected: '10.00'},
+            {label: 'Edge · Non-zero intercept y = 2x + 1', input: '4 6\n1 3\n2 5\n3 7\n4 9', expected: '13.00'},
+            {label: 'Edge · Zero x-variance falls back to mean(y)', input: '3 10\n2 4\n2 8\n2 6', expected: '6.00'}
+        ],
+        sandboxDefault: '5 | 1,2; 2,4; 3,6; 4,8',
+        sandboxLabel: 'Enter "<query x> | <x,y; ...>"',
+        transformSandbox: text => {
+            const [qRaw, ptsRaw = ''] = String(text || '').split('|');
+            const xq = Number(qRaw?.trim()) || 0;
+            const pts = ptsRaw.split(';').map(s => s.trim().split(/[\s,]+/).map(Number)).filter(p => p.length >= 2);
+            if (!pts.length) return {output: 'Prediction: 0.00', metric: 'Add training pairs after |'};
+            const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+            const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+            let num = 0, den = 0;
+            for (const [x, y] of pts) { num += (x - mx) * (y - my); den += (x - mx) ** 2; }
+            const m = den <= 1e-12 ? 0 : num / den;
+            const b = my - m * mx;
+            let pred = m * xq + b;
+            if (Math.abs(pred) < 1e-12) pred = 0;
+            return {output: `Predicted y(${xq}) = ${pred.toFixed(2)}`, metric: `Fitted line: y = ${m.toFixed(2)}x + ${b.toFixed(2)}`};
+        },
+        solutions: {
+            Python: `import sys
+toks = list(map(float, sys.stdin.read().split()))
+n, xq = int(toks[0]), toks[1]
+xs = [toks[2+2*i] for i in range(n)]
+ys = [toks[3+2*i] for i in range(n)]
+mx, my = sum(xs) / n, sum(ys) / n
+num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+den = sum((x - mx) ** 2 for x in xs)
+m = 0.0 if den <= 1e-12 else num / den
+b = my - m * mx
+pred = m * xq + b
+if abs(pred) < 1e-12: pred = 0.0
+print(f"{pred:.2f}")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(); double xq = sc.nextDouble(), sx = 0, sy = 0;
+        double[] x = new double[n], y = new double[n];
+        for (int i = 0; i < n; i++) { x[i] = sc.nextDouble(); y[i] = sc.nextDouble(); sx += x[i]; sy += y[i]; }
+        double mx = sx / n, my = sy / n, num = 0, den = 0;
+        for (int i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); den += (x[i] - mx) * (x[i] - mx); }
+        double m = den <= 1e-12 ? 0.0 : num / den, pred = m * xq + (my - m * mx);
+        if (Math.abs(pred) < 1e-12) pred = 0.0;
+        System.out.printf("%.2f%n", pred);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n; double xq; cin >> n >> xq;
+    vector<double> x(n), y(n); double sx = 0, sy = 0;
+    for (int i = 0; i < n; i++) { cin >> x[i] >> y[i]; sx += x[i]; sy += y[i]; }
+    double mx = sx / n, my = sy / n, num = 0, den = 0;
+    for (int i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); den += (x[i] - mx) * (x[i] - mx); }
+    double m = den <= 1e-12 ? 0.0 : num / den, pred = m * xq + (my - m * mx);
+    if (fabs(pred) < 1e-12) pred = 0.0;
+    cout << fixed << setprecision(2) << pred << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <math.h>
+int main(void) {
+    int n; double xq, x[1024], y[1024], sx = 0, sy = 0, num = 0, den = 0;
+    if (scanf("%d %lf", &n, &xq) != 2 || n <= 0) return 0;
+    for (int i = 0; i < n; i++) { scanf("%lf %lf", &x[i], &y[i]); sx += x[i]; sy += y[i]; }
+    double mx = sx / n, my = sy / n;
+    for (int i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); den += (x[i] - mx) * (x[i] - mx); }
+    double m = den <= 1e-12 ? 0.0 : num / den, pred = m * xq + (my - m * mx);
+    if (fabs(pred) < 1e-12) pred = 0.0;
+    printf("%.2f\\n", pred);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'tfidf-keyword-frequency',
+        index: '07',
+        aiCategory: 'Natural Language Processing',
+        aiTitle: 'NLP Tokenization & Top Term Frequency',
+        conceptGoal: 'Normalize unstructured text into lowercase alphanumeric tokens before computing TF-IDF scores, embeddings, or LLM prompt frequencies.',
+        algorithmMapping: 'Single-Pass Tokenizer + Frequency Map · O(n log u)',
+        codingPrompt: 'Given a single line of raw text, extract lowercase alphanumeric tokens ([a-z0-9]+). Print "<top_token> <count>" where ties break by lexicographically smallest token. If no tokens exist, print "EMPTY 0".',
+        edgeCases: 'Empty or punctuation-only line ("EMPTY 0"), mixed case with punctuation attached, frequency tie breaking.',
+        sampleInput: 'AI learns data; data powers AI! AI?',
+        sampleOutput: 'ai 3',
+        testCases: [
+            {label: 'Sample · Mixed case & punctuation', input: 'AI learns data; data powers AI! AI?', expected: 'ai 3'},
+            {label: 'Edge · Frequency tie picks smallest alphabetically', input: 'model train score model score train', expected: 'model 2'},
+            {label: 'Edge · Punctuation-only sentence guard', input: '--- !!! ...', expected: 'EMPTY 0'}
+        ],
+        sandboxDefault: 'AI builds models; Models power Data, AI!',
+        sandboxLabel: 'Inspect NLP token extraction & top term frequency',
+        transformSandbox: text => {
+            const toks = (String(text || '').toLowerCase().match(/[a-z0-9]+/g) || []);
+            if (!toks.length) return {output: 'EMPTY 0', metric: '0 alphanumeric tokens found'};
+            const freq = new Map();
+            for (const t of toks) freq.set(t, (freq.get(t) || 0) + 1);
+            let bestTok = '', bestCnt = 0;
+            for (const [tok, cnt] of freq) if (cnt > bestCnt || (cnt === bestCnt && tok < bestTok)) { bestCnt = cnt; bestTok = tok; }
+            return {output: `Top Token: ${bestTok} (${bestCnt})`, metric: `${toks.length} total tokens · ${freq.size} unique vocabulary`};
+        },
+        solutions: {
+            Python: `import re, sys
+from collections import Counter
+s = sys.stdin.readline().lower()
+toks = re.findall(r'[a-z0-9]+', s)
+if not toks:
+    print("EMPTY 0")
+else:
+    cnt = Counter(toks)
+    tok, c = min(cnt.items(), key=lambda x: (-x[1], x[0]))
+    print(f"{tok} {c}")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String line = sc.hasNextLine() ? sc.nextLine().toLowerCase() : "";
+        Map<String, Integer> freq = new HashMap<>();
+        StringBuilder tok = new StringBuilder();
+        for (int i = 0; i <= line.length(); i++) {
+            char c = i < line.length() ? line.charAt(i) : ' ';
+            if (Character.isLetterOrDigit(c)) tok.append(c);
+            else if (tok.length() > 0) { freq.merge(tok.toString(), 1, Integer::sum); tok.setLength(0); }
+        }
+        if (freq.isEmpty()) { System.out.println("EMPTY 0"); return; }
+        String best = ""; int bestC = 0;
+        for (var e : freq.entrySet()) {
+            if (e.getValue() > bestC || (e.getValue() == bestC && e.getKey().compareTo(best) < 0)) {
+                bestC = e.getValue(); best = e.getKey();
+            }
+        }
+        System.out.println(best + " " + bestC);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    string line; getline(cin, line);
+    map<string, int> freq;
+    string tok;
+    for (size_t i = 0; i <= line.size(); i++) {
+        unsigned char c = i < line.size() ? line[i] : ' ';
+        if (isalnum(c)) tok.push_back((char)tolower(c));
+        else if (!tok.empty()) { freq[tok]++; tok.clear(); }
+    }
+    if (freq.empty()) { cout << "EMPTY 0\\n"; return 0; }
+    string best; int bestC = 0;
+    for (auto &[w, c] : freq) if (c > bestC) { bestC = c; best = w; }
+    cout << best << ' ' << bestC << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+int main(void) {
+    char line[4096], words[1024][64]; int cnt[1024] = {0}, u = 0;
+    if (!fgets(line, sizeof line, stdin)) { puts("EMPTY 0"); return 0; }
+    char cur[64]; int cl = 0;
+    for (size_t i = 0; i <= strlen(line); i++) {
+        unsigned char c = (unsigned char)line[i];
+        if (isalnum(c)) { if (cl < 63) cur[cl++] = (char)tolower(c); }
+        else if (cl > 0) {
+            cur[cl] = 0; cl = 0;
+            int idx = -1;
+            for (int j = 0; j < u; j++) if (!strcmp(words[j], cur)) { idx = j; break; }
+            if (idx < 0 && u < 1024) { idx = u++; strcpy(words[idx], cur); }
+            if (idx >= 0) cnt[idx]++;
+        }
+    }
+    if (!u) { puts("EMPTY 0"); return 0; }
+    int bi = 0;
+    for (int i = 1; i < u; i++) if (cnt[i] > cnt[bi] || (cnt[i] == cnt[bi] && strcmp(words[i], words[bi]) < 0)) bi = i;
+    printf("%s %d\\n", words[bi], cnt[bi]);
+    return 0;
+}`
+        }
+    },
+    {
+        id: 'moving-average-anomaly',
+        index: '08',
+        aiCategory: 'Time-Series Analytics',
+        aiTitle: 'Time-Series Sliding Window Max Average',
+        conceptGoal: 'Detect peak CPU/latency bursts in streaming sensor logs using an O(n) fixed sliding window instead of O(n·W) nested loops.',
+        algorithmMapping: 'Fixed Sliding Window Prefix Accumulator · O(n)',
+        codingPrompt: 'Given N and window width W, followed by N integers, print the maximum arithmetic mean across all contiguous windows of size W to 2 decimal places (print 0.00 if W <= 0 or W > N).',
+        edgeCases: 'Window larger than array (W > N), all-negative telemetry values.',
+        sampleInput: '6 3\n2 4 6 10 8 2',
+        sampleOutput: '8.00',
+        testCases: [
+            {label: 'Sample · Peak burst [6, 10, 8]', input: '6 3\n2 4 6 10 8 2', expected: '8.00'},
+            {label: 'Edge · Window wider than series', input: '2 5\n10 20', expected: '0.00'},
+            {label: 'Edge · All-negative telemetry series', input: '4 2\n-5 -1 -3 -7', expected: '-2.00'}
+        ],
+        sandboxDefault: '3 | 2 4 6 10 8 2',
+        sandboxLabel: 'Enter "<Window W> | <time-series values>"',
+        transformSandbox: text => {
+            const [wRaw, sRaw = ''] = String(text || '').split('|');
+            const W = Math.floor(Number(wRaw?.trim()) || 0);
+            const arr = sRaw.trim().split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+            if (W <= 0 || W > arr.length) return {output: 'Max Window Average: 0.00', metric: `Need 1 <= W <= N (got W=${W}, N=${arr.length})`};
+            let cur = 0; for (let i = 0; i < W; i++) cur += arr[i];
+            let best = cur;
+            for (let i = W; i < arr.length; i++) { cur += arr[i] - arr[i - W]; if (cur > best) best = cur; }
+            let avg = best / W; if (Math.abs(avg) < 1e-12) avg = 0;
+            return {output: `Max Window Average: ${avg.toFixed(2)}`, metric: `Scanned ${arr.length - W + 1} sliding window(s) of width ${W}`};
+        },
+        solutions: {
+            Python: `import sys
+d = list(map(int, sys.stdin.read().split()))
+n, w = d[0], d[1]
+arr = d[2:2+n]
+if w <= 0 or w > n:
+    print("0.00")
+else:
+    cur = sum(arr[:w])
+    best = cur
+    for i in range(w, n):
+        cur += arr[i] - arr[i - w]
+        if cur > best: best = cur
+    avg = best / w
+    if abs(avg) < 1e-12: avg = 0.0
+    print(f"{avg:.2f}")`,
+            Java: `import java.util.*;
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(), w = sc.nextInt();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = sc.nextLong();
+        if (w <= 0 || w > n) { System.out.println("0.00"); return; }
+        long cur = 0;
+        for (int i = 0; i < w; i++) cur += a[i];
+        long best = cur;
+        for (int i = w; i < n; i++) { cur += a[i] - a[i - w]; if (cur > best) best = cur; }
+        double avg = (double) best / w;
+        if (Math.abs(avg) < 1e-12) avg = 0.0;
+        System.out.printf("%.2f%n", avg);
+    }
+}`,
+            'C++': `#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n, w; cin >> n >> w;
+    vector<long long> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    if (w <= 0 || w > n) { cout << "0.00\\n"; return 0; }
+    long long cur = 0;
+    for (int i = 0; i < w; i++) cur += a[i];
+    long long best = cur;
+    for (int i = w; i < n; i++) { cur += a[i] - a[i - w]; best = max(best, cur); }
+    double avg = (double) best / w;
+    if (fabs(avg) < 1e-12) avg = 0.0;
+    cout << fixed << setprecision(2) << avg << "\\n";
+}`,
+            C: `#include <stdio.h>
+#include <math.h>
+int main(void) {
+    int n, w; long long a[4096];
+    if (scanf("%d %d", &n, &w) != 2) return 0;
+    for (int i = 0; i < n; i++) scanf("%lld", &a[i]);
+    if (w <= 0 || w > n) { puts("0.00"); return 0; }
+    long long cur = 0;
+    for (int i = 0; i < w; i++) cur += a[i];
+    long long best = cur;
+    for (int i = w; i < n; i++) { cur += a[i] - a[i - w]; if (cur > best) best = cur; }
+    double avg = (double) best / w;
+    if (fabs(avg) < 1e-12) avg = 0.0;
+    printf("%.2f\\n", avg);
+    return 0;
+}`
+        }
+    }
+];
