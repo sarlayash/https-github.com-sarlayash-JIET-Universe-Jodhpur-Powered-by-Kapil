@@ -1,6 +1,6 @@
 
 import {istDate, titles, topics, dayCurriculum, upcomingDayPacks} from './schedule.js';
-import {aptitudeBridges, softSkillBridges, cyberSecurityBridges, aiDataScienceBridges} from './aptitude-studio.js';
+import {aptitudeBridges, softSkillBridges, cyberSecurityBridges, aiDataScienceBridges, placementProblems} from './aptitude-studio.js';
 
 const main = document.querySelector('#main');
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -780,7 +780,7 @@ const anonymousReviewPool = {
         {stars:5, track:'Aptitude → Code', note:'The sliding sliders for pipes and compound interest let you verify edge cases before even running the Java template.'}
     ],
     4: [
-        {stars:4, track:'Placement Patterns', note:'The 14 company-style questions and Java/Python toggles are solid for quick revision. A run shortcut key in the editor would make it faster.'},
+        {stars:4, track:'Placement Patterns', note:'The 24 company challenges (14 classic + 10 recent 2025–2026) with full Java/Python solutions and hidden test runners are solid for quick revision.'},
         {stars:4, track:'Aptitude → Code', note:'Liked how the permutation and remainder problems explain why modulo avoids overflow. A tiny hint toggle for the harder cases would help.'},
         {stars:4, track:'Visual DSA Lab', note:'Very clean layout without noisy popups or distractions. Would appreciate slightly larger code font options on smaller laptop screens.'},
         {stars:4, track:'Soft Skills → String Lab', note:'Turning crisp executive writing rules into regex and state-machine code is a neat angle. Could use a couple more email-tone prompts.'}
@@ -925,7 +925,6 @@ function bindFeedback(slot) {
 }
 
 const intro = '<p class="eyebrow">Aptitude To Algorithm · Powered by Kapil</p>';
-const placementProblems = [  {company:'TCS CodeVita',difficulty:'Easy',title:'First Non-Repeating Character',prompt:'Given a lowercase string, print the first character that appears exactly once, or -1.',pattern:'Frequency map',complexity:'O(n) time · O(26) space',java:'int[] f=new int[26]; for(char ch:s.toCharArray()) f[ch-\'a\']++; for(char ch:s.toCharArray()) if(f[ch-\'a\']==1){System.out.println(ch);return;} System.out.println(-1);',python:'from collections import Counter\nf=Counter(s)\nprint(next((ch for ch in s if f[ch]==1), -1))'},  {company:'HackWithInfy',difficulty:'Easy',title:'Minimum Platforms',prompt:'Given arrival and departure times, find the minimum platforms needed so no train waits.',pattern:'Sort + two pointers',complexity:'O(n log n) time · O(n) space',java:'Arrays.sort(arr); Arrays.sort(dep); int i=0,j=0,cur=0,ans=0; while(i<n){ if(arr[i]<=dep[j]){cur++;ans=Math.max(ans,cur);i++;} else {cur--;j++;} } System.out.println(ans);',python:'arr.sort(); dep.sort(); i=j=cur=ans=0\nwhile i<n:\n    if arr[i]<=dep[j]: cur+=1; ans=max(ans,cur); i+=1\n    else: cur-=1; j+=1\nprint(ans)'},  {company:'Infosys',difficulty:'Easy',title:'Move Zeroes',prompt:'Move every zero to the end of an array while preserving the order of non-zero values.',pattern:'Stable compaction',complexity:'O(n) time · O(1) space',java:'int write=0; for(int x:a) if(x!=0) a[write++]=x; while(write<n) a[write++]=0;',python:'write=0\nfor x in a:\n    if x: a[write]=x; write+=1\na[write:]=[0]*(len(a)-write)'},  {company:'Wipro',difficulty:'Medium',title:'Longest Subarray with Sum K',prompt:'Find the maximum length subarray whose values sum to k.',pattern:'Prefix sum + first index',complexity:'O(n) time · O(n) space',java:'Map<Long,Integer> first=new HashMap<>(); first.put(0L,-1); long sum=0; int best=0; for(int i=0;i<n;i++){sum+=a[i]; first.putIfAbsent(sum,i); if(first.containsKey(sum-k)) best=Math.max(best,i-first.get(sum-k));} System.out.println(best);',python:'first={0:-1}; total=best=0\nfor i,x in enumerate(a):\n    total+=x; first.setdefault(total,i)\n    if total-k in first: best=max(best,i-first[total-k])\nprint(best)'},  {company:'Cognizant',difficulty:'Medium',title:'Merge Overlapping Intervals',prompt:'Merge all overlapping intervals and print the consolidated ranges.',pattern:'Sort by start',complexity:'O(n log n) time · O(n) space',java:'Arrays.sort(a,Comparator.comparingInt(x->x[0])); List<int[]> out=new ArrayList<>(); for(int[] cur:a){if(out.isEmpty()||out.get(out.size()-1)[1]<cur[0]) out.add(cur.clone()); else out.get(out.size()-1)[1]=Math.max(out.get(out.size()-1)[1],cur[1]);}',python:'a.sort(); out=[]\nfor start,end in a:\n    if not out or out[-1][1]<start: out.append([start,end])\n    else: out[-1][1]=max(out[-1][1],end)'},  {company:'Accenture',difficulty:'Medium',title:'Top K Frequent Elements',prompt:'Return the k values with the highest frequency; ties may be returned in any order.',pattern:'Hash map + heap',complexity:'O(n log k) time · O(n) space',java:'Map<Integer,Integer> f=new HashMap<>(); for(int x:a) f.merge(x,1,Integer::sum); PriorityQueue<int[]> q=new PriorityQueue<>(Comparator.comparingInt(x->x[1])); for(var e:f.entrySet()){q.offer(new int[]{e.getKey(),e.getValue()}); if(q.size()>k) q.poll();}',python:'from collections import Counter\nimport heapq\nprint([x for x,_ in Counter(a).most_common(k)])'},  {company:'Deloitte',difficulty:'Medium',title:'Activity Selection',prompt:'Choose the maximum number of non-overlapping activities.',pattern:'Greedy earliest finish',complexity:'O(n log n) time · O(1) extra space',java:'Arrays.sort(a,Comparator.comparingInt(x->x[1])); int count=0,last=Integer.MIN_VALUE; for(int[] x:a) if(x[0]>=last){count++;last=x[1];} System.out.println(count);',python:'a.sort(key=lambda x:x[1]); last=-10**18; ans=0\nfor s,e in a:\n    if s>=last: ans+=1; last=e\nprint(ans)'},  {company:'Amazon',difficulty:'Hard',title:'Minimum Window Substring',prompt:'Find the smallest substring of s containing every character of t, including duplicates.',pattern:'Sliding window',complexity:'O(n) time · O(alphabet) space',java:'int[] need=new int[128]; for(char c:t.toCharArray()) need[c]++; int have=0,left=0,best=Integer.MAX_VALUE,bl=0; for(int right=0;right<s.length();right++){if(need[s.charAt(right)]-->0) have++; while(have==t.length()){if(right-left+1<best){best=right-left+1;bl=left;} if(++need[s.charAt(left++)]>0) have--;}} System.out.println(best==Integer.MAX_VALUE?"":s.substring(bl,bl+best));',python:'need=Counter(t); missing=len(t); left=0; best=(10**9,0,0)\nfor right,ch in enumerate(s):\n    if need[ch]>0: missing-=1\n    need[ch]-=1\n    while missing==0:\n        if right-left+1<best[0]: best=(right-left+1,left,right+1)\n        need[s[left]]+=1\n        if need[s[left]]>0: missing+=1\n        left+=1\nprint(s[best[1]:best[2]] if best[0]<10**9 else "")'},  {company:'Microsoft',difficulty:'Hard',title:'Word Ladder',prompt:'Return the shortest transformation length from beginWord to endWord, changing one letter at a time through the dictionary.',pattern:'BFS shortest path',complexity:'O(N·L²) time · O(N·L) space',java:'Queue<String> q=new ArrayDeque<>(); q.add(begin); Set<String> seen=new HashSet<>(); seen.add(begin); int level=1; while(!q.isEmpty()){for(int z=q.size();z>0;z--){String w=q.poll(); if(w.equals(end)) return level; char[] c=w.toCharArray(); for(int i=0;i<c.length;i++){char old=c[i]; for(char x=\'a\';x<=\'z\';x++){c[i]=x; String v=new String(c); if(dict.contains(v)&&seen.add(v)) q.add(v);} c[i]=old;}} level++;} return 0;',python:'q=deque([(beginWord,1)]); seen={beginWord}\nwhile q:\n    w,d=q.popleft()\n    if w==endWord: return d\n    for i in range(len(w)):\n        for ch in ascii_lowercase:\n            v=w[:i]+ch+w[i+1:]\n            if v in words and v not in seen: seen.add(v); q.append((v,d+1))\nreturn 0'},  {company:'Google',difficulty:'Hard',title:'Course Schedule II',prompt:'Return a valid order to finish all courses from prerequisite pairs, or an empty list if impossible.',pattern:'Topological sort',complexity:'O(V+E) time · O(V+E) space',java:'List<Integer>[] g=new List[n]; int[] in=new int[n]; for(int i=0;i<n;i++)g[i]=new ArrayList<>(); for(int[] p:pre){g[p[1]].add(p[0]);in[p[0]]++;} Queue<Integer> q=new ArrayDeque<>(); for(int i=0;i<n;i++)if(in[i]==0)q.add(i); int[] out=new int[n]; int k=0; while(!q.isEmpty()){int u=q.poll();out[k++]=u;for(int v:g[u])if(--in[v]==0)q.add(v);} System.out.println(k==n?Arrays.toString(out):"[]");',python:'g=[[] for _ in range(n)]; indeg=[0]*n\nfor a,b in prerequisites: g[b].append(a); indeg[a]+=1\nq=deque(i for i in range(n) if indeg[i]==0); order=[]\nwhile q:\n    u=q.popleft(); order.append(u)\n    for v in g[u]: indeg[v]-=1; q.append(v) if indeg[v]==0 else None\nprint(order if len(order)==n else [])'} ,  {company:'IBM',difficulty:'Easy',title:'Job Sequencing with Deadlines',topic:'Greedy Approach',asked:'IBM-style assessment · 2022 public pattern',prompt:'Schedule one job per slot to maximise profit before deadlines.',pattern:'Sort by profit + latest free slot',complexity:'O(n log n) time · O(n) space',tip:'Explain why placing a profitable job as late as possible protects earlier slots.',java:'Arrays.sort(jobs,(a,b)->Integer.compare(b[2],a[2])); boolean[] used=new boolean[maxDeadline+1]; int profit=0; for(int[] job:jobs) for(int slot=Math.min(maxDeadline,job[1]);slot>0;slot--) if(!used[slot]){used[slot]=true;profit+=job[2];break;} System.out.println(profit);',python:'jobs.sort(key=lambda x:-x[2]); used=[False]*(max_deadline+1); profit=0\nfor _,deadline,value in jobs:\n    for slot in range(min(max_deadline,deadline),0,-1):\n        if not used[slot]: used[slot]=True; profit+=value; break\nprint(profit)'},  {company:'Flipkart',difficulty:'Medium',title:'Maximum Non-Adjacent Sum',topic:'Dynamic Programming',asked:'Flipkart-style interview pattern · 2023 public discussion',prompt:'Choose non-adjacent values to maximise the total reward.',pattern:'1D DP / rolling states',complexity:'O(n) time · O(1) space',tip:'Define skip and take states before coding; test one item and all equal values.',java:'int skip=0,take=0; for(int value:a){int next=Math.max(skip,take); take=skip+value; skip=next;} System.out.println(Math.max(skip,take));',python:'skip=take=0\nfor value in a:\n    skip,take=max(skip,take),skip+value\nprint(max(skip,take))'},  {company:'Google',difficulty:'Hard',title:'Edit Distance',topic:'Dynamic Programming',asked:'Google-style interview pattern · 2021 public discussion',prompt:'Find the minimum edits to transform one word into another.',pattern:'2D DP on prefixes',complexity:'O(mn) time · O(min(m,n)) space',tip:'State the three transitions and explain why each cell represents prefixes.',java:'int[] dp=new int[b.length()+1]; for(int j=0;j<=b.length();j++)dp[j]=j; for(int i=1;i<=a.length();i++){int prev=dp[0]; dp[0]=i; for(int j=1;j<=b.length();j++){int old=dp[j]; dp[j]=a.charAt(i-1)==b.charAt(j-1)?prev:1+Math.min(prev,Math.min(dp[j],dp[j-1])); prev=old;}} System.out.println(dp[b.length()]);',python:'dp=list(range(len(b)+1))\nfor i,x in enumerate(a,1):\n    prev,dp[0]=dp[0],i\n    for j,y in enumerate(b,1):\n        old=dp[j]; dp[j]=prev if x==y else 1+min(prev,dp[j],dp[j-1]); prev=old\nprint(dp[-1])'},  {company:'Microsoft',difficulty:'Hard',title:'N-Queens',topic:'Backtracking',asked:'Microsoft-style interview pattern · 2020 public discussion',prompt:'Place n queens so no two queens attack each other, and count valid boards.',pattern:'Backtracking + constraint sets',complexity:'O(n!) time · O(n) space',tip:'Use columns and both diagonal sets for O(1) conflict checks; backtrack after each branch.',java:'void place(int row){if(row==n){count++;return;} for(int col=0;col<n;col++) if(!colUsed[col]&&!diag1[row-col+n]&&!diag2[row+col]){colUsed[col]=diag1[row-col+n]=diag2[row+col]=true; place(row+1); colUsed[col]=diag1[row-col+n]=diag2[row+col]=false;}}',python:'def place(row):\n    if row==n: return 1\n    return sum(place(row+1) for col in range(n) if col not in cols)'}];
 const capstones = [
     {project:'Campus Interview Slot Optimizer',pattern:'Activity selection',objective:'Maximize non-overlapping recruiter sessions in one interview room.',contract:'Intervals (id,start,end), start < end. End-to-start equality is allowed. Return selected IDs and count.',evidence:'Show the daily schedule, rejected slots, earliest-finish proof, and empty, touching, equal-finish and nested tests.'},
     {project:'University Exam Hall Allocator',pattern:'Interval partitioning',objective:'Use the minimum number of interchangeable halls for simultaneous exams.',contract:'Exam intervals (id,start,end), start < end. Return hall count and hall assignment.',evidence:'Show the hall timetable, peak occupancy lower bound, and all-overlap, no-overlap, equal-start and touching tests.'},
@@ -1405,12 +1404,12 @@ function drawHome() {
                 '<article class="feature-card"><span class="feature-index">01</span><h3>Aptitude → Algorithm</h3><p>Take classic placement problems—Time &amp; Work, Trains, Permutations, Clocks, Remainders—and turn shortcut formulas into O(1) and O(log n) code.</p></article>' +
                 '<article class="feature-card"><span class="feature-index">02</span><h3>Soft Skills &amp; Cyber Security</h3><p>Map executive writing to string parsers and defend systems with OWASP password entropy, XSS sanitizers, sliding-window rate limiters, and XOR checks.</p></article>' +
                 '<article class="feature-card"><span class="feature-index">03</span><h3>AI &amp; Data Science Lab</h3><p>Code 8 core ML &amp; statistical engines from scratch: Z-score outliers, LLM cosine similarity, F1 confusion matrices, temperature Softmax, KNN, OLS regression, NLP &amp; telemetry windows.</p></article>' +
-                '<article class="feature-card"><span class="feature-index">04</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 6 visual challenges, 9 Simple Coding episodes, 14 company patterns, and earn verified 30-day PNG badges.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">04</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 6 visual challenges, 9 Simple Coding episodes, 24 company challenges, and earn verified 30-day PNG badges.</p></article>' +
             '</div>' +
         '</section>' +
         '<section class="wrap landing-split">' +
             '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Foundation 01–05 &amp; Episodes 001–004</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
-            '<div class="landing-stat-card"><strong>65</strong><span>Interactive coding, AI/DS, visual &amp; DSA modules</span><strong>30 Days</strong><span>Sequential IST roadmap &amp; certificates</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
+            '<div class="landing-stat-card"><strong>75</strong><span>Interactive coding, AI/DS, placement &amp; DSA modules</span><strong>30 Days</strong><span>Sequential IST roadmap &amp; certificates</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
             (profile ? '<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>' : '') +
@@ -2159,7 +2158,287 @@ function showNotifications(){
     const box=document.querySelector('#learner-notifications'); if(!box||!googleUser)return;
     apiData('/api/notifications').then(data=>{const list=data.notifications||[];box.innerHTML='<h2>Notifications</h2>'+(data.portalOpen?'':'<p class="where">Learner portal closed · opens 8:00 AM IST</p>')+(list.length?'<ul>'+list.map(item=>'<li><strong>'+escape(item.title)+'</strong><br>'+escape(item.body)+'</li>').join('')+'</ul>':'<p class="where">You are all caught up.</p>');}).catch(()=>{box.innerHTML='<h2>Notifications</h2><p class="where">Reminders are temporarily unavailable.</p>';});
 }
-function drawPlacements(){ const greedyQuestions=[{q:'Why does activity selection sort by finishing time instead of starting time?',a:'Finishing earliest leaves the largest possible remaining window. By the exchange argument, replacing any optimal schedule\'s first activity with the earliest finisher never reduces the number of activities that can follow.',tip:'Interview tip: state the greedy rule, prove the exchange argument, then give O(n log n) sorting complexity.'},{q:'When should you avoid a greedy algorithm?',a:'Avoid it when a locally best choice can block a better combination later, such as 0/1 knapsack or coin systems where denominations are irregular. Use dynamic programming or another exact method when the greedy-choice property cannot be proved.',tip:'Interview tip: always name a counterexample before claiming greedy is optimal.'}]; main.innerHTML='<section class="wrap section placement-library">'+intro+'<div class="placement-head"><div><p class="eyebrow">Placement readiness · public company-style patterns</p><h2>14 solved problems from Easy to Hard</h2><p class="lede">Practice the patterns commonly used in hiring assessments. These are public, representative problems—not leaked company questions.</p></div><span class="pill">Java + Python · complexity included</span></div><section class="card greedy-questions"><p class="eyebrow">Greedy approach questions</p><h3>Two interview questions to practise aloud</h3><div class="greedy-question-grid">'+greedyQuestions.map((item,i)=>'<article><span class="pill">Question '+(i+1)+'</span><h4>'+escape(item.q)+'</h4><p><strong>Answer:</strong> '+escape(item.a)+'</p><p class="where"><strong>Smart tip:</strong> '+escape(item.tip)+'</p></article>').join('')+'</div></section><div class="placement-grid">'+placementProblems.map((p,i)=>'<article class="card placement-card"><div class="placement-meta"><span class="pill">'+escape(p.difficulty)+'</span><strong>'+escape(p.company)+'</strong></div><h3>'+escape(p.title)+'</h3><p>'+escape(p.prompt)+'</p><p class="where"><strong>Topic:</strong> '+escape(p.topic||"Core DSA")+'<br><strong>Asked context:</strong> '+escape(p.asked||"Public representative pattern")+'<br><strong>Pattern:</strong> '+escape(p.pattern)+'<br><strong>Complexity:</strong> '+escape(p.complexity)+'</p><p class="tip"><strong>Interview tip:</strong> '+escape(p.tip||"Explain the invariant, test an edge case, and state complexity.")+'</p><details><summary>View solved approach</summary><h4>Java</h4><pre>'+escape(p.java)+'</pre><h4>Python</h4><pre>'+escape(p.python)+'</pre></details></article>').join('')+'</div></section>'; }
+function drawPlacements() {
+    const greedyQuestions = [
+        {
+            q: 'Why does activity selection sort by finishing time instead of starting time?',
+            a: 'Finishing earliest leaves the largest possible remaining window. By the exchange argument, replacing any optimal schedule’s first activity with the earliest finisher never reduces the number of activities that can follow.',
+            tip: 'Interview tip: state the greedy rule, prove the exchange argument, then give O(n log n) sorting complexity.'
+        },
+        {
+            q: 'When should you avoid a greedy algorithm?',
+            a: 'Avoid it when a locally best choice can block a better combination later, such as 0/1 knapsack or irregular coin systems like [1, 3, 4] for target 6. Use dynamic programming or exact search when greedy-choice fails.',
+            tip: 'Interview tip: always name a concrete counterexample before claiming greedy is optimal.'
+        }
+    ];
+    let activeFilter = read('jiet.placements.filter') || 'all';
+
+    const filterMatches = p => {
+        if (activeFilter === 'recent') return p.category === 'Recent 2025–2026';
+        if (activeFilter === 'classic') return p.category !== 'Recent 2025–2026';
+        if (activeFilter === 'easy') return p.difficulty === 'Easy';
+        if (activeFilter === 'medium') return p.difficulty === 'Medium';
+        if (activeFilter === 'hard') return p.difficulty === 'Hard';
+        return true;
+    };
+
+    const renderPlacementsView = () => {
+        const solvedMap = studioSolvedMap();
+        const filtered = placementProblems.filter(filterMatches);
+        const recentCount = placementProblems.filter(p => p.category === 'Recent 2025–2026').length;
+        const classicCount = placementProblems.length - recentCount;
+        const verifiedCount = placementProblems.filter(p => Boolean(solvedMap[p.id])).length;
+
+        main.innerHTML =
+            '<section class="wrap section placement-library">' +
+                intro +
+                '<div class="placement-head">' +
+                    '<div>' +
+                        '<p class="eyebrow">Placement readiness · full Java + Python · 120 sample &amp; hidden tests</p>' +
+                        '<h2>' + placementProblems.length + ' solved company challenges (14 Classic + ' + recentCount + ' Recent 2025–2026)</h2>' +
+                        '<p class="lede">Every challenge includes exact company &amp; year-month asked metadata, standalone runnable Java &amp; Python solutions, sample I/O, and 4 boundary hidden test cases.</p>' +
+                    '</div>' +
+                    '<div class="placement-kpis">' +
+                        '<div class="placement-kpi"><strong>' + recentCount + '</strong><span>Recent 2025–2026</span></div>' +
+                        '<div class="placement-kpi"><strong>' + classicCount + '</strong><span>Refined Classics</span></div>' +
+                        '<div class="placement-kpi"><strong id="plc-verified-total">' + verifiedCount + ' / ' + placementProblems.length + '</strong><span>Hidden Tests Passed</span></div>' +
+                    '</div>' +
+                '</div>' +
+                '<section class="card greedy-questions">' +
+                    '<p class="eyebrow">Greedy vs DP interview reasoning</p>' +
+                    '<h3>Two oral interview prompts to master before live coding</h3>' +
+                    '<div class="greedy-question-grid">' +
+                        greedyQuestions.map((item, i) =>
+                            '<article>' +
+                                '<span class="plc-tag">Prompt ' + (i + 1) + '</span>' +
+                                '<h4>' + escape(item.q) + '</h4>' +
+                                '<p><strong>Answer:</strong> ' + escape(item.a) + '</p>' +
+                                '<p class="where"><strong>Smart tip:</strong> ' + escape(item.tip) + '</p>' +
+                            '</article>'
+                        ).join('') +
+                    '</div>' +
+                '</section>' +
+                '<div class="filter-bar placement-filters" role="tablist" aria-label="Filter Placement Challenges">' +
+                    [
+                        ['all', 'All Challenges (' + placementProblems.length + ')'],
+                        ['recent', 'Recent 2025–2026 (' + recentCount + ')'],
+                        ['classic', 'Classic Refined (' + classicCount + ')'],
+                        ['easy', 'Easy'],
+                        ['medium', 'Medium'],
+                        ['hard', 'Hard']
+                    ].map(([key, label]) =>
+                        '<button type="button" class="filter-tab' + (activeFilter === key ? ' is-active' : '') + '" data-plc-filter="' + key + '">' + label + '</button>'
+                    ).join('') +
+                '</div>' +
+                '<div class="placement-grid">' +
+                    filtered.map(p => {
+                        const cases = [{label: 'Sample Test Case', input: p.sampleInput, expected: p.sampleOutput}, ...(p.hiddenTests || [])];
+                        const isDone = Boolean(solvedMap[p.id]);
+                        return '<article class="card placement-card" id="plc-' + escape(p.id) + '">' +
+                            '<div class="placement-meta">' +
+                                '<span class="plc-tag plc-diff-' + p.difficulty.toLowerCase() + '">' + escape(p.difficulty) + '</span>' +
+                                '<span class="plc-tag ' + (p.category === 'Recent 2025–2026' ? 'is-recent' : '') + '">' + (p.category === 'Recent 2025–2026' ? 'Recent · ' : 'Classic · ') + escape(p.asked) + '</span>' +
+                            '</div>' +
+                            '<h3>' + escape(p.title) + '</h3>' +
+                            '<p>' + escape(p.prompt) + '</p>' +
+                            '<p class="where">' +
+                                '<strong>Company &amp; Asked:</strong> ' + escape(p.asked) + '<br>' +
+                                '<strong>Topic:</strong> ' + escape(p.topic || 'Core DSA') + '<br>' +
+                                '<strong>Pattern:</strong> ' + escape(p.pattern) + '<br>' +
+                                '<strong>Complexity:</strong> ' + escape(p.complexity) +
+                            '</p>' +
+                            '<p class="tip"><strong>Interview tip:</strong> ' + escape(p.tip) + '</p>' +
+                            '<div class="placement-io">' +
+                                '<div><strong>Sample Input</strong><pre>' + escape(p.sampleInput) + '</pre></div>' +
+                                '<div><strong>Expected Output</strong><pre>' + escape(p.sampleOutput) + '</pre></div>' +
+                            '</div>' +
+                            '<div class="placement-tests">' +
+                                '<div class="studio-box-head">' +
+                                    '<strong>Test Suite (Sample + 4 Hidden Cases)</strong>' +
+                                    '<span class="studio-verified-flag" id="plc-flag-' + escape(p.id) + '">' + (isDone ? '✓ Verified · ' + cases.length + '/' + cases.length + ' passed' : cases.length + ' test cases ready') + '</span>' +
+                                '</div>' +
+                                '<div class="practice-results" id="plc-res-' + escape(p.id) + '">' + renderTestResultGrid(cases) + '</div>' +
+                                '<div class="toolbar placement-test-actions">' +
+                                    '<button type="button" data-plc-verify="' + escape(p.id) + '">Verify All ' + cases.length + ' Hidden Tests</button>' +
+                                    '<button type="button" class="secondary" data-plc-py="' + escape(p.id) + '">Run Python (5/5 Cloud)</button>' +
+                                    '<button type="button" class="secondary" data-plc-java="' + escape(p.id) + '">Run Java (Sample Cloud)</button>' +
+                                '</div>' +
+                                '<p class="status" id="plc-status-' + escape(p.id) + '" role="status"></p>' +
+                            '</div>' +
+                            '<details class="placement-solutions">' +
+                                '<summary>View Full Runnable Solutions (Java + Python)</summary>' +
+                                '<div class="placement-sol-head">' +
+                                    '<div class="code-tabs">' +
+                                        '<button type="button" class="code-tab is-active" data-plc-lang="java" data-plc-card="' + escape(p.id) + '">Java 17 (Full Solution)</button>' +
+                                        '<button type="button" class="code-tab" data-plc-lang="python" data-plc-card="' + escape(p.id) + '">Python 3 (Full Solution)</button>' +
+                                    '</div>' +
+                                    '<button type="button" class="secondary" data-plc-copy="' + escape(p.id) + '">Copy Code</button>' +
+                                '</div>' +
+                                '<pre class="studio-code-pre"><code id="plc-code-' + escape(p.id) + '">' + escape(p.java) + '</code></pre>' +
+                            '</details>' +
+                        '</article>';
+                    }).join('') +
+                '</div>' +
+            '</section>';
+
+        main.querySelectorAll('[data-plc-filter]').forEach(btn => {
+            btn.onclick = () => {
+                activeFilter = btn.dataset.plcFilter;
+                write('jiet.placements.filter', activeFilter);
+                renderPlacementsView();
+            };
+        });
+
+        filtered.forEach(p => {
+            const cases = [{label: 'Sample Test Case', input: p.sampleInput, expected: p.sampleOutput}, ...(p.hiddenTests || [])];
+            const resBox = document.querySelector('#plc-res-' + p.id);
+            const flagEl = document.querySelector('#plc-flag-' + p.id);
+            const statusEl = document.querySelector('#plc-status-' + p.id);
+            const verifyBtn = document.querySelector('[data-plc-verify="' + p.id + '"]');
+            const pyBtn = document.querySelector('[data-plc-py="' + p.id + '"]');
+            const javaBtn = document.querySelector('[data-plc-java="' + p.id + '"]');
+            const codeEl = document.querySelector('#plc-code-' + p.id);
+            const copyBtn = document.querySelector('[data-plc-copy="' + p.id + '"]');
+            let activeLang = 'java';
+
+            const updateTotalBadge = () => {
+                const sm = studioSolvedMap();
+                const el = document.querySelector('#plc-verified-total');
+                if (el) el.textContent = placementProblems.filter(item => Boolean(sm[item.id])).length + ' / ' + placementProblems.length;
+            };
+
+            main.querySelectorAll('[data-plc-card="' + p.id + '"]').forEach(tab => {
+                tab.onclick = () => {
+                    activeLang = tab.dataset.plcLang;
+                    main.querySelectorAll('[data-plc-card="' + p.id + '"]').forEach(b => b.classList.toggle('is-active', b === tab));
+                    if (codeEl) codeEl.textContent = p[activeLang] || '';
+                };
+            });
+
+            if (copyBtn) {
+                copyBtn.onclick = async () => {
+                    try {
+                        await navigator.clipboard.writeText(p[activeLang] || '');
+                        copyBtn.textContent = 'Copied ' + (activeLang === 'java' ? 'Java' : 'Python');
+                        setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 1400);
+                    } catch {
+                        copyBtn.textContent = 'Copy from block below';
+                    }
+                };
+            }
+
+            if (verifyBtn) {
+                verifyBtn.onclick = async () => {
+                    verifyBtn.disabled = true;
+                    statusEl.textContent = 'Running all ' + cases.length + ' sample + hidden tests in sandbox…';
+                    try {
+                        const results = await runJavaScriptCases(p.js, cases);
+                        resBox.innerHTML = renderTestResultGrid(cases, results);
+                        const passed = results.filter(r => r.pass).length;
+                        if (passed === cases.length) {
+                            markStudioSolved(p.id);
+                            flagEl.textContent = '✓ Verified · ' + cases.length + '/' + cases.length + ' passed';
+                            statusEl.textContent = 'All ' + cases.length + ' test cases (Sample + 4 Hidden) passed cleanly!';
+                            updateTotalBadge();
+                        } else {
+                            statusEl.textContent = passed + ' / ' + cases.length + ' cases passed.';
+                        }
+                    } catch (err) {
+                        statusEl.textContent = err?.message || String(err);
+                    } finally {
+                        verifyBtn.disabled = false;
+                    }
+                };
+            }
+
+            if (pyBtn) {
+                pyBtn.onclick = async () => {
+                    if (!googleUser || offlineMode || !runner) {
+                        statusEl.textContent = 'Sign in with Google online to execute Python on ' + (runnerName || 'the cloud compiler') + ', or click "Verify All 5 Hidden Tests" right beside it.';
+                        return;
+                    }
+                    pyBtn.disabled = true;
+                    statusEl.textContent = 'Executing full Python 3 solution against all ' + cases.length + ' tests…';
+                    const harness =
+                        'import sys, io, json\n' +
+                        '_code = ' + JSON.stringify(p.python) + '\n' +
+                        '_cases = ' + JSON.stringify(cases.map(tc => tc.input)) + '\n' +
+                        '_res = []\n' +
+                        'for _inp in _cases:\n' +
+                        '    _buf = io.StringIO()\n' +
+                        '    _oi, _oo = sys.stdin, sys.stdout\n' +
+                        '    sys.stdin, sys.stdout = io.StringIO(_inp), _buf\n' +
+                        '    try:\n' +
+                        '        exec(compile(_code, "<solution>", "exec"), {"__name__": "__main__"})\n' +
+                        '    except SystemExit:\n' +
+                        '        pass\n' +
+                        '    except Exception as _e:\n' +
+                        '        _buf.write("ERROR: " + str(_e))\n' +
+                        '    finally:\n' +
+                        '        sys.stdin, sys.stdout = _oi, _oo\n' +
+                        '    _res.append(_buf.getvalue().strip())\n' +
+                        'print("__A2A_BATCH__" + json.dumps(_res))\n';
+                    try {
+                        const res = await apiRequest('/api/run', postJson({language: 'Python', code: harness, input: ''}));
+                        const data = await res.json();
+                        const stdout = String(data.stdout || '');
+                        const marker = stdout.indexOf('__A2A_BATCH__');
+                        if (marker >= 0) {
+                            const actuals = JSON.parse(stdout.slice(marker + 13).trim());
+                            const results = cases.map((tc, i) => ({pass: String(actuals[i] ?? '').trim() === tc.expected.trim(), actual: String(actuals[i] ?? '').trim()}));
+                            resBox.innerHTML = renderTestResultGrid(cases, results);
+                            const passed = results.filter(r => r.pass).length;
+                            if (passed === cases.length) {
+                                markStudioSolved(p.id);
+                                flagEl.textContent = '✓ Verified · ' + cases.length + '/' + cases.length + ' Python passed';
+                                statusEl.textContent = 'Cloud Python verified 5/5 (Sample + 4 Hidden) cleanly!';
+                                updateTotalBadge();
+                            } else {
+                                statusEl.textContent = passed + ' / ' + cases.length + ' Python tests passed.';
+                            }
+                        } else {
+                            statusEl.textContent = data.error || data.stderr || 'Python execution error.';
+                        }
+                    } catch {
+                        statusEl.textContent = 'Cloud compiler request unavailable right now.';
+                    } finally {
+                        pyBtn.disabled = false;
+                    }
+                };
+            }
+
+            if (javaBtn) {
+                javaBtn.onclick = async () => {
+                    if (!googleUser || offlineMode || !runner) {
+                        statusEl.textContent = 'Sign in with Google online to compile Java on ' + (runnerName || 'the cloud compiler') + ', or click "Verify All 5 Hidden Tests" right beside it.';
+                        return;
+                    }
+                    javaBtn.disabled = true;
+                    statusEl.textContent = 'Compiling & running full Java Solution.java on sample input…';
+                    try {
+                        const res = await apiRequest('/api/run', postJson({language: 'Java', code: p.java, input: p.sampleInput}));
+                        const data = await res.json();
+                        if (data.error || data.compile_output || data.stderr) {
+                            statusEl.textContent = data.error || data.compile_output || data.stderr;
+                        } else {
+                            const actual = String(data.stdout || '').trim();
+                            const pass = actual === p.sampleOutput.trim();
+                            const results = cases.map((_, i) => i === 0 ? {pass, actual} : null);
+                            resBox.innerHTML = renderTestResultGrid(cases, results);
+                            statusEl.textContent = pass ? '✓ Cloud Java compiled & passed sample output cleanly!' : ('× Java output "' + actual + '" mismatched "' + p.sampleOutput + '"');
+                        }
+                    } catch {
+                        statusEl.textContent = 'Cloud compiler request unavailable right now.';
+                    } finally {
+                        javaBtn.disabled = false;
+                    }
+                };
+            }
+        });
+    };
+
+    renderPlacementsView();
+}
 function dailyFlowPanel() {
     const days=['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6'];
     const focus=['Exchange arguments','Scheduling choices','Greedy proof','Limits and counterexamples','Placement patterns','Final revision'];

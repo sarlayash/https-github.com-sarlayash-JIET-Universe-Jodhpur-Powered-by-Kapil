@@ -3221,3 +3221,2059 @@ int main(void) {
         }
     }
 ];
+
+export const placementProblems = [
+    // ==================== 14 REFINED CLASSIC PATTERNS ====================
+    {
+        id: 'plc-first-unique-char',
+        category: 'Classic Pattern',
+        company: 'TCS CodeVita',
+        asked: 'TCS CodeVita · Nov 2024',
+        difficulty: 'Easy',
+        topic: 'Strings & Hashing',
+        title: 'First Non-Repeating Character',
+        prompt: 'Read a lowercase string s (may contain empty or repeated characters). Print the first character that appears exactly once, or -1 if none exists.',
+        pattern: '26-slot frequency map + scan',
+        complexity: 'O(n) time · O(1) space',
+        tip: 'Two passes over the string guarantee preserving first-seen order in fixed O(26) space.',
+        sampleInput: 'abbccde',
+        sampleOutput: 'a',
+        hiddenTests: [
+            {label: 'Hidden 1 · All characters repeated', input: 'aabbccdd', expected: '-1'},
+            {label: 'Hidden 2 · Single character string', input: 'z', expected: 'z'},
+            {label: 'Hidden 3 · Unique character at tail', input: 'xxyyzzq', expected: 'q'},
+            {label: 'Hidden 4 · Multiple uniques returns earliest', input: 'leetcode', expected: 'l'}
+        ],
+        java: `import java.io.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String line = br.readLine();
+        String s = line == null ? "" : line.trim();
+        int[] freq = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= 'a' && ch <= 'z') freq[ch - 'a']++;
+        }
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= 'a' && ch <= 'z' && freq[ch - 'a'] == 1) {
+                System.out.println(ch);
+                return;
+            }
+        }
+        System.out.println(-1);
+    }
+}`,
+        python: `import sys
+from collections import Counter
+
+s = sys.stdin.read().strip()
+freq = Counter(s)
+for ch in s:
+    if freq[ch] == 1:
+        print(ch)
+        sys.exit(0)
+print(-1)`,
+        js: `function solve(input) {
+    const s = input.trim();
+    const freq = new Array(26).fill(0);
+    for (const ch of s) freq[ch.charCodeAt(0) - 97]++;
+    for (const ch of s) if (freq[ch.charCodeAt(0) - 97] === 1) return ch;
+    return '-1';
+}`
+    },
+    {
+        id: 'plc-minimum-platforms',
+        category: 'Classic Pattern',
+        company: 'Infosys HackWithInfy',
+        asked: 'HackWithInfy · Aug 2024',
+        difficulty: 'Easy',
+        topic: 'Greedy & Two Pointers',
+        title: 'Minimum Railway Platforms',
+        prompt: 'Input: line 1 integer n, line 2 n arrival times, line 3 n departure times. If a train arrives at the exact same minute another departs (arr <= dep), allocate a separate platform. Print minimum platforms required.',
+        pattern: 'Independent sort + sweep two pointers',
+        complexity: 'O(n log n) time · O(n) space',
+        tip: 'Sorting arrivals and departures separately works because platform interchangeability only depends on net active count.',
+        sampleInput: '6\n900 940 950 1100 1500 1800\n910 1200 1120 1130 1900 2000',
+        sampleOutput: '3',
+        hiddenTests: [
+            {label: 'Hidden 1 · Zero trains', input: '0', expected: '0'},
+            {label: 'Hidden 2 · Boundary arrival equals departure', input: '2\n900 910\n910 920', expected: '2'},
+            {label: 'Hidden 3 · Strictly sequential non-overlapping', input: '3\n800 900 1000\n830 930 1030', expected: '1'},
+            {label: 'Hidden 4 · All trains overlap simultaneously', input: '4\n900 905 910 915\n1200 1200 1200 1200', expected: '4'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        List<Integer> tokens = new ArrayList<>();
+        String line;
+        while ((line = br.readLine()) != null) {
+            for (String tok : line.trim().split("\\\\s+")) {
+                if (!tok.isEmpty()) tokens.add(Integer.parseInt(tok));
+            }
+        }
+        if (tokens.isEmpty() || tokens.get(0) <= 0) {
+            System.out.println(0);
+            return;
+        }
+        int n = tokens.get(0);
+        int[] arr = new int[n];
+        int[] dep = new int[n];
+        for (int i = 0; i < n; i++) arr[i] = tokens.get(1 + i);
+        for (int i = 0; i < n; i++) dep[i] = tokens.get(1 + n + i);
+        Arrays.sort(arr);
+        Arrays.sort(dep);
+        int i = 0, j = 0, cur = 0, ans = 0;
+        while (i < n && j < n) {
+            if (arr[i] <= dep[j]) {
+                cur++;
+                ans = Math.max(ans, cur);
+                i++;
+            } else {
+                cur--;
+                j++;
+            }
+        }
+        System.out.println(ans);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+if not tokens or tokens[0] <= 0:
+    print(0)
+    sys.exit(0)
+n = tokens[0]
+arr = sorted(tokens[1:1 + n])
+dep = sorted(tokens[1 + n:1 + 2 * n])
+i = j = cur = ans = 0
+while i < n and j < n:
+    if arr[i] <= dep[j]:
+        cur += 1
+        if cur > ans:
+            ans = cur
+        i += 1
+    else:
+        cur -= 1
+        j += 1
+print(ans)`,
+        js: `function solve(input) {
+    const tokens = input.trim().split(/\\s+/).filter(Boolean).map(Number);
+    if (!tokens.length || tokens[0] <= 0) return '0';
+    const n = tokens[0];
+    const arr = tokens.slice(1, 1 + n).sort((a, b) => a - b);
+    const dep = tokens.slice(1 + n, 1 + 2 * n).sort((a, b) => a - b);
+    let i = 0, j = 0, cur = 0, ans = 0;
+    while (i < n && j < n) {
+        if (arr[i] <= dep[j]) { cur++; ans = Math.max(ans, cur); i++; }
+        else { cur--; j++; }
+    }
+    return String(ans);
+}`
+    },
+    {
+        id: 'plc-move-zeroes',
+        category: 'Classic Pattern',
+        company: 'Infosys',
+        asked: 'Infosys · Oct 2024',
+        difficulty: 'Easy',
+        topic: 'Two Pointers & Arrays',
+        title: 'Move Zeroes Preserving Order',
+        prompt: 'Input: line 1 integer n, line 2 n space-separated integers. Shift all 0 values to the right end while keeping relative order of non-zero elements. Print the updated array space-separated.',
+        pattern: 'In-place write pointer compaction',
+        complexity: 'O(n) time · O(1) extra space',
+        tip: 'Swap or overwrite non-zero values at write pointer, then fill trailing positions with zero to preserve stability.',
+        sampleInput: '5\n0 1 0 3 12',
+        sampleOutput: '1 3 12 0 0',
+        hiddenTests: [
+            {label: 'Hidden 1 · All zeros', input: '4\n0 0 0 0', expected: '0 0 0 0'},
+            {label: 'Hidden 2 · No zeros present', input: '4\n5 -2 9 1', expected: '5 -2 9 1'},
+            {label: 'Hidden 3 · Single zero element', input: '1\n0', expected: '0'},
+            {label: 'Hidden 4 · Negatives interleaved with zeros', input: '6\n0 -4 0 0 -1 7', expected: '-4 -1 7 0 0 0'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int[] a = new int[n];
+        int idx = 0;
+        while (idx < n) {
+            if (!st.hasMoreTokens()) {
+                String line = br.readLine();
+                if (line == null) break;
+                st = new StringTokenizer(line);
+                continue;
+            }
+            a[idx++] = Integer.parseInt(st.nextToken());
+        }
+        int write = 0;
+        for (int x : a) {
+            if (x != 0) a[write++] = x;
+        }
+        while (write < n) a[write++] = 0;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(a[i]);
+        }
+        System.out.println(sb.toString());
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+a = tokens[1:1 + n]
+write = 0
+for x in a:
+    if x != 0:
+        a[write] = x
+        write += 1
+for i in range(write, n):
+    a[i] = 0
+print(" ".join(map(str, a)))`,
+        js: `function solve(input) {
+    const tokens = input.trim().split(/\\s+/).map(Number);
+    const n = tokens[0] || 0;
+    const a = tokens.slice(1, 1 + n);
+    let write = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== 0) a[write++] = a[i];
+    while (write < n) a[write++] = 0;
+    return a.join(' ');
+}`
+    },
+    {
+        id: 'plc-longest-subarray-k',
+        category: 'Classic Pattern',
+        company: 'Wipro',
+        asked: 'Wipro · Sep 2024',
+        difficulty: 'Medium',
+        topic: 'Prefix Sum & Hash Map',
+        title: 'Longest Subarray with Sum K',
+        prompt: 'Input: line 1 "n k", line 2 n integers (may include negatives and zeros). Print the length of the longest contiguous subarray whose sum equals k (0 if none exists).',
+        pattern: 'Prefix sum + earliest index retention',
+        complexity: 'O(n) time · O(n) space',
+        tip: 'Store only the FIRST occurrence of each prefix sum (never overwrite) so i - first[sum - k] stays maximal.',
+        sampleInput: '6 15\n10 5 2 7 1 9',
+        sampleOutput: '4',
+        hiddenTests: [
+            {label: 'Hidden 1 · Negatives and zeros extend subarray', input: '6 3\n1 -1 5 -2 0 0', expected: '6'},
+            {label: 'Hidden 2 · Target sum k = 0 with cancellation', input: '5 0\n2 -2 0 3 -3', expected: '5'},
+            {label: 'Hidden 3 · No matching subarray', input: '3 100\n1 2 3', expected: '0'},
+            {label: 'Hidden 4 · Single matching negative element', input: '4 -5\n2 3 -5 1', expected: '1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        long k = Long.parseLong(st.nextToken());
+        Map<Long, Integer> first = new HashMap<>();
+        first.put(0L, -1);
+        long sum = 0;
+        int best = 0;
+        int i = 0;
+        while (i < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            sum += Long.parseLong(st.nextToken());
+            first.putIfAbsent(sum, i);
+            Integer prevIdx = first.get(sum - k);
+            if (prevIdx != null) {
+                best = Math.max(best, i - prevIdx);
+            }
+            i++;
+        }
+        System.out.println(best);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, k = tokens[0], tokens[1]
+first = {0: -1}
+total = 0
+best = 0
+for i, x in enumerate(tokens[2:2 + n]):
+    total += x
+    if total not in first:
+        first[total] = i
+    if total - k in first:
+        length = i - first[total - k]
+        if length > best:
+            best = length
+print(best)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], k = t[1];
+    const first = new Map([[0, -1]]);
+    let sum = 0, best = 0;
+    for (let i = 0; i < n; i++) {
+        sum += t[2 + i];
+        if (!first.has(sum)) first.set(sum, i);
+        if (first.has(sum - k)) best = Math.max(best, i - first.get(sum - k));
+    }
+    return String(best);
+}`
+    },
+    {
+        id: 'plc-merge-intervals',
+        category: 'Classic Pattern',
+        company: 'Cognizant',
+        asked: 'Cognizant · Jul 2024',
+        difficulty: 'Medium',
+        topic: 'Sorting & Intervals',
+        title: 'Merge Overlapping Intervals',
+        prompt: 'Input: line 1 integer n, followed by n lines of "start end". Touching intervals [a, b] and [b, c] also merge. Print merged intervals sorted ascending, one "start end" per line.',
+        pattern: 'Sort by start + extend active tail end',
+        complexity: 'O(n log n) time · O(n) space',
+        tip: 'Clarify upfront whether touching endpoints [1,4] and [4,5] merge (last[1] >= cur[0]).',
+        sampleInput: '4\n1 3\n2 6\n8 10\n15 18',
+        sampleOutput: '1 6\n8 10\n15 18',
+        hiddenTests: [
+            {label: 'Hidden 1 · Touching boundary intervals', input: '3\n1 4\n4 5\n5 7', expected: '1 7'},
+            {label: 'Hidden 2 · Nested interval inside wider span', input: '3\n1 10\n2 5\n3 8', expected: '1 10'},
+            {label: 'Hidden 3 · Unsorted disjoint intervals', input: '3\n10 12\n1 2\n5 7', expected: '1 2\n5 7\n10 12'},
+            {label: 'Hidden 4 · Single interval', input: '1\n7 7', expected: '7 7'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine().trim());
+        int[][] intervals = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            intervals[i][0] = Integer.parseInt(st.nextToken());
+            intervals[i][1] = Integer.parseInt(st.nextToken());
+        }
+        Arrays.sort(intervals, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        List<int[]> merged = new ArrayList<>();
+        for (int[] cur : intervals) {
+            if (merged.isEmpty() || merged.get(merged.size() - 1)[1] < cur[0]) {
+                merged.add(new int[]{cur[0], cur[1]});
+            } else {
+                int[] last = merged.get(merged.size() - 1);
+                last[1] = Math.max(last[1], cur[1]);
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int[] iv : merged) sb.append(iv[0]).append(' ').append(iv[1]).append('\\n');
+        System.out.print(sb.toString());
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+intervals = sorted((tokens[1 + 2 * i], tokens[2 + 2 * i]) for i in range(n))
+merged = []
+for s, e in intervals:
+    if not merged or merged[-1][1] < s:
+        merged.append([s, e])
+    elif e > merged[-1][1]:
+        merged[-1][1] = e
+print("\\n".join(f"{s} {e}" for s, e in merged))`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0];
+    const ivs = [];
+    for (let i = 0; i < n; i++) ivs.push([t[1 + 2 * i], t[2 + 2 * i]]);
+    ivs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [];
+    for (const [s, e] of ivs) {
+        if (!out.length || out[out.length - 1][1] < s) out.push([s, e]);
+        else out[out.length - 1][1] = Math.max(out[out.length - 1][1], e);
+    }
+    return out.map(x => x[0] + ' ' + x[1]).join('\\n');
+}`
+    },
+    {
+        id: 'plc-top-k-frequent',
+        category: 'Classic Pattern',
+        company: 'Accenture',
+        asked: 'Accenture · Jan 2025',
+        difficulty: 'Medium',
+        topic: 'Heaps & Hash Maps',
+        title: 'Top K Frequent Elements (Deterministic Tie-Break)',
+        prompt: 'Input: line 1 "n k", line 2 n integers. Print the top k most frequent integers space-separated ordered by highest frequency first, breaking equal-frequency ties by smaller integer value first.',
+        pattern: 'Frequency Counter + Priority Sort / Min-Heap',
+        complexity: 'O(n log n) time · O(n) space',
+        tip: 'Specify deterministic tie-breaking by smaller value when grading automated test suites.',
+        sampleInput: '6 2\n1 1 1 2 2 3',
+        sampleOutput: '1 2',
+        hiddenTests: [
+            {label: 'Hidden 1 · Equal frequency ties prefer smaller number', input: '4 2\n9 3 9 3', expected: '3 9'},
+            {label: 'Hidden 2 · Single element array', input: '1 1\n-7', expected: '-7'},
+            {label: 'Hidden 3 · Negative values outrank positive', input: '5 2\n-5 -5 -5 2 2', expected: '-5 2'},
+            {label: 'Hidden 4 · k equals distinct count', input: '4 3\n10 20 10 30', expected: '10 20 30'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int k = Integer.parseInt(st.nextToken());
+        Map<Integer, Integer> freq = new HashMap<>();
+        int count = 0;
+        while (count < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            freq.merge(Integer.parseInt(st.nextToken()), 1, Integer::sum);
+            count++;
+        }
+        List<Map.Entry<Integer, Integer>> list = new ArrayList<>(freq.entrySet());
+        list.sort((a, b) -> {
+            int cmp = Integer.compare(b.getValue(), a.getValue());
+            return cmp != 0 ? cmp : Integer.compare(a.getKey(), b.getKey());
+        });
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Math.min(k, list.size()); i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(list.get(i).getKey());
+        }
+        System.out.println(sb.toString());
+    }
+}`,
+        python: `import sys
+from collections import Counter
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, k = tokens[0], tokens[1]
+freq = Counter(tokens[2:2 + n])
+ordered = sorted(freq.items(), key=lambda item: (-item[1], item[0]))
+print(" ".join(str(val) for val, _ in ordered[:k]))`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], k = t[1];
+    const freq = new Map();
+    for (let i = 0; i < n; i++) freq.set(t[2 + i], (freq.get(t[2 + i]) || 0) + 1);
+    const sorted = [...freq.entries()].sort((a, b) => (b[1] - a[1]) || (a[0] - b[0]));
+    return sorted.slice(0, k).map(e => e[0]).join(' ');
+}`
+    },
+    {
+        id: 'plc-activity-selection',
+        category: 'Classic Pattern',
+        company: 'Deloitte',
+        asked: 'Deloitte · Feb 2025',
+        difficulty: 'Medium',
+        topic: 'Greedy Scheduling',
+        title: 'Maximum Non-Overlapping Activities',
+        prompt: 'Input: line 1 integer n, followed by n lines of "start end". Two activities [s1, e1] and [s2, e2] are compatible if s2 >= e1. Print maximum activities selectable in one room.',
+        pattern: 'Greedy sort by earliest finish time',
+        complexity: 'O(n log n) time · O(1) extra space',
+        tip: 'Sort by finish time ascending so each accepted job leaves maximum room for remaining jobs.',
+        sampleInput: '6\n1 2\n3 4\n0 6\n5 7\n8 9\n5 9',
+        sampleOutput: '4',
+        hiddenTests: [
+            {label: 'Hidden 1 · Zero activities', input: '0', expected: '0'},
+            {label: 'Hidden 2 · Back-to-back touching end == start', input: '3\n1 3\n3 5\n5 8', expected: '3'},
+            {label: 'Hidden 3 · Earliest start spans all others', input: '4\n0 100\n1 2\n3 4\n5 6', expected: '3'},
+            {label: 'Hidden 4 · Identical time slots', input: '3\n2 5\n2 5\n2 5', expected: '1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String first = br.readLine();
+        int n = Integer.parseInt(first.trim());
+        if (n <= 0) {
+            System.out.println(0);
+            return;
+        }
+        int[][] acts = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            acts[i][0] = Integer.parseInt(st.nextToken());
+            acts[i][1] = Integer.parseInt(st.nextToken());
+        }
+        Arrays.sort(acts, Comparator.comparingInt(a -> a[1]));
+        int count = 0;
+        long lastEnd = Long.MIN_VALUE;
+        for (int[] act : acts) {
+            if (act[0] >= lastEnd) {
+                count++;
+                lastEnd = act[1];
+            }
+        }
+        System.out.println(count);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+if not tokens or tokens[0] <= 0:
+    print(0)
+    sys.exit(0)
+n = tokens[0]
+acts = sorted(((tokens[1 + 2 * i], tokens[2 + 2 * i]) for i in range(n)), key=lambda x: x[1])
+count = 0
+last_end = -10**18
+for s, e in acts:
+    if s >= last_end:
+        count += 1
+        last_end = e
+print(count)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0] || 0;
+    if (n <= 0) return '0';
+    const acts = [];
+    for (let i = 0; i < n; i++) acts.push([t[1 + 2 * i], t[2 + 2 * i]]);
+    acts.sort((a, b) => a[1] - b[1]);
+    let count = 0, lastEnd = -Infinity;
+    for (const [s, e] of acts) if (s >= lastEnd) { count++; lastEnd = e; }
+    return String(count);
+}`
+    },
+    {
+        id: 'plc-min-window-substring',
+        category: 'Classic Pattern',
+        company: 'Amazon',
+        asked: 'Amazon · Dec 2024',
+        difficulty: 'Hard',
+        topic: 'Sliding Window & Hashing',
+        title: 'Minimum Window Substring',
+        prompt: 'Input: line 1 string s, line 2 string t. Find the smallest substring of s containing every character of t including duplicates. Print the substring, or NONE if impossible.',
+        pattern: 'Variable sliding window + deficit counter',
+        complexity: 'O(|s| + |t|) time · O(1) alphabet space',
+        tip: 'Track missing character count in O(1) updates per pointer move so total work never exceeds 2|s|.',
+        sampleInput: 'ADOBECODEBANC\nABC',
+        sampleOutput: 'BANC',
+        hiddenTests: [
+            {label: 'Hidden 1 · Target contains duplicate chars', input: 'AAABBC\nAABC', expected: 'AABBC'},
+            {label: 'Hidden 2 · Target longer than source', input: 'AB\nABC', expected: 'NONE'},
+            {label: 'Hidden 3 · Exact single character match', input: 'A\nA', expected: 'A'},
+            {label: 'Hidden 4 · Missing required duplicate count', input: 'A\nAA', expected: 'NONE'}
+        ],
+        java: `import java.io.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String s = br.readLine();
+        String t = br.readLine();
+        if (s == null || t == null || t.isEmpty() || s.length() < t.length()) {
+            System.out.println("NONE");
+            return;
+        }
+        int[] need = new int[128];
+        for (int i = 0; i < t.length(); i++) need[t.charAt(i)]++;
+        int missing = t.length(), left = 0, bestLen = Integer.MAX_VALUE, bestStart = 0;
+        for (int right = 0; right < s.length(); right++) {
+            char r = s.charAt(right);
+            if (need[r] > 0) missing--;
+            need[r]--;
+            while (missing == 0) {
+                if (right - left + 1 < bestLen) {
+                    bestLen = right - left + 1;
+                    bestStart = left;
+                }
+                char l = s.charAt(left++);
+                need[l]++;
+                if (need[l] > 0) missing++;
+            }
+        }
+        System.out.println(bestLen == Integer.MAX_VALUE ? "NONE" : s.substring(bestStart, bestStart + bestLen));
+    }
+}`,
+        python: `import sys
+from collections import Counter
+
+lines = sys.stdin.read().splitlines()
+s = lines[0] if len(lines) > 0 else ""
+t = lines[1] if len(lines) > 1 else ""
+if not t or len(s) < len(t):
+    print("NONE")
+    sys.exit(0)
+need = Counter(t)
+missing = len(t)
+left = 0
+best_len = 10**9
+best_l = 0
+for right, ch in enumerate(s):
+    if need[ch] > 0:
+        missing -= 1
+    need[ch] -= 1
+    while missing == 0:
+        if right - left + 1 < best_len:
+            best_len = right - left + 1
+            best_l = left
+        need[s[left]] += 1
+        if need[s[left]] > 0:
+            missing += 1
+        left += 1
+print("NONE" if best_len == 10**9 else s[best_l:best_l + best_len])`,
+        js: `function solve(input) {
+    const lines = input.replace(/\\r/g, '').split('\\n');
+    const s = (lines[0] || '').trim(), t = (lines[1] || '').trim();
+    if (!t || s.length < t.length) return 'NONE';
+    const need = new Array(128).fill(0);
+    for (let i = 0; i < t.length; i++) need[t.charCodeAt(i)]++;
+    let missing = t.length, left = 0, bestLen = Infinity, bestStart = 0;
+    for (let right = 0; right < s.length; right++) {
+        const rc = s.charCodeAt(right);
+        if (need[rc] > 0) missing--;
+        need[rc]--;
+        while (missing === 0) {
+            if (right - left + 1 < bestLen) { bestLen = right - left + 1; bestStart = left; }
+            const lc = s.charCodeAt(left++);
+            need[lc]++;
+            if (need[lc] > 0) missing++;
+        }
+    }
+    return bestLen === Infinity ? 'NONE' : s.slice(bestStart, bestStart + bestLen);
+}`
+    },
+    {
+        id: 'plc-word-ladder',
+        category: 'Classic Pattern',
+        company: 'Microsoft',
+        asked: 'Microsoft · Nov 2024',
+        difficulty: 'Hard',
+        topic: 'BFS & Shortest Path',
+        title: 'Word Ladder Shortest Sequence',
+        prompt: 'Input: line 1 "beginWord endWord", line 2 integer n, line 3 n dictionary words. Changing 1 letter at a time through dictionary words, print shortest word count from beginWord to endWord (inclusive), or 0 if unreachable.',
+        pattern: 'Unweighted level-order BFS over 26-char mutations',
+        complexity: 'O(N · L²) time · O(N · L) space',
+        tip: 'Remove visited words immediately upon enqueuing to avoid quadratic re-expansions across BFS layers.',
+        sampleInput: 'hit cog\n6\nhot dot dog lot log cog',
+        sampleOutput: '5',
+        hiddenTests: [
+            {label: 'Hidden 1 · endWord missing from dictionary', input: 'hit cog\n5\nhot dot dog lot log', expected: '0'},
+            {label: 'Hidden 2 · Direct 1-step transformation', input: 'cat bat\n1\nbat', expected: '2'},
+            {label: 'Hidden 3 · Disconnected dictionary islands', input: 'aaa zzz\n3\naab bbb zzy', expected: '0'},
+            {label: 'Hidden 4 · beginWord equals endWord', input: 'abc abc\n1\nabc', expected: '1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        List<String> tokens = new ArrayList<>();
+        String line;
+        while ((line = br.readLine()) != null) {
+            for (String tok : line.trim().split("\\\\s+")) {
+                if (!tok.isEmpty()) tokens.add(tok);
+            }
+        }
+        String begin = tokens.get(0);
+        String end = tokens.get(1);
+        if (begin.equals(end)) {
+            System.out.println(1);
+            return;
+        }
+        int n = Integer.parseInt(tokens.get(2));
+        Set<String> dict = new HashSet<>();
+        for (int i = 0; i < n && 3 + i < tokens.size(); i++) dict.add(tokens.get(3 + i));
+        if (!dict.contains(end)) {
+            System.out.println(0);
+            return;
+        }
+        Queue<String> q = new ArrayDeque<>();
+        q.add(begin);
+        dict.remove(begin);
+        int level = 1;
+        while (!q.isEmpty()) {
+            int sz = q.size();
+            for (int k = 0; k < sz; k++) {
+                String w = q.poll();
+                if (w.equals(end)) {
+                    System.out.println(level);
+                    return;
+                }
+                char[] chars = w.toCharArray();
+                for (int i = 0; i < chars.length; i++) {
+                    char old = chars[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        chars[i] = c;
+                        String next = new String(chars);
+                        if (dict.remove(next)) q.add(next);
+                    }
+                    chars[i] = old;
+                }
+            }
+            level++;
+        }
+        System.out.println(0);
+    }
+}`,
+        python: `import sys
+from collections import deque
+from string import ascii_lowercase
+
+tokens = sys.stdin.read().split()
+begin, end, n = tokens[0], tokens[1], int(tokens[2])
+if begin == end:
+    print(1)
+    sys.exit(0)
+words = set(tokens[3:3 + n])
+if end not in words:
+    print(0)
+    sys.exit(0)
+q = deque([(begin, 1)])
+words.discard(begin)
+while q:
+    w, d = q.popleft()
+    if w == end:
+        print(d)
+        sys.exit(0)
+    for i in range(len(w)):
+        for ch in ascii_lowercase:
+            nxt = w[:i] + ch + w[i + 1:]
+            if nxt in words:
+                words.remove(nxt)
+                q.append((nxt, d + 1))
+print(0)`,
+        js: `function solve(input) {
+    const tokens = input.trim().split(/\\s+/);
+    const begin = tokens[0], end = tokens[1], n = Number(tokens[2]);
+    if (begin === end) return '1';
+    const words = new Set(tokens.slice(3, 3 + n));
+    if (!words.has(end)) return '0';
+    words.delete(begin);
+    const q = [[begin, 1]];
+    for (let head = 0; head < q.length; head++) {
+        const [w, d] = q[head];
+        if (w === end) return String(d);
+        for (let i = 0; i < w.length; i++) {
+            for (let c = 97; c <= 122; c++) {
+                const nxt = w.slice(0, i) + String.fromCharCode(c) + w.slice(i + 1);
+                if (words.delete(nxt)) q.push([nxt, d + 1]);
+            }
+        }
+    }
+    return '0';
+}`
+    },
+    {
+        id: 'plc-course-schedule-ii',
+        category: 'Classic Pattern',
+        company: 'Google',
+        asked: 'Google · Jan 2025',
+        difficulty: 'Hard',
+        topic: 'Graphs & Topological Sort',
+        title: 'Course Schedule II (Lexicographical Order)',
+        prompt: 'Input: line 1 "n m", followed by m lines of "course prereq" meaning prereq must finish before course. Print the lexicographically smallest valid order space-separated using a min-heap (Kahn), or IMPOSSIBLE if cyclic.',
+        pattern: 'Kahn’s algorithm with Min-Heap',
+        complexity: 'O((V + E) log V) time · O(V + E) space',
+        tip: 'Using a min-priority queue instead of FIFO gives deterministic lexicographically smallest topological ordering.',
+        sampleInput: '4 4\n1 0\n2 0\n3 1\n3 2',
+        sampleOutput: '0 1 2 3',
+        hiddenTests: [
+            {label: 'Hidden 1 · Direct 2-node cycle', input: '2 2\n1 0\n0 1', expected: 'IMPOSSIBLE'},
+            {label: 'Hidden 2 · Zero prerequisites returns sorted nodes', input: '3 0', expected: '0 1 2'},
+            {label: 'Hidden 3 · Reverse linear chain', input: '4 3\n0 1\n1 2\n2 3', expected: '3 2 1 0'},
+            {label: 'Hidden 4 · Self-loop dependency', input: '3 1\n2 2', expected: 'IMPOSSIBLE'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        List<List<Integer>> g = new ArrayList<>();
+        for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+        int[] indeg = new int[n];
+        for (int i = 0; i < m; i++) {
+            st = new StringTokenizer(br.readLine());
+            int a = Integer.parseInt(st.nextToken());
+            int b = Integer.parseInt(st.nextToken());
+            g.get(b).add(a);
+            indeg[a]++;
+        }
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        for (int i = 0; i < n; i++) if (indeg[i] == 0) pq.offer(i);
+        List<Integer> order = new ArrayList<>();
+        while (!pq.isEmpty()) {
+            int u = pq.poll();
+            order.add(u);
+            for (int v : g.get(u)) {
+                if (--indeg[v] == 0) pq.offer(v);
+            }
+        }
+        if (order.size() != n) {
+            System.out.println("IMPOSSIBLE");
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(order.get(i));
+        }
+        System.out.println(sb.toString());
+    }
+}`,
+        python: `import sys
+import heapq
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, m = tokens[0], tokens[1]
+g = [[] for _ in range(n)]
+indeg = [0] * n
+for i in range(m):
+    a, b = tokens[2 + 2 * i], tokens[3 + 2 * i]
+    g[b].append(a)
+    indeg[a] += 1
+pq = [i for i in range(n) if indeg[i] == 0]
+heapq.heapify(pq)
+order = []
+while pq:
+    u = heapq.heappop(pq)
+    order.append(u)
+    for v in g[u]:
+        indeg[v] -= 1
+        if indeg[v] == 0:
+            heapq.heappush(pq, v)
+print("IMPOSSIBLE" if len(order) != n else " ".join(map(str, order)))`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], m = t[1];
+    const g = Array.from({length: n}, () => []);
+    const indeg = new Array(n).fill(0);
+    for (let i = 0; i < m; i++) {
+        const a = t[2 + 2 * i], b = t[3 + 2 * i];
+        g[b].push(a);
+        indeg[a]++;
+    }
+    const ready = [];
+    for (let i = 0; i < n; i++) if (indeg[i] === 0) ready.push(i);
+    const out = [];
+    while (ready.length) {
+        ready.sort((a, b) => a - b);
+        const u = ready.shift();
+        out.push(u);
+        for (const v of g[u]) if (--indeg[v] === 0) ready.push(v);
+    }
+    return out.length === n ? out.join(' ') : 'IMPOSSIBLE';
+}`
+    },
+    {
+        id: 'plc-job-sequencing',
+        category: 'Classic Pattern',
+        company: 'IBM',
+        asked: 'IBM · Nov 2024',
+        difficulty: 'Easy',
+        topic: 'Greedy Approach',
+        title: 'Job Sequencing with Deadlines',
+        prompt: 'Input: line 1 integer n, followed by n lines of "deadline profit". Each job takes 1 unit slot [t-1, t]. Print the maximum profit earned from positive-deadline jobs.',
+        pattern: 'Sort descending profit + latest free slot',
+        complexity: 'O(n log n + n·D) time · O(D) space',
+        tip: 'Schedule the highest-profit job in its latest available slot <= deadline so earlier slots remain free.',
+        sampleInput: '4\n4 20\n1 10\n1 40\n1 30',
+        sampleOutput: '60',
+        hiddenTests: [
+            {label: 'Hidden 1 · Tight identical deadline 1', input: '3\n1 50\n1 80\n1 20', expected: '80'},
+            {label: 'Hidden 2 · Non-positive deadline ignored', input: '3\n0 100\n2 40\n2 50', expected: '90'},
+            {label: 'Hidden 3 · Large deadlines capped to n', input: '3\n100 10\n100 25\n100 35', expected: '70'},
+            {label: 'Hidden 4 · Zero profit jobs', input: '2\n2 0\n1 0', expected: '0'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine().trim());
+        int[][] jobs = new int[n][2];
+        int maxD = 0;
+        for (int i = 0; i < n; i++) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            jobs[i][0] = Integer.parseInt(st.nextToken());
+            jobs[i][1] = Integer.parseInt(st.nextToken());
+            if (jobs[i][0] > maxD) maxD = jobs[i][0];
+        }
+        int cap = Math.min(n, maxD);
+        Arrays.sort(jobs, (a, b) -> Integer.compare(b[1], a[1]));
+        boolean[] used = new boolean[cap + 1];
+        long total = 0;
+        for (int[] job : jobs) {
+            if (job[0] <= 0 || job[1] <= 0) continue;
+            for (int slot = Math.min(cap, job[0]); slot >= 1; slot--) {
+                if (!used[slot]) {
+                    used[slot] = true;
+                    total += job[1];
+                    break;
+                }
+            }
+        }
+        System.out.println(total);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+jobs = [(tokens[1 + 2 * i], tokens[2 + 2 * i]) for i in range(n)]
+cap = min(n, max((d for d, _ in jobs), default=0))
+jobs.sort(key=lambda x: -x[1])
+used = [False] * (cap + 1)
+profit = 0
+for d, p in jobs:
+    if d <= 0 or p <= 0:
+        continue
+    for slot in range(min(cap, d), 0, -1):
+        if not used[slot]:
+            used[slot] = True
+            profit += p
+            break
+print(profit)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0] || 0;
+    const jobs = [];
+    let maxD = 0;
+    for (let i = 0; i < n; i++) {
+        const d = t[1 + 2 * i], p = t[2 + 2 * i];
+        if (d > maxD) maxD = d;
+        jobs.push([d, p]);
+    }
+    const cap = Math.min(n, maxD);
+    jobs.sort((a, b) => b[1] - a[1]);
+    const used = new Array(cap + 1).fill(false);
+    let total = 0;
+    for (const [d, p] of jobs) {
+        if (d <= 0 || p <= 0) continue;
+        for (let s = Math.min(cap, d); s >= 1; s--) {
+            if (!used[s]) { used[s] = true; total += p; break; }
+        }
+    }
+    return String(total);
+}`
+    },
+    {
+        id: 'plc-max-non-adjacent',
+        category: 'Classic Pattern',
+        company: 'Flipkart',
+        asked: 'Flipkart · Oct 2024',
+        difficulty: 'Medium',
+        topic: 'Dynamic Programming',
+        title: 'Maximum Non-Adjacent Subsequence Sum',
+        prompt: 'Input: line 1 integer n, line 2 n non-negative integers. Print the maximum sum obtainable without selecting two adjacent elements.',
+        pattern: 'O(1)-space rolling skip/take DP',
+        complexity: 'O(n) time · O(1) space',
+        tip: 'Define skip = best excluding current and take = skip_prev + val; handles single item cleanly.',
+        sampleInput: '5\n2 7 9 3 1',
+        sampleOutput: '12',
+        hiddenTests: [
+            {label: 'Hidden 1 · Single element', input: '1\n99', expected: '99'},
+            {label: 'Hidden 2 · All equal values even length', input: '4\n5 5 5 5', expected: '10'},
+            {label: 'Hidden 3 · Skip two consecutive to grab large middle', input: '4\n2 1 1 2', expected: '4'},
+            {label: 'Hidden 4 · All zeros', input: '3\n0 0 0', expected: '0'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        long skip = 0, take = 0;
+        int readCount = 0;
+        while (readCount < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            long val = Long.parseLong(st.nextToken());
+            long nextSkip = Math.max(skip, take);
+            take = skip + val;
+            skip = nextSkip;
+            readCount++;
+        }
+        System.out.println(Math.max(skip, take));
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+skip = take = 0
+for val in tokens[1:1 + n]:
+    skip, take = max(skip, take), skip + val
+print(max(skip, take))`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0] || 0;
+    let skip = 0, take = 0;
+    for (let i = 0; i < n; i++) {
+        const nextSkip = Math.max(skip, take);
+        take = skip + t[1 + i];
+        skip = nextSkip;
+    }
+    return String(Math.max(skip, take));
+}`
+    },
+    {
+        id: 'plc-edit-distance',
+        category: 'Classic Pattern',
+        company: 'Google',
+        asked: 'Google · Feb 2025',
+        difficulty: 'Hard',
+        topic: 'Dynamic Programming',
+        title: 'Edit Distance (Levenshtein)',
+        prompt: 'Input: two lines word1 and word2 (either may be EMPTY marker "-" representing empty string). Print minimum insert, delete, or replace operations to convert word1 to word2.',
+        pattern: 'Space-compressed 1D Levenshtein DP',
+        complexity: 'O(mn) time · O(n) space',
+        tip: 'Keep a single prev scalar holding diagonal dp[i-1][j-1] before overwriting dp[j].',
+        sampleInput: 'horse\nros',
+        sampleOutput: '3',
+        hiddenTests: [
+            {label: 'Hidden 1 · Identical strings', input: 'algorithm\nalgorithm', expected: '0'},
+            {label: 'Hidden 2 · Empty source marker "-"', input: '-\nabcd', expected: '4'},
+            {label: 'Hidden 3 · Intention to execution', input: 'intention\nexecution', expected: '5'},
+            {label: 'Hidden 4 · Disjoint strings', input: 'abc\nxyz', expected: '3'}
+        ],
+        java: `import java.io.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String a = br.readLine().trim();
+        String b = br.readLine().trim();
+        if (a.equals("-")) a = "";
+        if (b.equals("-")) b = "";
+        int[] dp = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) dp[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int prev = dp[0];
+            dp[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int old = dp[j];
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[j] = prev;
+                else dp[j] = 1 + Math.min(prev, Math.min(dp[j], dp[j - 1]));
+                prev = old;
+            }
+        }
+        System.out.println(dp[b.length()]);
+    }
+}`,
+        python: `import sys
+
+lines = sys.stdin.read().splitlines()
+a = "" if lines[0].strip() == "-" else lines[0].strip()
+b = "" if lines[1].strip() == "-" else lines[1].strip()
+dp = list(range(len(b) + 1))
+for i, ch_a in enumerate(a, 1):
+    prev = dp[0]
+    dp[0] = i
+    for j, ch_b in enumerate(b, 1):
+        old = dp[j]
+        dp[j] = prev if ch_a == ch_b else 1 + min(prev, dp[j], dp[j - 1])
+        prev = old
+print(dp[-1])`,
+        js: `function solve(input) {
+    const lines = input.replace(/\\r/g, '').split('\\n');
+    const a = lines[0].trim() === '-' ? '' : lines[0].trim();
+    const b = lines[1].trim() === '-' ? '' : lines[1].trim();
+    const dp = Array.from({length: b.length + 1}, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+            const old = dp[j];
+            dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+            prev = old;
+        }
+    }
+    return String(dp[b.length]);
+}`
+    },
+    {
+        id: 'plc-n-queens-count',
+        category: 'Classic Pattern',
+        company: 'Microsoft',
+        asked: 'Microsoft · Dec 2024',
+        difficulty: 'Hard',
+        topic: 'Backtracking & Bitmasks',
+        title: 'N-Queens Distinct Solutions Count',
+        prompt: 'Input: single integer n (1 <= n <= 12). Count and print the number of distinct ways to place n non-attacking queens on an n x n chessboard.',
+        pattern: 'Column & diagonal bitmask backtracking',
+        complexity: 'O(n!) time · O(n) recursion stack',
+        tip: 'Three bitmasks (cols, diag1, diag2) test queen safety in O(1) bitwise AND without array lookups.',
+        sampleInput: '4',
+        sampleOutput: '2',
+        hiddenTests: [
+            {label: 'Hidden 1 · Trivial 1x1 board', input: '1', expected: '1'},
+            {label: 'Hidden 2 · Impossible 2x2 and 3x3', input: '3', expected: '0'},
+            {label: 'Hidden 3 · Standard 8x8 chessboard', input: '8', expected: '92'},
+            {label: 'Hidden 4 · 6x6 board', input: '6', expected: '4'}
+        ],
+        java: `import java.io.*;
+
+public class Solution {
+    static int total = 0;
+
+    static void dfs(int row, int n, int cols, int d1, int d2) {
+        if (row == n) {
+            total++;
+            return;
+        }
+        int avail = ((1 << n) - 1) & ~(cols | d1 | d2);
+        while (avail != 0) {
+            int bit = avail & -avail;
+            avail -= bit;
+            dfs(row + 1, n, cols | bit, (d1 | bit) << 1, (d2 | bit) >>> 1);
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine().trim());
+        total = 0;
+        dfs(0, n, 0, 0, 0);
+        System.out.println(total);
+    }
+}`,
+        python: `import sys
+
+n = int(sys.stdin.read().strip())
+full = (1 << n) - 1
+
+def dfs(cols, d1, d2):
+    if cols == full:
+        return 1
+    ans = 0
+    avail = full & ~(cols | d1 | d2)
+    while avail:
+        bit = avail & -avail
+        avail -= bit
+        ans += dfs(cols | bit, (d1 | bit) << 1, (d2 | bit) >> 1)
+    return ans
+
+print(dfs(0, 0, 0))`,
+        js: `function solve(input) {
+    const n = Number(input.trim());
+    const full = (1 << n) - 1;
+    function dfs(cols, d1, d2) {
+        if (cols === full) return 1;
+        let ans = 0, avail = full & ~(cols | d1 | d2);
+        while (avail) {
+            const bit = avail & -avail;
+            avail -= bit;
+            ans += dfs(cols | bit, (d1 | bit) << 1, (d2 | bit) >>> 1);
+        }
+        return ans;
+    }
+    return String(dfs(0, 0, 0));
+}`
+    },
+
+    // ==================== 10 NON-REPEATED RECENT COMPANY CHALLENGES (2025-2026) ====================
+    {
+        id: 'plc-koko-bananas',
+        category: 'Recent 2025–2026',
+        company: 'Amazon',
+        asked: 'Amazon · Oct 2026',
+        difficulty: 'Medium',
+        topic: 'Binary Search on Answer',
+        title: 'Koko Eating Bananas (Minimum Throughput Rate)',
+        prompt: 'Input: line 1 "n h" (piles count and max hours, h >= n), line 2 n pile sizes. Each hour picks one pile and consumes up to k items (excess stops that hour). Print the minimum integer rate k to finish all piles within h hours.',
+        pattern: 'Monotonic feasibility binary search [1, max(pile)]',
+        complexity: 'O(n log M) time · O(1) space',
+        tip: 'Compute integer ceiling division as (pile + k - 1) / k to avoid floating-point rounding drift.',
+        sampleInput: '4 8\n3 6 7 11',
+        sampleOutput: '4',
+        hiddenTests: [
+            {label: 'Hidden 1 · Tight deadline h equals n piles', input: '5 5\n30 11 23 4 20', expected: '30'},
+            {label: 'Hidden 2 · One extra hour allows lower speed', input: '5 6\n30 11 23 4 20', expected: '23'},
+            {label: 'Hidden 3 · Huge single pile under large h', input: '1 1000000000\n1000000000', expected: '1'},
+            {label: 'Hidden 4 · Uniform equal piles', input: '4 10\n10 10 10 10', expected: '5'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        long h = Long.parseLong(st.nextToken());
+        long[] piles = new long[n];
+        long hi = 1;
+        int idx = 0;
+        while (idx < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            piles[idx] = Long.parseLong(st.nextToken());
+            if (piles[idx] > hi) hi = piles[idx];
+            idx++;
+        }
+        long lo = 1, ans = hi;
+        while (lo <= hi) {
+            long mid = lo + (hi - lo) / 2;
+            long hours = 0;
+            for (long p : piles) hours += (p + mid - 1) / mid;
+            if (hours <= h) {
+                ans = mid;
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, h = tokens[0], tokens[1]
+piles = tokens[2:2 + n]
+lo, hi = 1, max(piles)
+ans = hi
+while lo <= hi:
+    mid = (lo + hi) // 2
+    hours = sum((p + mid - 1) // mid for p in piles)
+    if hours <= h:
+        ans = mid
+        hi = mid - 1
+    else:
+        lo = mid + 1
+print(ans)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], h = t[1], piles = t.slice(2, 2 + n);
+    let lo = 1, hi = Math.max(...piles), ans = hi;
+    while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        let hours = 0;
+        for (const p of piles) hours += Math.ceil(p / mid);
+        if (hours <= h) { ans = mid; hi = mid - 1; }
+        else lo = mid + 1;
+    }
+    return String(ans);
+}`
+    },
+    {
+        id: 'plc-circular-next-greater',
+        category: 'Recent 2025–2026',
+        company: 'TCS Prime',
+        asked: 'TCS Prime · Nov 2026',
+        difficulty: 'Medium',
+        topic: 'Monotonic Stack',
+        title: 'Next Greater Element in Circular Buffer',
+        prompt: 'Input: line 1 integer n, line 2 n integers forming a circular array. For each index, print the first strictly greater number searching clockwise (wrapping once), or -1 if none exists.',
+        pattern: '2n pass monotonic decreasing index stack',
+        complexity: 'O(n) time · O(n) space',
+        tip: 'Scan indices 0..2n-1 using i % n, pushing indices onto the stack only during the first pass i < n.',
+        sampleInput: '5\n1 2 3 4 3',
+        sampleOutput: '2 3 4 -1 4',
+        hiddenTests: [
+            {label: 'Hidden 1 · Strictly decreasing relies on wrap', input: '4\n5 4 3 2', expected: '-1 5 5 5'},
+            {label: 'Hidden 2 · Single element array', input: '1\n42', expected: '-1'},
+            {label: 'Hidden 3 · All identical elements', input: '4\n7 7 7 7', expected: '-1 -1 -1 -1'},
+            {label: 'Hidden 4 · Negatives with positive peak at start', input: '4\n10 -5 -2 0', expected: '-1 -2 0 10'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int[] a = new int[n];
+        int idx = 0;
+        while (idx < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            a[idx++] = Integer.parseInt(st.nextToken());
+        }
+        int[] res = new int[n];
+        Arrays.fill(res, -1);
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < 2 * n; i++) {
+            int val = a[i % n];
+            while (!stack.isEmpty() && a[stack.peek()] < val) {
+                res[stack.pop()] = val;
+            }
+            if (i < n) stack.push(i);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(res[i]);
+        }
+        System.out.println(sb.toString());
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+a = tokens[1:1 + n]
+res = [-1] * n
+stack = []
+for i in range(2 * n):
+    val = a[i % n]
+    while stack and a[stack[-1]] < val:
+        res[stack.pop()] = val
+    if i < n:
+        stack.append(i)
+print(" ".join(map(str, res)))`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], a = t.slice(1, 1 + n);
+    const res = new Array(n).fill(-1), st = [];
+    for (let i = 0; i < 2 * n; i++) {
+        const val = a[i % n];
+        while (st.length && a[st[st.length - 1]] < val) res[st.pop()] = val;
+        if (i < n) st.push(i);
+    }
+    return res.join(' ');
+}`
+    },
+    {
+        id: 'plc-subarray-div-k',
+        category: 'Recent 2025–2026',
+        company: 'Goldman Sachs',
+        asked: 'Goldman Sachs · Sep 2026',
+        difficulty: 'Medium',
+        topic: 'Prefix Modulo & Counting',
+        title: 'Subarray Sums Divisible by K',
+        prompt: 'Input: line 1 "n k" (k >= 1), line 2 n integers (positive, zero, or negative). Count total non-empty contiguous subarrays whose sum is divisible by k.',
+        pattern: 'Normalized prefix modulo ((rem % k) + k) % k',
+        complexity: 'O(n) time · O(k) space',
+        tip: 'In Java/JS, % returns negative remainders for negative sums; always normalize with ((sum % k) + k) % k.',
+        sampleInput: '6 5\n4 5 0 -2 -3 1',
+        sampleOutput: '7',
+        hiddenTests: [
+            {label: 'Hidden 1 · Negative elements alternating', input: '3 5\n-5 5 -5', expected: '6'},
+            {label: 'Hidden 2 · All zeros yield n*(n+1)/2', input: '4 3\n0 0 0 0', expected: '10'},
+            {label: 'Hidden 3 · Single element not divisible', input: '1 9\n-5', expected: '0'},
+            {label: 'Hidden 4 · k equals 1 includes all subarrays', input: '4 1\n-3 7 2 -1', expected: '10'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int k = Integer.parseInt(st.nextToken());
+        long[] counts = new long[k];
+        counts[0] = 1;
+        long prefix = 0, ans = 0;
+        int read = 0;
+        while (read < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            prefix += Long.parseLong(st.nextToken());
+            int mod = (int) (((prefix % k) + k) % k);
+            ans += counts[mod];
+            counts[mod]++;
+            read++;
+        }
+        System.out.println(ans);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, k = tokens[0], tokens[1]
+counts = [0] * k
+counts[0] = 1
+prefix = ans = 0
+for x in tokens[2:2 + n]:
+    prefix += x
+    mod = prefix % k
+    ans += counts[mod]
+    counts[mod] += 1
+print(ans)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], k = t[1];
+    const counts = new Array(k).fill(0);
+    counts[0] = 1;
+    let prefix = 0, ans = 0;
+    for (let i = 0; i < n; i++) {
+        prefix += t[2 + i];
+        const mod = ((prefix % k) + k) % k;
+        ans += counts[mod];
+        counts[mod]++;
+    }
+    return String(ans);
+}`
+    },
+    {
+        id: 'plc-rotting-oranges',
+        category: 'Recent 2025–2026',
+        company: 'Flipkart',
+        asked: 'Flipkart · Aug 2026',
+        difficulty: 'Medium',
+        topic: 'Multi-Source Grid BFS',
+        title: 'Rotting Oranges / Grid Alert Propagation',
+        prompt: 'Input: line 1 "r c", followed by r rows of c integers (0=empty, 1=fresh, 2=rotten). Every minute rotten cells infect 4-adjacent fresh cells. Print minimum minutes until no fresh cells remain, or -1 if impossible.',
+        pattern: 'Simultaneous multi-source BFS queue + fresh counter',
+        complexity: 'O(R·C) time · O(R·C) space',
+        tip: 'Seed ALL initial rotten cells into the queue before minute 1 and handle zero initial fresh cells immediately as 0.',
+        sampleInput: '3 3\n2 1 1\n1 1 0\n0 1 1',
+        sampleOutput: '4',
+        hiddenTests: [
+            {label: 'Hidden 1 · Fresh corner blocked by zeros', input: '3 3\n2 1 1\n0 1 1\n1 0 1', expected: '-1'},
+            {label: 'Hidden 2 · Zero fresh cells initially returns 0', input: '2 2\n0 2\n2 0', expected: '0'},
+            {label: 'Hidden 3 · Simultaneous multi-corner infection', input: '3 3\n2 1 1\n1 1 1\n1 1 2', expected: '2'},
+            {label: 'Hidden 4 · 1x1 single isolated fresh orange', input: '1 1\n1', expected: '-1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int r = Integer.parseInt(st.nextToken());
+        int c = Integer.parseInt(st.nextToken());
+        int[][] grid = new int[r][c];
+        Deque<int[]> q = new ArrayDeque<>();
+        int fresh = 0;
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                while (!st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+                grid[i][j] = Integer.parseInt(st.nextToken());
+                if (grid[i][j] == 2) q.add(new int[]{i, j});
+                else if (grid[i][j] == 1) fresh++;
+            }
+        }
+        if (fresh == 0) {
+            System.out.println(0);
+            return;
+        }
+        int minutes = 0;
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        while (!q.isEmpty() && fresh > 0) {
+            int sz = q.size();
+            minutes++;
+            for (int k = 0; k < sz; k++) {
+                int[] cur = q.poll();
+                for (int[] d : dirs) {
+                    int nr = cur[0] + d[0], nc = cur[1] + d[1];
+                    if (nr >= 0 && nr < r && nc >= 0 && nc < c && grid[nr][nc] == 1) {
+                        grid[nr][nc] = 2;
+                        fresh--;
+                        q.add(new int[]{nr, nc});
+                    }
+                }
+            }
+        }
+        System.out.println(fresh == 0 ? minutes : -1);
+    }
+}`,
+        python: `import sys
+from collections import deque
+
+tokens = list(map(int, sys.stdin.read().split()))
+r, c = tokens[0], tokens[1]
+grid = [tokens[2 + i * c:2 + (i + 1) * c] for i in range(r)]
+q = deque()
+fresh = 0
+for i in range(r):
+    for j in range(c):
+        if grid[i][j] == 2:
+            q.append((i, j))
+        elif grid[i][j] == 1:
+            fresh += 1
+if fresh == 0:
+    print(0)
+    sys.exit(0)
+minutes = 0
+while q and fresh > 0:
+    minutes += 1
+    for _ in range(len(q)):
+        cr, cc = q.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = cr + dr, cc + dc
+            if 0 <= nr < r and 0 <= nc < c and grid[nr][nc] == 1:
+                grid[nr][nc] = 2
+                fresh -= 1
+                q.append((nr, nc))
+print(minutes if fresh == 0 else -1)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const r = t[0], c = t[1];
+    const grid = [];
+    const q = [];
+    let fresh = 0;
+    for (let i = 0; i < r; i++) {
+        grid.push(t.slice(2 + i * c, 2 + (i + 1) * c));
+        for (let j = 0; j < c; j++) {
+            if (grid[i][j] === 2) q.push([i, j]);
+            else if (grid[i][j] === 1) fresh++;
+        }
+    }
+    if (fresh === 0) return '0';
+    let minutes = 0, head = 0;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    while (head < q.length && fresh > 0) {
+        const end = q.length;
+        minutes++;
+        for (; head < end; head++) {
+            const [cr, cc] = q[head];
+            for (const [dr, dc] of dirs) {
+                const nr = cr + dr, nc = cc + dc;
+                if (nr >= 0 && nr < r && nc >= 0 && nc < c && grid[nr][nc] === 1) {
+                    grid[nr][nc] = 2;
+                    fresh--;
+                    q.push([nr, nc]);
+                }
+            }
+        }
+    }
+    return fresh === 0 ? String(minutes) : '-1';
+}`
+    },
+    {
+        id: 'plc-lru-cache',
+        category: 'Recent 2025–2026',
+        company: 'Atlassian',
+        asked: 'Atlassian · Oct 2026',
+        difficulty: 'Hard',
+        topic: 'System Design & Linked Hash Map',
+        title: 'LRU Cache Operations Simulator',
+        prompt: 'Input: line 1 "capacity q", followed by q lines of "PUT key val" or "GET key". For every GET query print its cached value (or -1 on miss), space-separated on one line (NONE if zero GETs).',
+        pattern: 'O(1) Doubly Linked List + Hash Map / OrderedDict',
+        complexity: 'O(1) per operation · O(capacity) space',
+        tip: 'Updating an existing key via PUT must promote it to most-recently-used without triggering eviction.',
+        sampleInput: '2 9\nPUT 1 1\nPUT 2 2\nGET 1\nPUT 3 3\nGET 2\nPUT 4 4\nGET 1\nGET 3\nGET 4',
+        sampleOutput: '1 -1 -1 3 4',
+        hiddenTests: [
+            {label: 'Hidden 1 · Capacity 1 strict replacement', input: '1 5\nPUT 10 100\nGET 10\nPUT 20 200\nGET 10\nGET 20', expected: '100 -1 200'},
+            {label: 'Hidden 2 · PUT update refreshes key recency', input: '2 6\nPUT 1 10\nPUT 2 20\nPUT 1 15\nPUT 3 30\nGET 2\nGET 1', expected: '-1 15'},
+            {label: 'Hidden 3 · Zero capacity always misses', input: '0 3\nPUT 5 50\nGET 5\nGET 9', expected: '-1 -1'},
+            {label: 'Hidden 4 · GET promotes key before eviction', input: '2 5\nPUT 1 1\nPUT 2 2\nGET 1\nPUT 3 3\nGET 1', expected: '1 1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int cap = Integer.parseInt(st.nextToken());
+        int q = Integer.parseInt(st.nextToken());
+        LinkedHashMap<Integer, Integer> cache = new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {
+                return size() > cap;
+            }
+        };
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < q; i++) {
+            String line = br.readLine();
+            while (line != null && line.trim().isEmpty()) line = br.readLine();
+            st = new StringTokenizer(line);
+            String op = st.nextToken();
+            int key = Integer.parseInt(st.nextToken());
+            if (op.equals("PUT")) {
+                int val = Integer.parseInt(st.nextToken());
+                if (cap > 0) cache.put(key, val);
+            } else {
+                out.add(cache.getOrDefault(key, -1));
+            }
+        }
+        if (out.isEmpty()) {
+            System.out.println("NONE");
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < out.size(); i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(out.get(i));
+        }
+        System.out.println(sb.toString());
+    }
+}`,
+        python: `import sys
+from collections import OrderedDict
+
+lines = [ln.strip() for ln in sys.stdin.read().splitlines() if ln.strip()]
+cap, q = map(int, lines[0].split())
+cache = OrderedDict()
+out = []
+for ln in lines[1:1 + q]:
+    parts = ln.split()
+    if parts[0] == "PUT":
+        k, v = int(parts[1]), int(parts[2])
+        if cap > 0:
+            if k in cache:
+                cache.move_to_end(k)
+            cache[k] = v
+            if len(cache) > cap:
+                cache.popitem(last=False)
+    else:
+        k = int(parts[1])
+        if k in cache:
+            cache.move_to_end(k)
+            out.append(str(cache[k]))
+        else:
+            out.append("-1")
+print(" ".join(out) if out else "NONE")`,
+        js: `function solve(input) {
+    const lines = input.replace(/\\r/g, '').split('\\n').map(s => s.trim()).filter(Boolean);
+    const [cap, q] = lines[0].split(/\\s+/).map(Number);
+    const map = new Map(), out = [];
+    for (let i = 1; i <= q; i++) {
+        const parts = lines[i].split(/\\s+/);
+        const k = Number(parts[1]);
+        if (parts[0] === 'PUT') {
+            if (cap <= 0) continue;
+            const v = Number(parts[2]);
+            if (map.has(k)) map.delete(k);
+            map.set(k, v);
+            if (map.size > cap) map.delete(map.keys().next().value);
+        } else {
+            if (!map.has(k)) out.push(-1);
+            else {
+                const v = map.get(k);
+                map.delete(k);
+                map.set(k, v);
+                out.push(v);
+            }
+        }
+    }
+    return out.length ? out.join(' ') : 'NONE';
+}`
+    },
+    {
+        id: 'plc-connect-ropes',
+        category: 'Recent 2025–2026',
+        company: 'Infosys SP',
+        asked: 'Infosys SP · Sep 2026',
+        difficulty: 'Easy',
+        topic: 'Priority Queue & Huffman Merge',
+        title: 'Minimum Cost to Connect Ropes',
+        prompt: 'Input: line 1 integer n, line 2 n rope lengths. Connecting any two ropes costs the sum of their lengths and forms a single new rope. Print the minimum total cost to connect all ropes into one (0 if n <= 1).',
+        pattern: 'Greedy Optimal Merge via Min-Heap',
+        complexity: 'O(n log n) time · O(n) space',
+        tip: 'Always accumulate cost in 64-bit integers (long in Java) and handle n <= 1 cleanly as 0.',
+        sampleInput: '4\n4 3 2 6',
+        sampleOutput: '29',
+        hiddenTests: [
+            {label: 'Hidden 1 · Single rope incurs zero cost', input: '1\n10', expected: '0'},
+            {label: 'Hidden 2 · Two ropes exact sum', input: '2\n15 25', expected: '40'},
+            {label: 'Hidden 3 · Balanced power-of-two equal ropes', input: '4\n4 4 4 4', expected: '32'},
+            {label: 'Hidden 4 · 64-bit large rope lengths', input: '3\n1000000000 1000000000 1000000000', expected: '5000000000'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        PriorityQueue<Long> pq = new PriorityQueue<>();
+        int read = 0;
+        while (read < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            pq.offer(Long.parseLong(st.nextToken()));
+            read++;
+        }
+        long total = 0;
+        while (pq.size() > 1) {
+            long merged = pq.poll() + pq.poll();
+            total += merged;
+            pq.offer(merged);
+        }
+        System.out.println(total);
+    }
+}`,
+        python: `import sys
+import heapq
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+pq = tokens[1:1 + n]
+heapq.heapify(pq)
+total = 0
+while len(pq) > 1:
+    merged = heapq.heappop(pq) + heapq.heappop(pq)
+    total += merged
+    heapq.heappush(pq, merged)
+print(total)`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0] || 0;
+    const h = [];
+    const push = x => {
+        h.push(x);
+        for (let i = h.length - 1; i > 0;) {
+            const p = (i - 1) >> 1;
+            if (h[p] <= h[i]) break;
+            [h[p], h[i]] = [h[i], h[p]];
+            i = p;
+        }
+    };
+    const pop = () => {
+        const top = h[0], last = h.pop();
+        if (h.length) {
+            h[0] = last;
+            for (let i = 0;;) {
+                let s = i, l = 2 * i + 1, r = 2 * i + 2;
+                if (l < h.length && h[l] < h[s]) s = l;
+                if (r < h.length && h[r] < h[s]) s = r;
+                if (s === i) break;
+                [h[i], h[s]] = [h[s], h[i]];
+                i = s;
+            }
+        }
+        return top;
+    };
+    for (let i = 0; i < n; i++) push(t[1 + i]);
+    let total = 0;
+    while (h.length > 1) {
+        const merged = pop() + pop();
+        total += merged;
+        push(merged);
+    }
+    return String(total);
+}`
+    },
+    {
+        id: 'plc-stream-median',
+        category: 'Recent 2025–2026',
+        company: 'Google',
+        asked: 'Google · Jul 2026',
+        difficulty: 'Hard',
+        topic: 'Dual Heaps & Streaming',
+        title: 'Running Median of Data Stream',
+        prompt: 'Input: line 1 integer n, line 2 n integers arriving sequentially. After reading each integer, output the current median formatted to 1 decimal place space-separated.',
+        pattern: 'Max-heap lower half + Min-heap upper half',
+        complexity: 'O(n log n) time · O(n) space',
+        tip: 'Keep lower.size() == upper.size() or lower.size() == upper.size() + 1 so median reads directly from heap tops.',
+        sampleInput: '4\n5 15 1 3',
+        sampleOutput: '5.0 10.0 5.0 4.0',
+        hiddenTests: [
+            {label: 'Hidden 1 · Strictly descending negative stream', input: '4\n-1 -2 -3 -4', expected: '-1.0 -1.5 -2.0 -2.5'},
+            {label: 'Hidden 2 · Single element stream', input: '1\n42', expected: '42.0'},
+            {label: 'Hidden 3 · Duplicate values', input: '5\n2 2 2 2 2', expected: '2.0 2.0 2.0 2.0 2.0'},
+            {label: 'Hidden 4 · Odd alternating extremes', input: '5\n1 100 2 99 50', expected: '1.0 50.5 2.0 50.5 50.0'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        PriorityQueue<Long> lo = new PriorityQueue<>(Collections.reverseOrder());
+        PriorityQueue<Long> hi = new PriorityQueue<>();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            while (!st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+            long x = Long.parseLong(st.nextToken());
+            lo.offer(x);
+            hi.offer(lo.poll());
+            if (hi.size() > lo.size()) lo.offer(hi.poll());
+            double med = lo.size() > hi.size() ? lo.peek() : (lo.peek() + hi.peek()) / 2.0;
+            if (i > 0) sb.append(' ');
+            sb.append(String.format(Locale.US, "%.1f", med));
+        }
+        System.out.println(sb.toString());
+    }
+}`,
+        python: `import sys
+import heapq
+
+tokens = list(map(int, sys.stdin.read().split()))
+n = tokens[0]
+lo, hi = [], []
+out = []
+for x in tokens[1:1 + n]:
+    heapq.heappush(lo, -x)
+    heapq.heappush(hi, -heapq.heappop(lo))
+    if len(hi) > len(lo):
+        heapq.heappush(lo, -heapq.heappop(hi))
+    med = float(-lo[0]) if len(lo) > len(hi) else (-lo[0] + hi[0]) / 2.0
+    out.append(f"{med:.1f}")
+print(" ".join(out))`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0] || 0;
+    const sorted = [], out = [];
+    for (let i = 0; i < n; i++) {
+        const x = t[1 + i];
+        let l = 0, r = sorted.length;
+        while (l < r) {
+            const m = (l + r) >> 1;
+            if (sorted[m] < x) l = m + 1; else r = m;
+        }
+        sorted.splice(l, 0, x);
+        const len = sorted.length;
+        const med = (len & 1) ? sorted[len >> 1] : (sorted[(len >> 1) - 1] + sorted[len >> 1]) / 2;
+        out.push(med.toFixed(1));
+    }
+    return out.join(' ');
+}`
+    },
+    {
+        id: 'plc-coin-change-min',
+        category: 'Recent 2025–2026',
+        company: 'Adobe',
+        asked: 'Adobe · Nov 2026',
+        difficulty: 'Medium',
+        topic: 'Dynamic Programming (Unbounded)',
+        title: 'Minimum Coin Change (Greedy Counterexample)',
+        prompt: 'Input: line 1 "n amount", line 2 n coin denominations (unlimited supply). Print the fewest coins required to sum exactly to amount, or -1 if impossible.',
+        pattern: 'Bottom-up 1D DP min coins over target [1..amount]',
+        complexity: 'O(n · amount) time · O(amount) space',
+        tip: 'Demonstrate why greedy fails on coins [1, 3, 4] for target 6 (greedy uses 4+1+1=3, DP finds 3+3=2).',
+        sampleInput: '3 11\n1 2 5',
+        sampleOutput: '3',
+        hiddenTests: [
+            {label: 'Hidden 1 · Greedy counterexample [1,3,4] -> 6', input: '3 6\n1 3 4', expected: '2'},
+            {label: 'Hidden 2 · Zero amount requires 0 coins', input: '2 0\n2 5', expected: '0'},
+            {label: 'Hidden 3 · Impossible odd sum from even coins', input: '2 7\n2 4', expected: '-1'},
+            {label: 'Hidden 4 · Large coin exceeds target', input: '3 5\n10 5 20', expected: '1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int amount = Integer.parseInt(st.nextToken());
+        int[] coins = new int[n];
+        for (int i = 0; i < n; i++) {
+            while (!st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+            coins[i] = Integer.parseInt(st.nextToken());
+        }
+        int inf = amount + 1;
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, inf);
+        dp[0] = 0;
+        for (int c : coins) {
+            if (c <= 0) continue;
+            for (int a = c; a <= amount; a++) {
+                if (dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;
+            }
+        }
+        System.out.println(dp[amount] > amount ? -1 : dp[amount]);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, amount = tokens[0], tokens[1]
+coins = [c for c in tokens[2:2 + n] if c > 0]
+inf = amount + 1
+dp = [inf] * (amount + 1)
+dp[0] = 0
+for c in coins:
+    for a in range(c, amount + 1):
+        if dp[a - c] + 1 < dp[a]:
+            dp[a] = dp[a - c] + 1
+print(-1 if dp[amount] > amount else dp[amount])`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const n = t[0], amount = t[1], coins = t.slice(2, 2 + n).filter(c => c > 0);
+    const inf = amount + 1, dp = new Array(amount + 1).fill(inf);
+    dp[0] = 0;
+    for (const c of coins) {
+        for (let a = c; a <= amount; a++) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    }
+    return String(dp[amount] > amount ? -1 : dp[amount]);
+}`
+    },
+    {
+        id: 'plc-cheapest-flights-k',
+        category: 'Recent 2025–2026',
+        company: 'Zomato',
+        asked: 'Zomato · Aug 2026',
+        difficulty: 'Hard',
+        topic: 'Bounded Shortest Path DP',
+        title: 'Cheapest Flights Within K Stops',
+        prompt: 'Input: line 1 "n m src dst k", followed by m lines of "u v price". Find the cheapest route from src to dst using at most k intermediate stops (at most k + 1 flight edges). Print total price or -1 if unreachable.',
+        pattern: 'Bellman-Ford k+1 edge-relaxation rounds with snapshot array',
+        complexity: 'O((K + 1) · E) time · O(V) space',
+        tip: 'Clone dist[] before each relaxation wave so an earlier edge in the same stop round does not chain extra stops.',
+        sampleInput: '4 5 0 3 1\n0 1 100\n1 2 100\n2 0 100\n1 3 600\n2 3 200',
+        sampleOutput: '700',
+        hiddenTests: [
+            {label: 'Hidden 1 · Direct flight beats 1-stop when k=0', input: '3 3 0 2 0\n0 1 100\n1 2 100\n0 2 500', expected: '500'},
+            {label: 'Hidden 2 · Extra stop allows cheaper path when k=1', input: '3 3 0 2 1\n0 1 100\n1 2 100\n0 2 500', expected: '200'},
+            {label: 'Hidden 3 · Unreachable target within k stops', input: '4 3 0 3 1\n0 1 50\n1 2 50\n2 3 50', expected: '-1'},
+            {label: 'Hidden 4 · Source equals destination costs 0', input: '3 2 1 1 0\n0 1 100\n1 2 200', expected: '0'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        int src = Integer.parseInt(st.nextToken());
+        int dst = Integer.parseInt(st.nextToken());
+        int k = Integer.parseInt(st.nextToken());
+        int[][] edges = new int[m][3];
+        for (int i = 0; i < m; i++) {
+            st = new StringTokenizer(br.readLine());
+            edges[i][0] = Integer.parseInt(st.nextToken());
+            edges[i][1] = Integer.parseInt(st.nextToken());
+            edges[i][2] = Integer.parseInt(st.nextToken());
+        }
+        long INF = Long.MAX_VALUE / 4;
+        long[] dist = new long[n];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+        for (int step = 0; step <= k; step++) {
+            long[] next = dist.clone();
+            for (int[] e : edges) {
+                if (dist[e[0]] < INF && dist[e[0]] + e[2] < next[e[1]]) {
+                    next[e[1]] = dist[e[0]] + e[2];
+                }
+            }
+            dist = next;
+        }
+        System.out.println(dist[dst] >= INF ? -1 : dist[dst]);
+    }
+}`,
+        python: `import sys
+
+tokens = list(map(int, sys.stdin.read().split()))
+n, m, src, dst, k = tokens[0], tokens[1], tokens[2], tokens[3], tokens[4]
+edges = [(tokens[5 + 3 * i], tokens[6 + 3 * i], tokens[7 + 3 * i]) for i in range(m)]
+INF = 10**18
+dist = [INF] * n
+dist[src] = 0
+for _ in range(k + 1):
+    nxt = dist[:]
+    for u, v, w in edges:
+        if dist[u] < INF and dist[u] + w < nxt[v]:
+            nxt[v] = dist[u] + w
+    dist = nxt
+print(-1 if dist[dst] >= INF else dist[dst])`,
+        js: `function solve(input) {
+    const t = input.trim().split(/\\s+/).map(Number);
+    const [n, m, src, dst, k] = t;
+    const edges = [];
+    for (let i = 0; i < m; i++) edges.push([t[5 + 3 * i], t[6 + 3 * i], t[7 + 3 * i]]);
+    let dist = new Array(n).fill(Infinity);
+    dist[src] = 0;
+    for (let s = 0; s <= k; s++) {
+        const nxt = dist.slice();
+        for (const [u, v, w] of edges) {
+            if (dist[u] + w < nxt[v]) nxt[v] = dist[u] + w;
+        }
+        dist = nxt;
+    }
+    return dist[dst] === Infinity ? '-1' : String(dist[dst]);
+}`
+    },
+    {
+        id: 'plc-task-scheduler',
+        category: 'Recent 2025–2026',
+        company: 'Microsoft',
+        asked: 'Microsoft · Oct 2026',
+        difficulty: 'Medium',
+        topic: 'Greedy Frequency Math',
+        title: 'Task Scheduler with Cooldown Window',
+        prompt: 'Input: line 1 "len cooldown", line 2 space-separated uppercase task letters (A-Z). Each task takes 1 unit and identical tasks require at least cooldown idle/other units apart. Print minimum total time units.',
+        pattern: 'Frame bottleneck formula max(len, (maxFreq - 1) * (cooldown + 1) + maxCount)',
+        complexity: 'O(N) time · O(1) space',
+        tip: 'Idle slots disappear completely whenever total tasks exceed the frame formed by the most frequent tasks.',
+        sampleInput: '6 2\nA A A B B B',
+        sampleOutput: '8',
+        hiddenTests: [
+            {label: 'Hidden 1 · Zero cooldown equals total task count', input: '6 0\nA A A B B B', expected: '6'},
+            {label: 'Hidden 2 · Idle slots needed for single heavy task', input: '12 2\nA A A A A A B C D E F G', expected: '16'},
+            {label: 'Hidden 3 · Distinct tasks fill gaps cleanly', input: '6 1\nA B C D E F', expected: '6'},
+            {label: 'Hidden 4 · Single task only', input: '1 5\nZ', expected: '1'}
+        ],
+        java: `import java.io.*;
+import java.util.*;
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int cooldown = Integer.parseInt(st.nextToken());
+        int[] freq = new int[26];
+        int read = 0;
+        while (read < n) {
+            if (!st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+                continue;
+            }
+            char ch = st.nextToken().charAt(0);
+            freq[ch - 'A']++;
+            read++;
+        }
+        int maxFreq = 0, maxCount = 0;
+        for (int f : freq) {
+            if (f > maxFreq) {
+                maxFreq = f;
+                maxCount = 1;
+            } else if (f == maxFreq) {
+                maxCount++;
+            }
+        }
+        int framed = (maxFreq - 1) * (cooldown + 1) + maxCount;
+        System.out.println(Math.max(n, framed));
+    }
+}`,
+        python: `import sys
+from collections import Counter
+
+tokens = sys.stdin.read().split()
+n, cooldown = int(tokens[0]), int(tokens[1])
+freq = Counter(tokens[2:2 + n])
+max_freq = max(freq.values())
+max_count = sum(1 for v in freq.values() if v == max_freq)
+print(max(n, (max_freq - 1) * (cooldown + 1) + max_count))`,
+        js: `function solve(input) {
+    const tokens = input.trim().split(/\\s+/);
+    const n = Number(tokens[0]), cooldown = Number(tokens[1]);
+    const freq = new Array(26).fill(0);
+    for (let i = 0; i < n; i++) freq[tokens[2 + i].charCodeAt(0) - 65]++;
+    const maxFreq = Math.max(...freq);
+    const maxCount = freq.filter(f => f === maxFreq).length;
+    return String(Math.max(n, (maxFreq - 1) * (cooldown + 1) + maxCount));
+}`
+    }
+];

@@ -135,11 +135,11 @@ export const dayCurriculum = [
         day: 10,
         phase: 'Phase 3 · Interview Mastery',
         title: 'Topological Contradictions & Placement Synthesis',
-        focus: 'Turn logical ranking clues into Kahn’s DAG cycle detector and prove readiness on 14 company patterns + Wheel.',
+        focus: 'Turn logical ranking clues into Kahn’s DAG cycle detector and prove readiness on 24 company patterns + Wheel.',
         tasks: [
             {id: 'd10-apt', type: 'aptitude', targetId: 'logical-ranking-topo', label: 'Solve Aptitude 10 · Kahn’s Topological Sort', href: '#aptitude'},
             {id: 'd10-dsa', type: 'lesson', sessionIndex: 10, label: 'Complete DSA Session 11 · Consolidating Slots', href: '#lesson/11'},
-            {id: 'd10-place', type: 'placements', label: 'Review 14 Company Patterns & Spin Daily Wheel', href: '#placements'}
+            {id: 'd10-place', type: 'placements', label: 'Review 24 Company Patterns & Spin Daily Wheel', href: '#placements'}
         ],
         checkpoint: 'Detect cyclic ranking contradictions and reach Day 10 DSA synthesis.'
     },
