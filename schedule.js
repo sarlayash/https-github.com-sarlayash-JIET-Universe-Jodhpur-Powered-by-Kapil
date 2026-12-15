@@ -282,7 +282,7 @@ export const dayCurriculum = [
         focus: 'Standardize raw datasets before model training using population mean, standard deviation, and division-free Z-score guards.',
         tasks: [
             {id: 'd22-ai1', type: 'ai-ds', targetId: 'zscore-outlier-detector', label: 'Solve AI & DS 01 · Z-Score Outlier Detector', href: '#ai-ds'},
-            {id: 'd22-simple1', type: 'simple', label: 'Master Foundation 01–02 · Eligibility & IP Checker in Simple Coding', href: '#simple-coding'},
+            {id: 'd22-simple1', type: 'simple', targetId: 'cts-f01', label: 'Master Foundation 01–02 · Eligibility & IP Checker in Simple Coding', href: '#simple-coding'},
             {id: 'd22-vis4', type: 'visual-step', label: 'Trace Challenge 04 · Studio Deadlines in Visual Lab', href: '#visual-lab'}
         ],
         checkpoint: 'Pass zero-variance sensor edge cases in Z-Score lab and trace Visual Challenge 04.'
@@ -294,7 +294,7 @@ export const dayCurriculum = [
         focus: 'Measure semantic similarity between high-dimensional LLM embeddings with L2 norms alongside deterministic email parsing.',
         tasks: [
             {id: 'd23-ai2', type: 'ai-ds', targetId: 'cosine-similarity-embeddings', label: 'Solve AI & DS 02 · Cosine Similarity Embeddings', href: '#ai-ds'},
-            {id: 'd23-simple3', type: 'simple', label: 'Master Foundation 03 · Email Validator in Simple Coding', href: '#simple-coding'},
+            {id: 'd23-simple3', type: 'simple', targetId: 'cts-f03', label: 'Master Foundation 03 · Email Validator in Simple Coding', href: '#simple-coding'},
             {id: 'd23-soft6', type: 'soft', targetId: 'email-format-dfa', label: 'Verify Soft Skill 06 · Finite-State Email Checker', href: '#soft-skills'}
         ],
         checkpoint: 'Pass orthogonal and zero-vector guard tests in Cosine Similarity.'
@@ -307,7 +307,7 @@ export const dayCurriculum = [
         tasks: [
             {id: 'd24-ai3', type: 'ai-ds', targetId: 'f1-confusion-matrix', label: 'Solve AI & DS 03 · Confusion Matrix & F1-Score', href: '#ai-ds'},
             {id: 'd24-ai7', type: 'ai-ds', targetId: 'tfidf-keyword-frequency', label: 'Solve AI & DS 07 · NLP Tokenization & Term Frequency', href: '#ai-ds'},
-            {id: 'd24-simple4', type: 'simple', label: 'Master Foundation 04 · Password Encryption in Simple Coding', href: '#simple-coding'}
+            {id: 'd24-simple4', type: 'simple', targetId: 'cts-f04', label: 'Master Foundation 04 · Password Encryption in Simple Coding', href: '#simple-coding'}
         ],
         checkpoint: 'Handle zero-positive F1 division guards and tie-broken NLP vocabulary frequencies.'
     },
@@ -318,7 +318,7 @@ export const dayCurriculum = [
         focus: 'Convert raw neural network logits into overflow-safe temperature probabilities and convert decimals cleanly across binary, octal, and hex.',
         tasks: [
             {id: 'd25-ai4', type: 'ai-ds', targetId: 'softmax-temperature-probs', label: 'Solve AI & DS 04 · LLM Temperature Softmax Normalizer', href: '#ai-ds'},
-            {id: 'd25-simple5', type: 'simple', label: 'Master Foundation 05 · Decimal to Binary/Octal/Hex Converter', href: '#simple-coding'},
+            {id: 'd25-simple5', type: 'simple', targetId: 'cts-f05', label: 'Master Foundation 05 · Decimal to Binary/Octal/Hex Converter', href: '#simple-coding'},
             {id: 'd25-apt9', type: 'aptitude', targetId: 'remainder-power-cyclicity', label: 'Re-verify Aptitude 09 · Fast Binary Modular Power', href: '#aptitude'}
         ],
         checkpoint: 'Confirm Softmax remains NaN-free even at logits [1000, 1000] and cold temperature T=0.5.'
@@ -330,7 +330,7 @@ export const dayCurriculum = [
         focus: 'Classify query vectors by squared Euclidean neighbor distances and tie-break deterministic votes alongside railway platform sweeps.',
         tasks: [
             {id: 'd26-ai5', type: 'ai-ds', targetId: 'knn-euclidean-classifier', label: 'Solve AI & DS 05 · KNN 2D Classifier', href: '#ai-ds'},
-            {id: 'd26-ep2', type: 'simple', label: 'Reconstruct Episode 002 · Minimum Railway Platforms', href: '#simple-coding'},
+            {id: 'd26-ep2', type: 'simple', targetId: 'cts-ep002', label: 'Reconstruct Episode 002 · Minimum Railway Platforms', href: '#simple-coding'},
             {id: 'd26-vis5', type: 'visual-step', label: 'Trace Challenge 05 · Railway Junction in Visual Lab', href: '#visual-lab'}
         ],
         checkpoint: 'Verify deterministic smaller-label vote tie-breaks in KNN and Episode 002 two-pointer sweeps.'
@@ -343,7 +343,7 @@ export const dayCurriculum = [
         tasks: [
             {id: 'd27-ai6', type: 'ai-ds', targetId: 'linear-regression-ols', label: 'Solve AI & DS 06 · Ordinary Least Squares Linear Predictor', href: '#ai-ds'},
             {id: 'd27-ai8', type: 'ai-ds', targetId: 'moving-average-anomaly', label: 'Solve AI & DS 08 · Time-Series Sliding Window Average', href: '#ai-ds'},
-            {id: 'd27-ep3', type: 'simple', label: 'Reconstruct Episode 003 · Maximum Number by Single Swap', href: '#simple-coding'}
+            {id: 'd27-ep3', type: 'simple', targetId: 'cts-ep003', label: 'Reconstruct Episode 003 · Maximum Number by Single Swap', href: '#simple-coding'}
         ],
         checkpoint: 'Pass identical-x vertical variance guards in OLS and negative-series sliding windows.'
     },
@@ -354,7 +354,7 @@ export const dayCurriculum = [
         focus: 'Pair semantic vector embeddings with web application firewalls and Episode 004 fractional supply loading under interview pacing.',
         tasks: [
             {id: 'd28-ai2', type: 'ai-ds', targetId: 'cosine-similarity-embeddings', label: 'Re-verify AI & DS 02 · Vector Cosine Similarity (3/3)', href: '#ai-ds'},
-            {id: 'd28-ep4', type: 'simple', label: 'Reconstruct Episode 004 · Emergency Supply Drone Fractional Greedy', href: '#simple-coding'},
+            {id: 'd28-ep4', type: 'simple', targetId: 'cts-ep004', label: 'Reconstruct Episode 004 · Emergency Supply Drone Fractional Greedy', href: '#simple-coding'},
             {id: 'd28-vis6', type: 'visual-step', label: 'Complete Challenge 06 · Campus Fiber Ring in Visual Lab', href: '#visual-lab'}
         ],
         checkpoint: 'Complete all 6 Visual Lab challenges, Episode 004 edge cases, and Cosine Similarity.'

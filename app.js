@@ -1,7 +1,6 @@
 
 import {istDate, titles, topics, dayCurriculum, upcomingDayPacks} from './schedule.js';
 import {aptitudeBridges, softSkillBridges, cyberSecurityBridges, aiDataScienceBridges} from './aptitude-studio.js';
-import {renderQrSvg} from './qr.js';
 
 const main = document.querySelector('#main');
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -46,6 +45,328 @@ const mobileScanUrl = () => {
         return location.origin + location.pathname + '?device=mobile';
     }
 };
+
+// Inlined ISO/IEC 18004 QR Code Generator (Versions 1-10, Byte Mode, Level M ECC)
+const QR_ALIGNMENT_CENTERS = [
+    [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+];
+const QR_VERSION_M_SPECS = [
+    null,
+    [26, 10, 1, 16, 0, 0], [44, 16, 1, 28, 0, 0], [70, 26, 1, 44, 0, 0],
+    [100, 18, 2, 32, 0, 0], [134, 24, 2, 43, 0, 0], [172, 16, 4, 27, 0, 0],
+    [196, 18, 4, 31, 0, 0], [242, 22, 2, 38, 2, 39], [292, 22, 3, 36, 2, 37],
+    [346, 26, 4, 43, 1, 44]
+];
+const QR_GF_EXP = new Uint8Array(512);
+const QR_GF_LOG = new Uint8Array(256);
+(() => {
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+        QR_GF_EXP[i] = x;
+        QR_GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+})();
+function qrGfMul(a, b) {
+    return a === 0 || b === 0 ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+}
+function qrRsGeneratorPoly(degree) {
+    let poly = [1];
+    for (let i = 0; i < degree; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = QR_GF_EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= qrGfMul(poly[j], factor);
+        }
+        poly = next;
+    }
+    return poly;
+}
+function qrRsComputeEcc(data, ecCount) {
+    const gen = qrRsGeneratorPoly(ecCount);
+    const work = new Uint8Array(data.length + ecCount);
+    work.set(data);
+    for (let i = 0; i < data.length; i++) {
+        const factor = work[i];
+        if (factor === 0) continue;
+        for (let j = 0; j < gen.length; j++) work[i + j] ^= qrGfMul(gen[j], factor);
+    }
+    return work.slice(data.length);
+}
+function qrChooseVersionAndEncode(bytes) {
+    let payload = bytes;
+    let version = 0;
+    const findVersion = buf => {
+        for (let v = 1; v < QR_VERSION_M_SPECS.length; v++) {
+            const [, , b1, c1, b2, c2] = QR_VERSION_M_SPECS[v];
+            const capBits = (b1 * c1 + b2 * c2) * 8;
+            const headerBits = 4 + (v >= 10 ? 16 : 8);
+            if (headerBits + buf.length * 8 <= capBits) return v;
+        }
+        return 0;
+    };
+    version = findVersion(payload);
+    if (!version) {
+        payload = payload.slice(0, 213);
+        version = findVersion(payload) || 10;
+    }
+    const [, ecPerBlock, b1, c1, b2, c2] = QR_VERSION_M_SPECS[version];
+    const totalDataCW = b1 * c1 + b2 * c2;
+    const bits = [];
+    const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+    pushBits(0b0100, 4);
+    pushBits(payload.length, version >= 10 ? 16 : 8);
+    for (const byte of payload) pushBits(byte, 8);
+    const maxDataBits = totalDataCW * 8;
+    const termLen = Math.min(4, maxDataBits - bits.length);
+    for (let i = 0; i < termLen; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const dataCWs = [];
+    for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i + b];
+        dataCWs.push(byte);
+    }
+    const padBytes = [0xec, 0x11];
+    let padIdx = 0;
+    while (dataCWs.length < totalDataCW) dataCWs.push(padBytes[(padIdx++) % 2]);
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+    for (let i = 0; i < b1; i++) {
+        const blk = dataCWs.slice(offset, offset + c1);
+        offset += c1;
+        dataBlocks.push(blk);
+        ecBlocks.push(qrRsComputeEcc(blk, ecPerBlock));
+    }
+    for (let i = 0; i < b2; i++) {
+        const blk = dataCWs.slice(offset, offset + c2);
+        offset += c2;
+        dataBlocks.push(blk);
+        ecBlocks.push(qrRsComputeEcc(blk, ecPerBlock));
+    }
+    const interleaved = [];
+    const maxDataLen = Math.max(c1, c2);
+    for (let i = 0; i < maxDataLen; i++) {
+        for (const blk of dataBlocks) if (i < blk.length) interleaved.push(blk[i]);
+    }
+    for (let i = 0; i < ecPerBlock; i++) {
+        for (const blk of ecBlocks) interleaved.push(blk[i]);
+    }
+    const finalBits = [];
+    for (const cw of interleaved) {
+        for (let i = 7; i >= 0; i--) finalBits.push((cw >> i) & 1);
+    }
+    const remBits = [0, 0, 7, 7, 7, 7, 7, 0, 0, 0, 0][version];
+    for (let i = 0; i < remBits; i++) finalBits.push(0);
+    return {version, bits: finalBits};
+}
+function qrMakeBaseMatrix(version) {
+    const size = version * 4 + 17;
+    const mod = Array.from({length: size}, () => new Int8Array(size).fill(-1));
+    const fixed = Array.from({length: size}, () => new Uint8Array(size));
+    const setFixed = (r, c, val) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+            mod[r][c] = val;
+            fixed[r][c] = 1;
+        }
+    };
+    const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+                const r = r0 + dr, c = c0 + dc;
+                if (r < 0 || r >= size || c < 0 || c >= size) continue;
+                const onOuter = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+                const inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+                const inFrame = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                setFixed(r, c, inFrame && (onOuter || inInner) ? 1 : 0);
+            }
+        }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+    for (let i = 8; i < size - 8; i++) {
+        setFixed(6, i, i % 2 === 0 ? 1 : 0);
+        setFixed(i, 6, i % 2 === 0 ? 1 : 0);
+    }
+    const centers = QR_ALIGNMENT_CENTERS[version];
+    for (const cr of centers) {
+        for (const cc of centers) {
+            if (fixed[cr][cc]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                    const edge = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                    setFixed(cr + dr, cc + dc, edge ? 1 : 0);
+                }
+            }
+        }
+    }
+    for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+            setFixed(8, i, 0);
+            setFixed(i, 8, 0);
+        }
+    }
+    for (let i = size - 8; i < size; i++) setFixed(8, i, 0);
+    for (let i = size - 7; i < size; i++) setFixed(i, 8, 0);
+    setFixed(size - 8, 8, 1);
+    if (version >= 7) {
+        let rem = version;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+        const verBits = (version << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+            const bit = (verBits >> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = size - 11 + (i % 3);
+            setFixed(a, b, bit);
+            setFixed(b, a, bit);
+        }
+    }
+    return {size, mod, fixed};
+}
+function qrDrawFormatBits(mod, size, maskId) {
+    const data = maskId;
+    let rem = data;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    const format = ((data << 10) | rem) ^ 0x5412;
+    for (let i = 0; i < 15; i++) {
+        const bit = (format >> i) & 1;
+        if (i < 6) mod[i][8] = bit;
+        else if (i < 8) mod[i + 1][8] = bit;
+        else mod[size - 15 + i][8] = bit;
+        if (i < 8) mod[8][size - i - 1] = bit;
+        else if (i < 9) mod[8][15 - i] = bit;
+        else mod[8][14 - i] = bit;
+    }
+}
+const QR_MASKS = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (_, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+];
+function qrScoreMatrix(mod, size) {
+    let penalty = 0;
+    const countRuns = isRow => {
+        for (let i = 0; i < size; i++) {
+            let prev = -1, run = 0;
+            for (let j = 0; j < size; j++) {
+                const v = isRow ? mod[i][j] : mod[j][i];
+                if (v === prev) {
+                    run++;
+                    if (run === 5) penalty += 3;
+                    else if (run > 5) penalty += 1;
+                } else {
+                    prev = v;
+                    run = 1;
+                }
+            }
+        }
+    };
+    countRuns(true);
+    countRuns(false);
+    for (let r = 0; r < size - 1; r++) {
+        for (let c = 0; c < size - 1; c++) {
+            const v = mod[r][c];
+            if (v === mod[r + 1][c] && v === mod[r][c + 1] && v === mod[r + 1][c + 1]) penalty += 3;
+        }
+    }
+    const pA = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    const pB = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    const matchFinder = line => {
+        for (let i = 0; i <= size - 11; i++) {
+            let matchA = true, matchB = true;
+            for (let k = 0; k < 11; k++) {
+                if (line[i + k] !== pA[k]) matchA = false;
+                if (line[i + k] !== pB[k]) matchB = false;
+            }
+            if (matchA || matchB) penalty += 40;
+        }
+    };
+    for (let i = 0; i < size; i++) {
+        matchFinder(mod[i]);
+        const col = [];
+        for (let r = 0; r < size; r++) col.push(mod[r][i]);
+        matchFinder(col);
+    }
+    let dark = 0;
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mod[r][c]) dark++;
+    const pct = Math.abs((dark * 100) / (size * size) - 50);
+    penalty += Math.floor(pct / 5) * 10;
+    return penalty;
+}
+function encodeQrMatrix(text) {
+    let src = String(text);
+    let bytes = new TextEncoder().encode(src);
+    if (bytes.length > 213) {
+        try {
+            const u = new URL(src);
+            src = u.origin + u.pathname + '?device=mobile';
+            bytes = new TextEncoder().encode(src);
+        } catch {}
+    }
+    const {version, bits} = qrChooseVersionAndEncode(bytes);
+    const {size, mod, fixed} = qrMakeBaseMatrix(version);
+    let bitIdx = 0;
+    let dirUp = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let i = 0; i < size; i++) {
+            const r = dirUp ? size - 1 - i : i;
+            for (let dx = 0; dx < 2; dx++) {
+                const c = col - dx;
+                if (!fixed[r][c]) mod[r][c] = bitIdx < bits.length ? bits[bitIdx++] : 0;
+            }
+        }
+        dirUp = !dirUp;
+    }
+    let bestMask = 0, bestScore = Infinity, bestMatrix = null;
+    for (let m = 0; m < 8; m++) {
+        const candidate = mod.map(row => Int8Array.from(row));
+        const fn = QR_MASKS[m];
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (!fixed[r][c] && fn(r, c)) candidate[r][c] ^= 1;
+            }
+        }
+        qrDrawFormatBits(candidate, size, m);
+        const s = qrScoreMatrix(candidate, size);
+        if (s < bestScore) {
+            bestScore = s;
+            bestMask = m;
+            bestMatrix = candidate;
+        }
+    }
+    return {version, size, mask: bestMask, matrix: bestMatrix};
+}
+function renderQrSvg(text, {label = 'QR Code to open mobile workspace'} = {}) {
+    const {size, matrix} = encodeQrMatrix(text);
+    const quiet = 4;
+    const total = size + quiet * 2;
+    const parts = [];
+    for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+            if (matrix[r][c]) parts.push('M' + (c + quiet) + ',' + (r + quiet) + 'h1v1h-1z');
+        }
+    }
+    return (
+        '<svg class="qr-svg" viewBox="0 0 ' + total + ' ' + total + '" role="img" aria-label="' + escape(label) + '" shape-rendering="crispEdges">' +
+            '<rect width="' + total + '" height="' + total + '" fill="#ffffff" rx="2"/>' +
+            '<path d="' + parts.join('') + '" fill="#0f172a"/>' +
+        '</svg>'
+    );
+}
 const now = () => new Date(Date.now()+serverOffset);
 const istHourNow = () => Number(istHourClock.format(now()));
 const isPortalOpen = () => { const h = istHourNow(); return h >= 8 && h < 20; };
@@ -643,13 +964,16 @@ async function sync() {
         runner = data.runner;
         runnerName = typeof data.runnerProvider==='string'?data.runnerProvider:'';
         serverOffset = data.now-Date.now();
-        if (Number.isFinite(data.visitors))
-            document.querySelector('#visitors').textContent = new Intl.NumberFormat('en-IN').format(data.visitors) + ' distinct browsers';
+        if (Number.isFinite(data.visitors)) {
+            const vEl = document.querySelector('#visitors');
+            if (vEl) vEl.textContent = new Intl.NumberFormat('en-IN').format(data.visitors) + ' distinct browsers';
+        }
     } catch {}
 }
 const recentVisits = Number(read('jiet.visits') || 0) + 1;
 write('jiet.visits',recentVisits);
-document.querySelector('#visitors').textContent = recentVisits+' visits on this browser';
+const initialVisitorsEl = document.querySelector('#visitors');
+if (initialVisitorsEl) initialVisitorsEl.textContent = recentVisits+' visits on this browser';
 
 
 function bindGoogle() {
@@ -2559,7 +2883,7 @@ function drawOnboardingGate() {
                     '<p class="eyebrow">Mobile Instant Access</p>' +
                     '<h2>Scan QR from your mobile</h2>' +
                     '<p class="where">Point your phone camera at this QR code to open the mobile touch-optimized studio directly.</p>' +
-                    '<div class="qr-frame">' + renderQrSvg(qrUrl, {label: 'Scan to open Aptitude To Algorithm Mobile interface'}) + '</div>' +
+                    '<div class="qr-frame">' + (() => { try { return renderQrSvg(qrUrl, {label: 'Scan to open Aptitude To Algorithm Mobile interface'}); } catch { return ''; } })() + '</div>' +
                     '<div class="qr-url-box" id="gate-qr-url">' + escape(qrUrl) + '</div>' +
                     '<button type="button" class="secondary" id="gate-copy-qr">Copy Mobile Scan Link</button>' +
                 '</article>' +
@@ -4034,6 +4358,7 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
                 resultsEl.innerHTML = renderTestResultGrid(cases, results);
                 const passed = results.filter(r => r.pass).length;
                 if (passed === cases.length) {
+                    markStudioSolved('cts-' + ep.id);
                     flagEl.textContent = '✓ Verified · 7/7 boundary tests passed';
                     statusEl.textContent = 'All 7 boundary test cases passed! Independent reconstruction complete.';
                 } else {
@@ -4056,7 +4381,8 @@ async function render() {
     activeKey=current+date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G')+':'+(deviceMode||'u')+(guestUnlocked?'1':'0')+(forceDeviceGate?'F':'0');
     const navRoute=current.startsWith('#lesson')?'#path':current;
     document.querySelectorAll('nav a').forEach(a=>a.hash===navRoute ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-    document.querySelector('#admin-link').hidden=!profile?.admin;
+    const adminLinkEl = document.querySelector('#admin-link');
+    if (adminLinkEl) adminLinkEl.hidden = !profile?.admin;
     refreshHeader();
     syncDeviceChrome(navRoute);
     try {
@@ -4109,8 +4435,10 @@ async function render() {
 function tick() {
     const time=now();
     const portalOpen=isPortalOpen();
-    document.querySelector('#clock').textContent=clock.format(time)+' IST';
-    document.querySelector('#date').textContent=fullDate.format(time)+(portalOpen?' · Open 8 AM–8 PM IST':' · Closed (Opens 8 AM IST)');
+    const clockEl = document.querySelector('#clock');
+    const dateEl = document.querySelector('#date');
+    if (clockEl) clockEl.textContent=clock.format(time)+' IST';
+    if (dateEl) dateEl.textContent=fullDate.format(time)+(portalOpen?' · Open 8 AM–8 PM IST':' · Closed (Opens 8 AM IST)');
     const expectedKey=route()+istDate(time).date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G')+':'+(deviceMode||'u')+(guestUnlocked?'1':'0')+(forceDeviceGate?'F':'0');
     if (activeKey!==expectedKey) render();
 }
