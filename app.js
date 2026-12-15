@@ -1,6 +1,7 @@
 
 import {istDate, titles, topics, dayCurriculum, upcomingDayPacks} from './schedule.js';
 import {aptitudeBridges, softSkillBridges, cyberSecurityBridges, aiDataScienceBridges} from './aptitude-studio.js';
+import {renderQrSvg} from './qr.js';
 
 const main = document.querySelector('#main');
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -20,6 +21,31 @@ const istHourClock = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata', 
 let serverOffset = 0, runner = false, runnerName = '';
 let name = '';
 let activeKey = '', renderVersion = 0;
+const DEVICE_KEY = 'jiet.deviceMode';
+const GATE_KEY = 'jiet.entryPassed';
+const urlDeviceParam = (() => { try { return new URLSearchParams(location.search).get('device'); } catch { return ''; } })();
+if (urlDeviceParam === 'mobile' || urlDeviceParam === 'laptop') {
+    write(DEVICE_KEY, urlDeviceParam);
+}
+let deviceMode = read(DEVICE_KEY) === 'mobile' || read(DEVICE_KEY) === 'laptop' ? read(DEVICE_KEY) : '';
+let guestUnlocked = read(GATE_KEY) === 'yes';
+let forceDeviceGate = false;
+const applyDeviceMode = mode => {
+    deviceMode = mode === 'mobile' || mode === 'laptop' ? mode : '';
+    if (deviceMode) write(DEVICE_KEY, deviceMode);
+    document.documentElement.dataset.device = deviceMode || (window.innerWidth <= 959 ? 'mobile' : 'laptop');
+};
+applyDeviceMode(deviceMode);
+const mobileScanUrl = () => {
+    try {
+        const u = new URL(location.href);
+        u.searchParams.set('device', 'mobile');
+        u.hash = '';
+        return u.toString();
+    } catch {
+        return location.origin + location.pathname + '?device=mobile';
+    }
+};
 const now = () => new Date(Date.now()+serverOffset);
 const istHourNow = () => Number(istHourClock.format(now()));
 const isPortalOpen = () => { const h = istHourNow(); return h >= 8 && h < 20; };
@@ -100,7 +126,9 @@ async function syncGoogleUser(user) {
             } catch {}
         }
         if (googleUser!==user) return;
-        profile=current;name=current.name;syncOfflineProfile();
+        profile=current;name=current.name;
+        if (deviceMode) { guestUnlocked = true; write(GATE_KEY, 'yes'); forceDeviceGate = false; }
+        syncOfflineProfile();
     } catch(error) {
         if (googleUser===user) profileError=error.message;
     } finally {
@@ -138,12 +166,15 @@ async function useGoogle(button) {
     if (offlineMode) {disableOffline();render();return;}
     const signingOut = Boolean(googleUser);
     button.disabled=true;
-    status.textContent=signingOut?'Signing out…':'Opening Google sign-in…';
+    if (status) status.textContent=signingOut?'Signing out…':'Opening Google sign-in…';
     changingGoogleSession=true;
     try {
         const {auth,authSdk}=await googleClient();
         if (signingOut) {
             await authSdk.signOut(auth);
+            guestUnlocked = false;
+            write(GATE_KEY, '');
+            forceDeviceGate = false;
             await syncGoogleUser(null);
             render();
         } else {
@@ -151,11 +182,19 @@ async function useGoogle(button) {
             provider.setCustomParameters({prompt:'select_account'});
             const result=await authSdk.signInWithPopup(auth,provider);
             await syncGoogleUser(result.user);
-            if (profile && route()==='#home') location.hash='path';
-            else render();
+            if (!profileError && profile) {
+                guestUnlocked = true;
+                write(GATE_KEY, 'yes');
+                forceDeviceGate = false;
+                if (!location.hash || location.hash==='#profile') location.hash='#home';
+                else render();
+            } else {
+                button.disabled=false;
+                render();
+            }
         }
     } catch(error) {
-        status.textContent=signingOut?'Sign-out could not finish. Try again.':googleError(error);
+        if (status) status.textContent=signingOut?'Sign-out could not finish. Try again.':googleError(error);
         button.disabled=false;
     } finally {changingGoogleSession=false;}
 }
@@ -997,7 +1036,7 @@ function drawHome() {
             '<div class="landing-hero-grid">' +
                 '<div class="landing-copy">' +
                     '<p class="landing-kicker">Aptitude To Algorithm · Powered by Kapil · Open to All Learners</p>' +
-                    '<h1 class="landing-title">Where aptitude, communication &amp; cyber defense meet <em>algorithmic mastery.</em></h1>' +
+                    '<h1 class="landing-title">Where aptitude, communication, cyber defense &amp; AI/data science meet <em>algorithmic mastery.</em></h1>' +
                     '<p class="landing-lede">A complete engineering studio uniting a 30-Day guided roadmap, quantitative aptitude coding, communication string parsers, cyber security labs, AI &amp; data science engines, visual Recursion/Tree/DP steppers, and 4-language auto-grading.</p>' +
                     (profile ? '<p class="landing-welcome">' + greet() + ', ' + escape(name) + '. Your daily studio session is open.</p>' : '') +
                     '<div class="landing-actions"><a class="button" href="#roadmap">Start Day 1 Guided Path</a><a class="button secondary" href="#aptitude">Aptitude → Code</a><a class="button secondary" href="#ai-ds">AI &amp; Data Science</a><a class="button secondary" href="#cyber">Cyber Security</a></div>' +
@@ -2441,6 +2480,165 @@ function showGoogleGate(title) {
         '<div class="google-entry">'+googleButton()+'<p id="google-status" class="status" role="status"></p></div></section>';
     bindGoogle();
 }
+
+function setDrawerOpen(open) {
+    const drawer = document.querySelector('#mobile-drawer');
+    const backdrop = document.querySelector('#mobile-drawer-backdrop');
+    const toggle = document.querySelector('#mobile-nav-toggle');
+    if (!drawer || !backdrop) return;
+    drawer.hidden = !open;
+    backdrop.hidden = !open;
+    if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function syncDeviceChrome(navRoute) {
+    const signed = Boolean(profile && googleUser);
+    document.querySelectorAll('#mobile-tabbar a[data-tab-route]').forEach(a => {
+        if (a.dataset.tabRoute === navRoute) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+    });
+    const drawerLinks = document.querySelector('#mobile-drawer-links');
+    if (drawerLinks) {
+        const links = [...document.querySelectorAll('#primary-nav a')].filter(a => !a.hidden);
+        drawerLinks.innerHTML = links.map(a =>
+            '<a href="' + escape(a.getAttribute('href')) + '"' + (a.hash === navRoute ? ' aria-current="page"' : '') + '>' + escape(a.textContent) + '</a>'
+        ).join('') + '<a href="#notifications"' + (navRoute === '#notifications' ? ' aria-current="page"' : '') + '>Inbox</a>';
+        drawerLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setDrawerOpen(false)));
+    }
+    const drawerLogout = document.querySelector('#drawer-logout-btn');
+    if (drawerLogout) {
+        drawerLogout.hidden = !signed;
+        drawerLogout.onclick = () => { setDrawerOpen(false); useGoogle(drawerLogout); };
+    }
+    const modeLabel = deviceMode === 'mobile' ? 'Mobile Mode' : deviceMode === 'laptop' ? 'Laptop Mode' : 'Device & QR';
+    const openGateBtn = document.querySelector('#open-device-gate');
+    const drawerDeviceBtn = document.querySelector('#drawer-device-btn');
+    const footerDeviceBtn = document.querySelector('#footer-device-btn');
+    [openGateBtn, drawerDeviceBtn, footerDeviceBtn].forEach(btn => {
+        if (!btn) return;
+        if (btn === openGateBtn) btn.textContent = 'QR · ' + modeLabel;
+        else if (btn === drawerDeviceBtn) btn.textContent = 'Switch Mobile / Laptop · QR (' + modeLabel + ')';
+        else btn.textContent = modeLabel + ' · Switch / Scan QR';
+        btn.onclick = () => {
+            setDrawerOpen(false);
+            forceDeviceGate = true;
+            render();
+        };
+    });
+}
+
+(function bindMobileDrawerEvents() {
+    document.querySelector('#mobile-nav-toggle')?.addEventListener('click', () => {
+        const drawer = document.querySelector('#mobile-drawer');
+        setDrawerOpen(Boolean(drawer?.hidden));
+    });
+    document.querySelector('#mobile-tab-more')?.addEventListener('click', () => {
+        const drawer = document.querySelector('#mobile-drawer');
+        setDrawerOpen(Boolean(drawer?.hidden));
+    });
+    document.querySelector('#mobile-drawer-close')?.addEventListener('click', () => setDrawerOpen(false));
+    document.querySelector('#mobile-drawer-backdrop')?.addEventListener('click', () => setDrawerOpen(false));
+})();
+
+function drawOnboardingGate() {
+    document.body.classList.add('is-onboarding');
+    setDrawerOpen(false);
+    const qrUrl = mobileScanUrl();
+    const step = !deviceMode ? 1 : 2;
+    const isAuthed = Boolean(profile || offlineMode);
+    const portalOpen = isPortalOpen();
+    const modeTitle = deviceMode === 'mobile' ? 'Mobile Touch Workspace' : 'Laptop / Desktop Workspace';
+    main.innerHTML =
+        '<section class="gate-section"><div class="gate-shell">' +
+            '<div class="gate-brand-bar">' +
+                '<div class="brand"><img class="mark-logo" src="assets/icon-192.png" width="40" height="40" alt="Aptitude To Algorithm logo"><span class="brand-copy">Aptitude To Algorithm<small>Powered by Kapil</small></span></div>' +
+                '<span class="gate-step-label">Step ' + step + ' of 2 · ' + (step === 1 ? 'Scan QR & Select Device' : 'Log In to Launch') + '</span>' +
+            '</div>' +
+            '<div class="gate-grid">' +
+                '<article class="gate-qr-card">' +
+                    '<p class="eyebrow">Mobile Instant Access</p>' +
+                    '<h2>Scan QR from your mobile</h2>' +
+                    '<p class="where">Point your phone camera at this QR code to open the mobile touch-optimized studio directly.</p>' +
+                    '<div class="qr-frame">' + renderQrSvg(qrUrl, {label: 'Scan to open Aptitude To Algorithm Mobile interface'}) + '</div>' +
+                    '<div class="qr-url-box" id="gate-qr-url">' + escape(qrUrl) + '</div>' +
+                    '<button type="button" class="secondary" id="gate-copy-qr">Copy Mobile Scan Link</button>' +
+                '</article>' +
+                '<article class="gate-auth-card">' +
+                    (step === 1
+                        ? '<p class="eyebrow">Step 1 · Device Setup</p>' +
+                          '<h1 class="gate-headline">Are you on <em>Mobile</em> or <em>Laptop?</em></h1>' +
+                          '<p class="lede">Where aptitude, communication, cyber defense &amp; AI/data science meet algorithmic mastery. Pick your screen so navigation and interactive coding fit without friction.</p>' +
+                          '<div class="device-choices">' +
+                              '<button type="button" class="device-choice-card" data-pick-device="mobile">' +
+                                  '<span class="device-choice-kicker">TOUCH FIRST</span>' +
+                                  '<strong>I’m on Mobile</strong>' +
+                                  '<span>Bottom thumb bar, single-column studios, full-width code runners &amp; 44px+ tap buttons.</span>' +
+                              '</button>' +
+                              '<button type="button" class="device-choice-card" data-pick-device="laptop">' +
+                                  '<span class="device-choice-kicker">FULL WORKSPACE</span>' +
+                                  '<strong>I’m on Laptop</strong>' +
+                                  '<span>Left navigation rail, side-by-side code editors, dry-run traces &amp; multi-column test grids.</span>' +
+                              '</button>' +
+                          '</div>' +
+                          '<p class="where">You can switch between Mobile and Laptop views anytime from the studio menu.</p>'
+                        : '<p class="eyebrow">Step 2 · Log In &amp; Load App</p>' +
+                          '<h1 class="gate-headline">Where aptitude, communication, cyber defense &amp; AI/data science meet <em>algorithmic mastery.</em></h1>' +
+                          '<div class="gate-meta-strip">' +
+                              '<strong>Interface configured: ' + escape(modeTitle) + '</strong>' +
+                              '<button type="button" class="secondary" id="gate-change-device">Change Mobile / Laptop</button>' +
+                          '</div>' +
+                          (!portalOpen && !profile?.admin
+                              ? '<p class="where">Daily portal hours run 8:00 AM to 8:00 PM IST. Authorized administrators may sign in anytime below.</p>'
+                              : '<p class="lede">' + (isAuthed ? 'Signed in as ' + escape(name || 'Learner') + '. Launch the full workspace whenever you are ready.' : 'Log in with Google to sync your 30-Day XP, Daily Badges, and cloud compilers—or enter in Open Study Preview.') + '</p>') +
+                          '<div class="gate-actions">' +
+                              (isAuthed
+                                  ? '<button type="button" id="gate-launch-authed">Load Whole App (' + (deviceMode === 'mobile' ? 'Mobile' : 'Laptop') + ')</button>'
+                                  : '<button type="button" id="gate-google-login">Log in with Google &amp; Load App</button>' +
+                                    '<button type="button" class="secondary" id="gate-guest-continue">Continue in Open Study Mode (No Sign-In)</button>') +
+                          '</div>' +
+                          '<p id="google-status" class="status" role="status">' + escape(profileError || (authenticating ? 'Checking your Google account…' : '')) + '</p>'
+                    ) +
+                '</article>' +
+            '</div>' +
+        '</div></section>';
+
+    document.querySelector('#gate-copy-qr')?.addEventListener('click', async e => {
+        const btn = e.currentTarget;
+        try {
+            await navigator.clipboard.writeText(qrUrl);
+            btn.textContent = 'Copied Mobile Link';
+            setTimeout(() => { btn.textContent = 'Copy Mobile Scan Link'; }, 1600);
+        } catch {
+            btn.textContent = 'Copy link from box above';
+        }
+    });
+    main.querySelectorAll('[data-pick-device]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            applyDeviceMode(btn.dataset.pickDevice);
+            forceDeviceGate = true;
+            render();
+        });
+    });
+    document.querySelector('#gate-change-device')?.addEventListener('click', () => {
+        deviceMode = '';
+        write(DEVICE_KEY, '');
+        forceDeviceGate = true;
+        render();
+    });
+    document.querySelector('#gate-google-login')?.addEventListener('click', event => useGoogle(event.currentTarget));
+    document.querySelector('#gate-guest-continue')?.addEventListener('click', () => {
+        guestUnlocked = true;
+        write(GATE_KEY, 'yes');
+        forceDeviceGate = false;
+        render();
+    });
+    document.querySelector('#gate-launch-authed')?.addEventListener('click', () => {
+        guestUnlocked = true;
+        write(GATE_KEY, 'yes');
+        forceDeviceGate = false;
+        render();
+    });
+}
 function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptCases, renderTestResultGrid}) {
     const episodes = [
         {
@@ -3854,12 +4052,19 @@ async function render() {
     const current=route();
     const date=istDate(now()).date;
     const portalOpen=isPortalOpen();
-    activeKey=current+date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G');
+    const needsGate = forceDeviceGate || !deviceMode || (!profile && !offlineMode && !guestUnlocked);
+    activeKey=current+date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G')+':'+(deviceMode||'u')+(guestUnlocked?'1':'0')+(forceDeviceGate?'F':'0');
     const navRoute=current.startsWith('#lesson')?'#path':current;
     document.querySelectorAll('nav a').forEach(a=>a.hash===navRoute ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
     document.querySelector('#admin-link').hidden=!profile?.admin;
     refreshHeader();
+    syncDeviceChrome(navRoute);
     try {
+        if (needsGate) {
+            drawOnboardingGate();
+            return;
+        }
+        document.body.classList.remove('is-onboarding');
         if (!profile?.admin && (!portalOpen || (profileError && /8:00 AM to 8:00 PM IST/i.test(profileError)))) {
             if (current==='#admin' && !profile) { showGoogleGate('Admin sign-in'); return; }
             drawPortalClosed();
@@ -3897,6 +4102,7 @@ async function render() {
             if (version===renderVersion) main.innerHTML='<section class="wrap section"><h2>Session unavailable</h2><p>'+escape(error.message)+'</p><a href="#path">Back to sessions</a></section>';
         }
     } catch (error) {
+        document.body.classList.remove('is-onboarding');
         main.innerHTML='<section class="wrap section simple"><div class="card"><h2>Studio view recovered</h2><p>'+escape(error?.message||'Could not render this section cleanly.')+'</p><a class="button" href="#home">Return Home</a></div></section>';
     }
 }
@@ -3905,7 +4111,7 @@ function tick() {
     const portalOpen=isPortalOpen();
     document.querySelector('#clock').textContent=clock.format(time)+' IST';
     document.querySelector('#date').textContent=fullDate.format(time)+(portalOpen?' · Open 8 AM–8 PM IST':' · Closed (Opens 8 AM IST)');
-    const expectedKey=route()+istDate(time).date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G');
+    const expectedKey=route()+istDate(time).date+':'+(portalOpen?'1':'0')+':'+(profile?.admin?'A':profile?'L':'G')+':'+(deviceMode||'u')+(guestUnlocked?'1':'0')+(forceDeviceGate?'F':'0');
     if (activeKey!==expectedKey) render();
 }
 initializeOffline();

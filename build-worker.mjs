@@ -5,7 +5,7 @@ const webDir = new URL('./web/',import.meta.url);
 const path = new URL('./dist/',import.meta.url);
 const staticPublicFiles = [
     'index.html','style.css','powerbi.css','gmail.css','landing.css',
-    'app.js','aptitude-studio.js','schedule.js','js-runner.html','sw.js','manifest.webmanifest'
+    'app.js','aptitude-studio.js','schedule.js','qr.js','js-runner.html','sw.js','manifest.webmanifest'
 ];
 try {
     await access(webDir);
@@ -35,6 +35,7 @@ const entries = [
     ['/app.js','app.js','text/javascript; charset=utf-8'],
     ['/aptitude-studio.js','aptitude-studio.js','text/javascript; charset=utf-8'],
     ['/schedule.js','schedule.js','text/javascript; charset=utf-8'],
+    ['/qr.js','qr.js','text/javascript; charset=utf-8'],
     ['/js-runner.html','js-runner.html','text/html; charset=utf-8'],
     ['/sw.js','sw.js','text/javascript; charset=utf-8'],
     ['/manifest.webmanifest','manifest.webmanifest','application/manifest+json; charset=utf-8'],

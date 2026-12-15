@@ -12,7 +12,7 @@
 }
 .landing-copy { display: flex; flex-direction: column; justify-content: center; }
 .landing-kicker { font-size: .82rem; font-weight: 700; color: var(--accent-ink); letter-spacing: .02em; margin-bottom: 12px; }
-.landing-title { font-size: clamp(2.15rem, 3.8vw, 3.55rem); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 18px; max-width: 19ch; text-wrap: balance; }
+.landing-title { font-size: clamp(2rem, 3.35vw, 3.25rem); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 18px; max-width: 24ch; text-wrap: balance; }
 .landing-title em { font-style: normal; color: var(--accent); }
 .landing-lede { font-size: 1.06rem; line-height: 1.68; color: var(--muted); max-width: 58ch; margin-bottom: 24px; }
 .landing-welcome { font-weight: 700; color: var(--success); margin-bottom: 12px; }
@@ -548,11 +548,17 @@
 .filter-tab, .roadmap-state-label { white-space: normal; text-align: left; }
 
 @media (max-width: 680px) {
-  .landing-hero { padding: 32px 0; }
-  .bridge-showcase, .studio-problem, .roadmap-day-card { padding: 16px; }
+  .landing-hero { padding: 24px 0 28px; }
+  .landing-title { font-size: clamp(1.6rem, 6vw, 2.05rem); line-height: 1.14; max-width: 100%; }
+  .landing-hero-grid, .bridge-showcase { gap: 20px; }
+  .hero-visual-frame { min-height: 220px; }
+  .hero-visual-frame > img { min-height: 180px; max-height: 230px; }
+  .bridge-media > img { min-height: 180px; max-height: 230px; }
+  .bridge-showcase, .studio-problem, .roadmap-day-card, .landing-quote, .landing-stat-card { padding: 16px; }
   .placement-grid, .kpi-strip, .reviews-grid { grid-template-columns: 1fr; }
   .review-card, .review-card:last-child { grid-column: auto; }
   .landing-actions .button { width: 100%; }
+  .roadmap-task-list li { flex-wrap: wrap; }
 }
 
 .day-reward-banner, .day-limit-banner { margin: 20px 0; display: grid; gap: 12px; }
@@ -808,11 +814,53 @@
 @media (max-width: 1120px) {
   .cts-syntax-grid, .cts-split-two { grid-template-columns: 1fr; }
 }
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .cts-words-grid, .cts-stages-grid, .cts-metrics-pair { grid-template-columns: 1fr; }
   .cts-timeline-axis { display: none; }
-  .cts-act-row { grid-template-columns: 30px 60px minmax(0, 1fr) 82px; gap: 6px; padding: 8px; }
-  .cts-act-id, .cts-act-range { overflow-wrap: anywhere; font-size: .78rem; }
+  .cts-act-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 10px;
+  }
+  .cts-act-track {
+    grid-column: 1 / -1;
+    height: 30px;
+    order: 4;
+  }
+  .cts-act-decision { text-align: right; font-size: .82rem; }
+  .cts-act-id, .cts-act-range { overflow-wrap: anywhere; font-size: .82rem; }
+  .cts-dict-row, .cts-check-item { min-height: 44px; padding: 10px 12px; }
 }
+
+html[data-device="mobile"] .landing-hero-grid,
+html[data-device="mobile"] .bridge-showcase,
+html[data-device="mobile"] .landing-split,
+html[data-device="mobile"] .studio-columns,
+html[data-device="mobile"] .visual-grid,
+html[data-device="mobile"] .daily-flow-grid,
+html[data-device="mobile"] .sim-workspace,
+html[data-device="mobile"] .sim-recursion-grid,
+html[data-device="mobile"] .roadmap-grid,
+html[data-device="mobile"] .upcoming-grid,
+html[data-device="mobile"] .feature-grid,
+html[data-device="mobile"] .placement-grid,
+html[data-device="mobile"] .cts-syntax-grid,
+html[data-device="mobile"] .cts-split-two,
+html[data-device="mobile"] .reviews-grid {
+  grid-template-columns: 1fr;
+}
+html[data-device="mobile"] .review-card,
+html[data-device="mobile"] .review-card:nth-child(1),
+html[data-device="mobile"] .review-card:nth-child(2),
+html[data-device="mobile"] .review-card:last-child { grid-column: auto; }
+html[data-device="mobile"] .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-device="mobile"] .kpi-cell { border-right: 0; padding-right: 0; }
+html[data-device="mobile"] .cts-timeline-axis { display: none; }
+html[data-device="mobile"] .cts-act-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; }
+html[data-device="mobile"] .cts-act-track { grid-column: 1 / -1; height: 30px; order: 4; }
+html[data-device="mobile"] .hero-visual-frame { min-height: 220px; }
+html[data-device="mobile"] .hero-visual-frame > img,
+html[data-device="mobile"] .bridge-media > img { min-height: 190px; max-height: 240px; }
+
 
 
