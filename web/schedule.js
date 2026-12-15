@@ -350,14 +350,14 @@ export const dayCurriculum = [
     {
         day: 28,
         phase: 'Phase 10 · 30-Day Capstone Sprint',
-        title: 'Vector Retrieval, SQLi Firewall & Fiber Campus Routing',
-        focus: 'Pair semantic vector embeddings with web application firewalls and minimum spanning graph fiber networks under interview pacing.',
+        title: 'Vector Retrieval, SQLi Firewall & Emergency Drone Greedy',
+        focus: 'Pair semantic vector embeddings with web application firewalls and Episode 004 fractional supply loading under interview pacing.',
         tasks: [
             {id: 'd28-ai2', type: 'ai-ds', targetId: 'cosine-similarity-embeddings', label: 'Re-verify AI & DS 02 · Vector Cosine Similarity (3/3)', href: '#ai-ds'},
-            {id: 'd28-cyb7', type: 'cyber', targetId: 'sql-injection-guard', label: 'Re-verify Cyber 07 · SQL Injection Pattern Firewall', href: '#cyber'},
+            {id: 'd28-ep4', type: 'simple', label: 'Reconstruct Episode 004 · Emergency Supply Drone Fractional Greedy', href: '#simple-coding'},
             {id: 'd28-vis6', type: 'visual-step', label: 'Complete Challenge 06 · Campus Fiber Ring in Visual Lab', href: '#visual-lab'}
         ],
-        checkpoint: 'Complete all 6 Visual Lab challenges and verify SQLi + Cosine edge cases cleanly.'
+        checkpoint: 'Complete all 6 Visual Lab challenges, Episode 004 edge cases, and Cosine Similarity.'
     },
     {
         day: 29,
@@ -381,7 +381,7 @@ export const dayCurriculum = [
             {id: 'd30-cyb8', type: 'cyber', targetId: 'merkle-audit-verifier', label: 'Final Gate · Tamper-Evident Audit Hash Chain (3/3)', href: '#cyber'},
             {id: 'd30-apt12', type: 'aptitude', targetId: 'gcd-lcm-traffic-bells', label: 'Final Gate · Synchronized Bells Number Theory (3/3)', href: '#aptitude'}
         ],
-        checkpoint: 'Graduate the 30-Day Mastery Track with +300 Capstone XP, 38/38 Studio Labs, 6/6 Visual Labs & 8 Simple Coding Episodes!'
+        checkpoint: 'Graduate the 30-Day Mastery Track with +300 Capstone XP, 38/38 Studio Labs, 6/6 Visual Labs & 9 Simple Coding Episodes!'
     }
 ];
 

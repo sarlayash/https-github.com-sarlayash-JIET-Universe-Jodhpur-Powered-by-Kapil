@@ -1042,12 +1042,12 @@ function drawHome() {
                 '<article class="feature-card"><span class="feature-index">01</span><h3>Aptitude → Algorithm</h3><p>Take classic placement problems—Time &amp; Work, Trains, Permutations, Clocks, Remainders—and turn shortcut formulas into O(1) and O(log n) code.</p></article>' +
                 '<article class="feature-card"><span class="feature-index">02</span><h3>Soft Skills &amp; Cyber Security</h3><p>Map executive writing to string parsers and defend systems with OWASP password entropy, XSS sanitizers, sliding-window rate limiters, and XOR checks.</p></article>' +
                 '<article class="feature-card"><span class="feature-index">03</span><h3>AI &amp; Data Science Lab</h3><p>Code 8 core ML &amp; statistical engines from scratch: Z-score outliers, LLM cosine similarity, F1 confusion matrices, temperature Softmax, KNN, OLS regression, NLP &amp; telemetry windows.</p></article>' +
-                '<article class="feature-card"><span class="feature-index">04</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 6 visual challenges, 8 Simple Coding episodes, 14 company patterns, and earn verified 30-day PNG badges.</p></article>' +
+                '<article class="feature-card"><span class="feature-index">04</span><h3>DSA Sessions &amp; Visual Lab</h3><p>Complete 12 interactive greedy &amp; graph lessons, Recursion/Tree/DP steppers, 6 visual challenges, 9 Simple Coding episodes, 14 company patterns, and earn verified 30-day PNG badges.</p></article>' +
             '</div>' +
         '</section>' +
         '<section class="wrap landing-split">' +
-            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Foundation 01–05 &amp; Episodes 001–003</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
-            '<div class="landing-stat-card"><strong>64</strong><span>Interactive coding, AI/DS, visual &amp; DSA modules</span><strong>30 Days</strong><span>Sequential IST roadmap &amp; certificates</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
+            '<div class="landing-quote"><p class="eyebrow">Kapil’s Teaching Philosophy</p><blockquote>“Never memorize a program. Understand the problem. Remember the logic. Reconstruct the code.”</blockquote><span>Kapil Narula · Coding Too Simple With Kapil</span><div class="toolbar cts-home-links"><a class="button" href="#simple-coding">Explore Foundation 01–05 &amp; Episodes 001–004</a><a class="button secondary" href="' + CTS_PDF_PATH + '" download="Coding_Too_Simple_With_Kapil_Episode_001.pdf">Download Episode 001 PDF</a></div></div>' +
+            '<div class="landing-stat-card"><strong>65</strong><span>Interactive coding, AI/DS, visual &amp; DSA modules</span><strong>30 Days</strong><span>Sequential IST roadmap &amp; certificates</span><strong>100%</strong><span>Browser + cloud compiler ready</span></div>' +
         '</section>' +
         '<section class="wrap landing-section landing-bottom">' +
             (profile ? '<div id="learner-notifications" class="card landing-notifications"><h2>Your inbox</h2><p>Loading your reminders…</p></div>' : '') +
@@ -3395,6 +3395,191 @@ function renderCodingTooSimple({main, intro, escape, read, write, runJavaScriptC
             ],
             reconstructHint: 'Input format: a non-negative integer string num. Perform at most one digit swap to maximize the value and return the resulting numeric string.',
             reconstructionStarter: 'function solve(input) {\n  // Reconstruct Max Digit Swap: RECORD (last[0..9]) · SCAN (left->right) · SEARCH (9->d+1) · SWAP · PRINT\n  const num = input.trim();\n  const digits = num.split("");\n  const last = Array(10).fill(-1);\n  for (let i = 0; i < digits.length; i++) last[Number(digits[i])] = i;\n  // Scan earliest position i and swap with largest rightmost digit d > digits[i]:\n  return num;\n}'
+        },
+        {
+            id: 'ep004',
+            tabLabel: 'Episode 004 · Emergency Supply Drone',
+            eyebrow: 'Coding Too Simple With Kapil · Episode 004',
+            title: 'Emergency Supply Drone – Maximizing Resource Value Delivery',
+            lede: 'An emergency supply drone has a strict payload capacity. Prioritize supplies with the highest value per kilogram, skip non-positive items, and split the final crate fractionally.',
+            analogyEyebrow: '1. Forget the code · Understand the drone payload choice',
+            analogySub: 'Value-to-weight density · Take highest ratio first · Split last crate',
+            analogyDesc: 'Imagine loading gold dust, medicine kits, and water bottles into a weight-limited drone. You always load the crate worth the most per kilogram first—and if the next crate is too heavy, scoop whatever fraction fits!',
+            fiveWords: [
+                {num: '01', word: 'READ', detail: 'Read n, drone capacity, and every crate’s (value, weight) pair.', stepHint: 0},
+                {num: '02', word: 'RATIO', detail: 'Compute value / weight density (guard weight == 0 safely).', stepHint: 0},
+                {num: '03', word: 'SORT', detail: 'Rank crates by value-to-weight ratio in descending order.', stepHint: 0},
+                {num: '04', word: 'LOAD', detail: 'Skip value <= 0; load full crate if it fits, else fractional slice.', stepHint: 2},
+                {num: '05', word: 'PRINT', detail: 'Stop when capacity reaches 0 and print totalValue to 2 decimals.', stepHint: 4}
+            ],
+            dryRunTitle: 'Become the drone dispatcher (Capacity = 10 kg, 4 sorted crates)',
+            metric1Label: 'Loaded value',
+            metric2Label: 'Remaining capacity',
+            items: [
+                {id: 'C1', start: 0, end: 2, rangeLabel: 'v=60, w=2', barLabel: '30.0/kg · 2 kg'},
+                {id: 'C2', start: 0, end: 5, rangeLabel: 'v=100, w=5', barLabel: '20.0/kg · 5 kg'},
+                {id: 'C3', start: 0, end: 6, rangeLabel: 'v=90, w=6', barLabel: '15.0/kg · 6 kg'},
+                {id: 'C4', start: 0, end: 4, rangeLabel: 'v=40, w=4', barLabel: '10.0/kg · 4 kg'}
+            ],
+            dryRunSteps: [
+                {idx: -1, metric1: '0.00', metric2: '10 kg open', endNumeric: 10, wordIndex: 2, statuses: ['Ratio 30.0', 'Ratio 20.0', 'Ratio 15.0', 'Ratio 10.0'], note: 'Compute ratio = value / weight for all 4 crates and sort descending: C1 (30.0), C2 (20.0), C3 (15.0), C4 (10.0). Drone capacity starts at 10 kg.'},
+                {idx: 0, metric1: '60.00', metric2: '8 kg left', endNumeric: 8, wordIndex: 3, statuses: ['✓ Full (+60.00)', 'Waiting', 'Waiting', 'Waiting'], note: 'Inspect C1 (weight 2 <= 10): fits completely! Add full value 60.00 -> totalValue = 60.00, remaining capacity = 8 kg.'},
+                {idx: 1, metric1: '160.00', metric2: '3 kg left', endNumeric: 3, wordIndex: 3, statuses: ['✓ Full (+60.00)', '✓ Full (+100.00)', 'Waiting', 'Waiting'], note: 'Inspect C2 (weight 5 <= 8): fits completely! Add full value 100.00 -> totalValue = 160.00, remaining capacity = 3 kg.'},
+                {idx: 2, metric1: '205.00', metric2: '0 kg left', endNumeric: 0, wordIndex: 3, statuses: ['✓ Full (+60.00)', '✓ Full (+100.00)', '✓ Split 3/6 (+45.00)', 'Waiting'], note: 'Inspect C3 (weight 6 > 3): exceeds capacity! Take fractional slice: ratio 15.0 × 3 kg = +45.00 -> totalValue = 205.00, capacity = 0.'},
+                {idx: 3, metric1: '205.00', metric2: 'Full · Stop', endNumeric: 0, wordIndex: 4, statuses: ['✓ Full (+60.00)', '✓ Full (+100.00)', '✓ Split 3/6 (+45.00)', '× Skipped (Cap=0)'], note: 'Next check: capacity <= 0 -> break immediately! Ignore C4 and print 205.00.'}
+            ],
+            coreTitle: 'Greedy Payload Loop',
+            coreCaption: 'Core Intelligence (Ratio Sort + Fractional Loading)',
+            fullCaption: 'Simplified Beginner Scanner Java',
+            productionCaption: 'Original BufferedReader Java Solution',
+            complexity: 'Complexity: O(n log n) time · O(n) space',
+            defaultDictIdx: 5,
+            syntaxRows: [
+                {syntax: 'weight == 0 ? ... : value / weight', human: 'Compute density & guard zero-weight crates', coreMatch: 'weight == 0'},
+                {syntax: 'Arrays.sort(items, (a, b) -> Double.compare(b.ratio, a.ratio))', human: 'Highest value-per-kg first', coreMatch: 'Double.compare'},
+                {syntax: 'if (capacity <= 0) break;', human: 'Stop as soon as drone bay is full', coreMatch: 'capacity <= 0'},
+                {syntax: 'if (item.value <= 0) continue;', human: 'Skip worthless or negative-value items', coreMatch: 'item.value <= 0'},
+                {syntax: 'if (item.weight <= capacity)', human: 'Check if entire crate fits', coreMatch: 'item.weight <= capacity'},
+                {syntax: 'totalValue += item.value; capacity -= item.weight;', human: 'Load full crate and shrink spare capacity', coreMatch: 'totalValue += item.value'},
+                {syntax: 'totalValue += item.ratio * capacity; capacity = 0;', human: 'Load partial slice using density × remaining kg', coreMatch: 'item.ratio * capacity'},
+                {syntax: 'StringTokenizer st = new StringTokenizer(...)', human: 'Fast parse n and capacity on one line', coreMatch: 'StringTokenizer'},
+                {syntax: 'System.out.printf(Locale.US, "%.2f%n", totalValue);', human: 'Print rounded value with dot decimal separator', coreMatch: '%.2f%n'}
+            ],
+            coreJavaLines: [
+                'Arrays.sort(items, (a, b) -> Double.compare(b.ratio, a.ratio));',
+                'double totalValue = 0.0;',
+                'for (int i = 0; i < n; i++) {',
+                '    if (capacity <= 0) break;',
+                '    Item item = items[i];',
+                '    if (item.value <= 0) continue;',
+                '    if (item.weight <= capacity) {',
+                '        totalValue += item.value;',
+                '        capacity -= item.weight;',
+                '    } else {',
+                '        totalValue += item.ratio * capacity;',
+                '        capacity = 0;',
+                '    }',
+                '}'
+            ],
+            fullJavaLines: [
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    static class Item {',
+                '        double value, weight, ratio;',
+                '        Item(double value, double weight) {',
+                '            this.value = value;',
+                '            this.weight = weight;',
+                '            ratio = weight == 0 ? (value > 0 ? Double.POSITIVE_INFINITY : 0) : value / weight;',
+                '        }',
+                '    }',
+                '    public static void main(String[] args) {',
+                '        Scanner sc = new Scanner(System.in);',
+                '        int n = sc.nextInt();',
+                '        double capacity = sc.nextDouble();',
+                '        Item[] items = new Item[n];',
+                '        for (int i = 0; i < n; i++) {',
+                '            items[i] = new Item(sc.nextDouble(), sc.nextDouble());',
+                '        }',
+                '        Arrays.sort(items, (a, b) -> Double.compare(b.ratio, a.ratio));',
+                '        double totalValue = 0.0;',
+                '        for (int i = 0; i < n; i++) {',
+                '            if (capacity <= 0) break;',
+                '            Item item = items[i];',
+                '            if (item.value <= 0) continue;',
+                '            if (item.weight <= capacity) {',
+                '                totalValue += item.value;',
+                '                capacity -= item.weight;',
+                '            } else {',
+                '                totalValue += item.ratio * capacity;',
+                '                capacity = 0;',
+                '            }',
+                '        }',
+                '        System.out.printf(Locale.US, "%.2f%n", totalValue);',
+                '    }',
+                '}'
+            ],
+            productionJavaLines: [
+                'import java.io.*;',
+                'import java.util.*;',
+                '',
+                'public class Solution {',
+                '    static class Item {',
+                '        double value;',
+                '        double weight;',
+                '        double ratio;',
+                '',
+                '        Item(double value, double weight) {',
+                '            this.value = value;',
+                '            this.weight = weight;',
+                '            if (weight == 0) {',
+                '                ratio = value > 0 ? Double.POSITIVE_INFINITY : 0;',
+                '            } else {',
+                '                ratio = value / weight;',
+                '            }',
+                '        }',
+                '    }',
+                '',
+                '    public static void main(String[] args) throws IOException {',
+                '        BufferedReader br = new BufferedReader(',
+                '            new InputStreamReader(System.in)',
+                '        );',
+                '        StringTokenizer st = new StringTokenizer(br.readLine());',
+                '        int n = Integer.parseInt(st.nextToken());',
+                '        double capacity = Double.parseDouble(st.nextToken());',
+                '        Item[] items = new Item[n];',
+                '        for (int i = 0; i < n; i++) {',
+                '            st = new StringTokenizer(br.readLine());',
+                '            double value = Double.parseDouble(st.nextToken());',
+                '            double weight = Double.parseDouble(st.nextToken());',
+                '            items[i] = new Item(value, weight);',
+                '        }',
+                '        // Sort by value-to-weight ratio in descending order.',
+                '        Arrays.sort(items, (a, b) -> Double.compare(b.ratio, a.ratio));',
+                '        double totalValue = 0.0;',
+                '        for (int i = 0; i < n; i++) {',
+                '            if (capacity <= 0) {',
+                '                break;',
+                '            }',
+                '            Item item = items[i];',
+                '            // Ignore items that add no positive value.',
+                '            if (item.value <= 0) {',
+                '                continue;',
+                '            }',
+                '            // Take the complete item if it fits.',
+                '            if (item.weight <= capacity) {',
+                '                totalValue += item.value;',
+                '                capacity -= item.weight;',
+                '            } else {',
+                '                // Take only the fraction that fits.',
+                '                totalValue += item.ratio * capacity;',
+                '                capacity = 0;',
+                '            }',
+                '        }',
+                '        System.out.printf(Locale.US, "%.2f%n", totalValue);',
+                '    }',
+                '}'
+            ],
+            accuracyChecklist: [
+                'I parsed n as int and capacity, value, weight as floating-point doubles.',
+                'I handled weight == 0 cleanly (Infinity for value > 0, else 0) to avoid NaN.',
+                'I used Double.compare(b.ratio, a.ratio) instead of subtraction in the comparator.',
+                'I broke out of the loading loop as soon as capacity <= 0.',
+                'I skipped items with item.value <= 0 before loading.',
+                'I added item.ratio * capacity for partial crates and set capacity = 0.',
+                'I printed totalValue formatted to two decimal places using Locale.US.'
+            ],
+            testScenarios: [
+                {scenario: 'Zero drone capacity (cap = 0)', expectedText: '0.00', label: 'Zero capacity (3 items, cap=0)', input: '3 0\n60 2\n100 5\n90 6', expected: '0.00'},
+                {scenario: 'Exact full load without split', expectedText: '100.00', label: 'Exact capacity fit (cap=10)', input: '3 10\n60 6\n40 4\n32 8', expected: '100.00'},
+                {scenario: 'Unsorted Episode 004 dry-run (fractional split)', expectedText: '205.00', label: 'Dry-run trace unsorted (4 items, cap=10)', input: '4 10\n40 4\n90 6\n60 2\n100 5', expected: '205.00'},
+                {scenario: 'Zero-weight positive value boost', expectedText: '90.00 (no div-by-zero NaN)', label: 'Zero-weight bonus crate (v=50, w=0)', input: '3 5\n50 0\n30 5\n40 5', expected: '90.00'},
+                {scenario: 'Zero & negative value crates skipped', expectedText: '24.00 (ignore <= 0 values)', label: 'Non-positive value filter (cap=10)', input: '4 10\n0 0\n-40 2\n-10 0\n24 4', expected: '24.00'},
+                {scenario: 'Excess capacity with decimals', expectedText: '48.25', label: 'Total weight lighter than capacity (cap=50)', input: '3 50\n12.5 3\n20 4\n15.75 5', expected: '48.25'},
+                {scenario: 'Repeating fractional split rounding', expectedText: '23.33', label: 'Repeating decimal ratio (10/3 split)', input: '3 5\n10 3\n20 4\n15 6', expected: '23.33'}
+            ],
+            reconstructHint: 'Input format: first line "n capacity", followed by n lines of "value weight". Sort by descending value/weight ratio (with weight==0 safety), skip value <= 0, load full or fractional crates, and return totalValue formatted to 2 decimal places (.toFixed(2)).',
+            reconstructionStarter: 'function solve(input) {\n  // Reconstruct Emergency Supply Drone: READ · RATIO (w==0 guard) · SORT desc · LOAD (skip v<=0) · PRINT (.2f)\n  const tokens = input.trim().split(/\\s+/).map(Number);\n  const n = tokens[0] || 0;\n  let capacity = tokens[1] || 0;\n  const items = [];\n  for (let i = 0; i < n; i++) {\n    const value = tokens[2 + 2 * i];\n    const weight = tokens[3 + 2 * i];\n    const ratio = weight === 0 ? (value > 0 ? Infinity : 0) : value / weight;\n    items.push({value, weight, ratio});\n  }\n  // Sort descending by ratio and accumulate fractional load below:\n  return (0).toFixed(2);\n}'
         }
     ];
 
